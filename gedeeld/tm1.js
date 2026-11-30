@@ -323,19 +323,25 @@
         // de hoek van het lichaam: tijdens de vraag naar de hoeksnelheid draait het steeds sneller vanuit rust
         const th = id === 'rotatie' && anim ? zin * 2.4 * u * u : 0;
         ctx.save(); ctx.fillStyle = '#c9ddf0'; ctx.strokeStyle = '#2f5d80'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(o.x, o.y, Rp, 0, 2 * Math.PI); ctx.arc(o.x, o.y, 0.6 * Rp, 0, 2 * Math.PI, true); ctx.fill('evenodd'); ctx.stroke();
-        ctx.beginPath(); ctx.arc(o.x, o.y, 0.6 * Rp, 0, 2 * Math.PI); ctx.stroke();
-        ctx.strokeStyle = '#1d3f5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(o.x + 0.6 * Rp * Math.cos(th), o.y + 0.6 * Rp * Math.sin(th)); ctx.lineTo(o.x + Rp * Math.cos(th), o.y + Rp * Math.sin(th)); ctx.stroke();
+        if (LB && LB.halter) {   // halter: staaf met twee bolletjes op afstanden LB.halter = [r1, r2] (fracties van de straal), draait rond o
+          const [r1, r2] = LB.halter, p1 = { x: o.x - r1 * Rp * Math.cos(th), y: o.y - r1 * Rp * Math.sin(th) }, p2 = { x: o.x + r2 * Rp * Math.cos(th), y: o.y + r2 * Rp * Math.sin(th) };
+          ctx.strokeStyle = '#5d6672'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          for (const [p, kl, r] of [[p1, LB.kleuren ? LB.kleuren[0] : '#1d6fd6', 9], [p2, LB.kleuren ? LB.kleuren[1] : '#2b8a3e', 12]]) { ctx.fillStyle = kl; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.2; ctx.stroke(); }
+        } else {
+          ctx.beginPath(); ctx.arc(o.x, o.y, Rp, 0, 2 * Math.PI); ctx.arc(o.x, o.y, 0.6 * Rp, 0, 2 * Math.PI, true); ctx.fill('evenodd'); ctx.stroke();
+          ctx.beginPath(); ctx.arc(o.x, o.y, 0.6 * Rp, 0, 2 * Math.PI); ctx.stroke();
+          ctx.strokeStyle = '#1d3f5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(o.x + 0.6 * Rp * Math.cos(th), o.y + 0.6 * Rp * Math.sin(th)); ctx.lineTo(o.x + Rp * Math.cos(th), o.y + Rp * Math.sin(th)); ctx.stroke();
+        }
         // tijdens de vraag naar de snelheid "trilt" C ter plaatse: het punt komt niet van zijn plaats (v_C = 0)
         const tril = id === 'grootte' && anim ? { x: 2.5 * Math.sin(anim.t * 47), y: 2.5 * Math.cos(anim.t * 61) } : { x: 0, y: 0 };
         if (tril.x || tril.y) { ctx.strokeStyle = 'rgba(29,92,150,0.5)'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(o.x, o.y, 9, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]); }
         ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(o.x + tril.x, o.y + tril.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
         if (LB) label(ctx, LB.punt, '', o.x + 8, o.y - 8, C.ink, { vec: false, size: 13 });
-        formule(ctx, 'bovenaanzicht', 12, H - 10, { color: C.muted, size: 11 });
+        formule(ctx, (LB && LB.aanzicht) || 'bovenaanzicht', 12, H - 10, { color: C.muted, size: 11 });
         if (toonT) { formule(ctx, `$v_${LB ? LB.punt : ''} = 0$`, o.x + Rp + 16, o.y - 4, { color: C.ink, size: 12 }); formule(ctx, `$a_${LB ? LB.punt : ''} = 0$`, o.x + Rp + 16, o.y + 12, { color: KA, size: 12 }); }
         if (LB && (id === 'rotatie' || gezien.rotatie)) {
           const a0 = -0.3, a1 = a0 + zin * 1.5, e = boogPijl(ctx, o.x, o.y, 1.18 * Rp, a0, a1, KA, { dubbel: true, w: 1.8 });
-          if (e) label(ctx, 'α', '', e.x + 6, e.y - 4, KA, { vec: false, size: 14 });
+          if (e) label(ctx, 'α', '', e.x + 6, e.y - 4, KA, { size: 14 });
           if (!anim || id !== 'rotatie' || u < 0.05) formule(ctx, '$\\omega = 0$', o.x - Rp - 12, o.y - Rp, { align: 'right', color: C.ink, size: 12 });
         }
         if (cfg.as3d && toonN) {   // zijaanzicht van de draaias: ze ligt vast en kantelt niet → α enkel volgens z
@@ -354,7 +360,7 @@
         }
       } else if (cfg.soort === 'cirkel') {
         // helft 'onder': enkel de onderste helft van de cirkel (als de bestudeerde stand onder het middelpunt ligt)
-        const onder = cfg.helft === 'onder', Rp = LB ? Math.min(W * 0.3, (H - 64) / 2) : onder ? Math.min(W * 0.3, H - 74) : Math.min(W * 0.2, (H - 56) / 2), o = { x: W * (LB ? 0.2 : 0.42), y: onder ? 52 : 34 + Rp + 6 }, zin = cfg.zin || 1;
+        const onder = cfg.helft === 'onder', Rp = LB ? Math.min(W * 0.3, (H - 64) / 2) : onder ? Math.min(W * 0.3, H - 74) : Math.min(W * 0.2, (H - 56) / 2), o = { x: W * (LB ? 0.2 : 0.42), y: onder ? (LB && cfg.grootte !== 'rust' ? 30 + 0.75 * Rp : 52) : 34 + Rp + 6 }, zin = cfg.zin || 1;   // star lichaam met snelheid: plaats boven O voor de snelheidspijl
         const P = f => ({ x: o.x + Rp * Math.sin(f), y: o.y - Rp * Math.cos(f) }), T = f => ({ x: zin * Math.cos(f), y: zin * Math.sin(f) });
         ctx.save(); ctx.strokeStyle = '#9fb7cc'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(o.x, o.y, Rp, 0, onder ? Math.PI : 2 * Math.PI); ctx.stroke(); ctx.restore();
         if (onder) { ctx.save(); ctx.strokeStyle = '#d0d6dc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(o.x - Rp - 8, o.y); ctx.lineTo(o.x + Rp + 8, o.y); ctx.stroke(); ctx.restore(); }
@@ -362,20 +368,22 @@
         if (cfg.midden) label(ctx, cfg.midden, '', o.x + 7, o.y + (onder ? -6 : 16), '#4f5862', { vec: false, size: 13 });
         const f0 = cfg.fase || 0, d = 0.55 * zin, Lv = 0.7 * Rp;
         // snelheid langs de baan: na = later (bij 'rust' bewegen we vanuit rust), voor = vroeger
-        const vRel = k => gr === 'toe' ? 1 + 0.35 * k : gr === 'af' ? 1 - 0.25 * k : gr === 'rust' ? 0.45 * k : 1;   // k < 0: vroeger, k > 0: later
-        const ks = gr === 'rust' ? [1, 2] : [-2, -1];
+        const vRel = k => cfg.vooruit ? 0.4 + 0.3 * k : gr === 'toe' ? 1 + 0.35 * k : gr === 'af' ? 1 - 0.25 * k : gr === 'rust' ? 0.45 * k : 1;   // k < 0: vroeger, k > 0: later
+        const ks = gr === 'rust' || cfg.vooruit ? [1, 2] : [-2, -1];   // vooruit: zoals bij 'rust' de latere standen, maar met een beginsnelheid
         // star lichaam: een staaf van het middelpunt door het punt (tot op twee keer de straal), het punt als bolletje
         const staaf = (f, alfa) => { const q = P(f); ctx.save(); ctx.globalAlpha = alfa; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 8; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(2 * q.x - o.x, 2 * q.y - o.y); ctx.stroke(); ctx.strokeStyle = '#c9ddf0'; ctx.lineWidth = 5; ctx.stroke();
           ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(q.x, q.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); };
         const lichaam = LB ? (c, x, y, f, alfa) => staaf(f, alfa) : blokje;
-        for (const k of ks) { const f = f0 + k * d, q = P(f), t = T(f); lichaam(ctx, q.x, q.y, f, 0.25); snel(ctx, q.x, q.y, t.x, t.y, Lv * vRel(k) * (gr === 'rust' ? 1 : 1), 0.35, false); }
-        const fNu = gr === 'rust' ? f0 : f0 - (1 - u) * d, q = P(fNu), t = T(fNu);
-        lichaam(ctx, q.x, q.y, fNu, 1); snel(ctx, q.x, q.y, t.x, t.y, gr === 'rust' ? 0 : Lv * vRel(-(1 - u)), 1, true);
+        if (cfg.spoor !== false) for (const k of ks) { const f = f0 + k * d, q = P(f), t = T(f); lichaam(ctx, q.x, q.y, f, 0.25); snel(ctx, q.x, q.y, t.x, t.y, Lv * vRel(k) * (gr === 'rust' ? 1 : 1), 0.35, false); }
+        const fNu = gr === 'rust' || cfg.vooruit ? f0 : f0 - (1 - u) * d, q = P(fNu), t = T(fNu);
+        const vn = cfg.vNaast ? { x: (q.x - o.x) / Rp * cfg.vNaast, y: (q.y - o.y) / Rp * cfg.vNaast } : { x: 0, y: 0 };   // vNaast: v iets naar buiten, naast a_t vanuit het punt
+        lichaam(ctx, q.x, q.y, fNu, 1); snel(ctx, q.x + vn.x, q.y + vn.y, t.x, t.y, gr === 'rust' ? 0 : Lv * vRel(cfg.vooruit ? 0 : -(1 - u)), 1, true);
         if (LB) label(ctx, LB.punt, '', q.x - 4, q.y - 10, C.ink, { vec: false, size: 13 });
         if (LB && (id === 'rotatie' || gezien.rotatie)) {   // hoekversnelling van het lichaam rond het middelpunt
-          const a0 = Math.PI * 0.08, e = boogPijl(ctx, o.x, o.y, 0.42 * Rp, zin > 0 ? a0 : a0 + 0.9, zin > 0 ? a0 + 0.9 : a0, KA, { dubbel: true, w: 1.8 });
-          if (e) label(ctx, 'α', '', e.x - 18, e.y + 6, KA, { vec: false, size: 14 });
+          const za = LB.alfaZin || zin;   // α kan tegengesteld aan de beweging zijn (vertragende rotatie)
+          const a0 = LB.alfaA0 ?? Math.PI * 0.08, e = boogPijl(ctx, o.x, o.y, 0.42 * Rp, za > 0 ? a0 : a0 + 0.9, za > 0 ? a0 + 0.9 : a0, KA, { dubbel: true, w: 1.8 });
+          if (e) label(ctx, 'α', '', e.x - 18, e.y + 6, KA, { size: 14 });
           if (gr === 'rust') formule(ctx, '$\\omega = 0$', o.x - 10, o.y - 14, { align: 'right', color: C.ink, size: 12 });
         }
         const links = q.x < o.x;
@@ -385,7 +393,7 @@
           ctx.save(); ctx.strokeStyle = '#9aa1a9'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.restore();
           if (cfg.straal) label(ctx, cfg.straal, '', (q.x + o.x) / 2 - 14 * ny, (q.y + o.y) / 2 + 14 * nx + 4, '#4f5862', { vec: false, size: 13 });
           if (gr === 'rust') formule(ctx, '$a_n = 0$', q.x + (links ? -14 : 14), q.y - 22 + 15, { align: links ? 'right' : 'left', color: KA, size: 12 });
-          else if (dubbel(ctx, q.x + nx * 10, q.y + ny * 10, q.x + nx * (10 + 0.5 * Rp), q.y + ny * (10 + 0.5 * Rp))) label(ctx, 'a', 'n', q.x + nx * (10 + 0.62 * Rp) + 8, q.y + ny * (10 + 0.62 * Rp) + 4, KA, { size: 14 });
+          else if (dubbel(ctx, q.x + nx * 10, q.y + ny * 10, q.x + nx * (10 + 0.5 * Rp), q.y + ny * (10 + 0.5 * Rp))) label(ctx, 'a', 'n', q.x + nx * (10 + 0.62 * Rp) + 8, q.y + ny * (10 + 0.62 * Rp) + 4 + (LB && Math.abs(ny) < 0.3 ? 22 : 0), KA, { size: 14 });   // star lichaam, horizontale a_n: label onder de pijl
         }
         if (toonT && gr !== 'constant') {
           const s = gr === 'af' ? -1 : 1, L = 0.45 * Rp, b = LB ? { x: q.x, y: q.y } : { x: q.x - t.y * 16, y: q.y + t.x * 16 };   // star lichaam: vanuit het massacentrum; anders iets naast de baan
@@ -415,13 +423,16 @@
         if (LB) label(ctx, LB.punt, '', q.x - uy * 22 - 4, q.y + ux * 22 + 4, C.ink, { vec: false, size: 13 });
         if (LB && (id === 'rotatie' || gezien.rotatie)) {   // hoekversnelling van het rollende lichaam (zin: cfg.zin, 1 = wijzerzin)
           const z = cfg.zin || 1, a0 = -Math.PI / 2 - z * 0.9, e = boogPijl(ctx, q.x, q.y, rr + 9, a0, a0 + z * 1.6, KA, { dubbel: true, w: 1.8 });
-          if (e) label(ctx, 'α', '', e.x + 6, e.y - 2, KA, { vec: false, size: 14 });
+          if (e) label(ctx, 'α', '', e.x + 6, e.y - 2, KA, { size: 14 });
         }
         if (toonT) { const s = Math.sign(nu.a) || 1, L = gr === 'trilling' ? 0.3 * Ls * Math.abs(nu.a) : 0.18 * Ls, b = LB ? { x: q.x, y: q.y } : { x: q.x - uy * 18, y: q.y + ux * 18 };   // star lichaam: vanuit het massacentrum
           if (dubbel(ctx, b.x, b.y, b.x + s * ux * L, b.y + s * uy * L)) label(ctx, 'a', '', b.x + s * ux * (L + 8) - 2, b.y + s * uy * (L + 8) + 12, KA, { size: 14 }); }
-        if (toonN) { formule(ctx, '$a_n = 0$', q.x + uy * 22 + 6, q.y - ux * 22 - 4, { color: KA, size: 12 }); }
+        if (toonN) {   // star lichaam: aan de andere kant van de baan (boven de schijf staat de boog van α), en als vector
+          if (LB) formule(ctx, '$\\vec{a}_n = \\vec{0}$', q.x - uy * 30 - 10, q.y + ux * 30 + 12, { color: KA, size: 12 });
+          else formule(ctx, '$a_n = 0$', q.x + uy * 22 + 6, q.y - ux * 22 - 4, { color: KA, size: 12 });
+        }
       }
-      if (id && cfg.rijen[id].kop) formule(ctx, cfg.rijen[id].kop, W / 2, 18, { align: 'center', color: KA, size: 13 });
+      if (id && cfg.rijen[id].kop) formule(ctx, cfg.rijen[id].kop, cfg.kopRechts ? W - 10 : W / 2, cfg.kopRechts ? H - 8 : 18, { align: cfg.kopRechts ? 'right' : 'center', color: KA, size: 13 });   // kopRechts: tekst rechtsonder, weg van een verticale snelheidspijl bovenaan
     }
     return {
       toon(z) { zicht = z; blok.style.display = z ? '' : 'none'; if (z) { G.resize(); tabel(); teken(); } },
@@ -532,7 +543,7 @@
     // enkel het symbool (vector met pijl, componenten cursief), zonder woorden
     const namen = { v: ['--cv', '<span class="v">v</span>'], a: ['--ca', '<span class="v">a</span>'],
       at: ['--cat', '<span class="i">a<sub>t</sub></span>'], an: ['--can', '<span class="i">a<sub>n</sub></span>'],
-      w: ['--cv', '<span class="i">ω</span>'], al: ['--ca', '<span class="i">α</span>'] };
+      w: ['--cv', '<span class="v">ω</span>'], al: ['--ca', '<span class="v">α</span>'] };   // hoeksnelheid en hoekversnelling als vector (met pijl)
     if (kleur.sub) for (const s of ['v', 'a']) namen[s][1] = `<span class="v">${s}</span><sub>${kleur.sub}</sub>`;   // bv. v_C en a_C (massacentrum)
     const toon = {}; soorten.forEach(s => { toon[s] = false; });
     const box = document.createElement('div'); box.className = 'toggles'; box.id = 'toon';
@@ -557,17 +568,17 @@
     for (const [s, r, kleur, naam, dub] of [['w', 20, C.v, 'ω', false], ['al', 34, C.a, 'α', true]]) {
       if (!toon[s] || !d[s]) continue;
       const q = d[s], rr = q.r || r, a0 = -Math.PI / 2 + (q.s > 0 ? 0.35 : -0.35), e = Math.abs(q.s) > 0.12 ? boogPijl(ctx, q.x, q.y, rr, a0, a0 - q.s, kleur, { dubbel: dub, w: dub ? 1.8 : 2.4 }) : false;
-      if (e) label(ctx, naam, '', e.x + (q.s > 0 ? -16 : 6), e.y - 6, kleur, { vec: false, size: 15 });
-      else formule(ctx, `$${naam === 'ω' ? '\\omega' : '\\alpha'} = 0$`, q.x + 16, q.y - rr - 4, { color: kleur, size: 12 });
+      if (e) label(ctx, naam, '', e.x + (q.s > 0 ? -16 : 6), e.y - 6, kleur, { size: 15 });   // ω en α als vector (met pijl)
+      else formule(ctx, `$\\vec{${naam === 'ω' ? '\\omega' : '\\alpha'}} = \\vec{0}$`, q.x + 16, q.y - rr - 4, { color: kleur, size: 12 });
     }
     for (const s of ['a', 'at', 'an']) {
       if (!toon[s] || !d[s]) continue;
       if (dubbelPijl(ctx, x, y, x + d[s].x, y + d[s].y, kl[s], 2)) lab(d[s], 'a', s === 'a' ? sub : s.slice(1), kl[s]);
-      else nulTekst(s === 'a' ? `$a${sub ? '_' + sub : ''} = 0$` : `$a_${s.slice(1)} = 0$`, kl[s]);
+      else nulTekst(s === 'a' ? `$\\vec{a}${sub ? '_' + sub : ''} = \\vec{0}$` : `$a_${s.slice(1)} = 0$`, kl[s]);   // de vector a (met pijl); a_t en a_n zijn componenten
     }
     if (toon.v && d.v) {
       if (Math.hypot(d.v.x, d.v.y) >= 4) { arrow(ctx, x, y, x + d.v.x, y + d.v.y, C.v, { w: 2.6, head: 11 }); lab(d.v, 'v', sub, C.v); }
-      else nulTekst(`$v${sub ? '_' + sub : ''} = 0$`, C.v);
+      else nulTekst(`$\\vec{v}${sub ? '_' + sub : ''} = \\vec{0}$`, C.v);
     }
   }
 

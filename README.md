@@ -93,6 +93,10 @@ grafieken, denkvragen).
   `naarBestudeerdeStand()` die `render()` oproept bij de overgang naar stap 2.
   In het vrijlichaamsdiagram grijpt de versnelling (dubbele pijl) altijd aan in de puntmassa, niet in een apart punt ernaast.
   Bij een puntmassa staat in het vrijlichaamsdiagram geen blauwe stippellijn (snede) van de verbinding.
+  Een reactiekracht (scharnier, lager, …) staat in de figuur van het vrijlichaamsdiagram enkel als één vector van de
+  totale kracht ($\vec R_O$), nooit als afzonderlijke componentpijlen $R_{Ox}$, $R_{Oy}$. De vector mag wel met
+  stippellijntjes ontbonden worden (rechthoek langs de assen); bij een verhinderde translatie licht in de figuur de
+  stippellijn langs die as op, en in de formule onder het VLD ($\vec R_O = \{R_{Ox}, R_{Oy}\}$) de bijbehorende component (met `mk`).
   In stap 2 lichten bij elke vraag van het blok "Versnelling" in de formules onder het vrijlichaamsdiagram enkel de
   component(en) op die overeenkomen met de versnelling die die vraag bestudeert, niet de hele vector: bv. "grootte
   van de snelheid" → de tangentiële component (en de scalaire waarde, als de versnelling als *a*{…} geschreven is),

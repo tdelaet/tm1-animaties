@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voorbeeld 20.6 – Cilinder rolt langs helling naar beneden</title>
+<title>Voorbeeld 20.6 – Cilinder op helling</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@
 <div class="wrap">
   <a class="terug" href="../index.html#handboek">← Alle animaties</a>
   <header>
-    <h1>Voorbeeld 20.6 — Cilinder rolt langs helling naar beneden</h1>
+    <h1>Voorbeeld 20.6 — Cilinder op helling</h1>
   </header>
 
   <div class="instructie card">
@@ -111,10 +111,10 @@ function stand(tt) { const u = Math.min(tt, Tval()), a = aC(), k = VERT() ? 0 : 
 
 function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
 // assen x langs de helling naar beneden, y loodrecht erop (van de helling weg), op het scherm
-function assenHelling(ctx, x, y, Lp = 26) {
+function assenHelling(ctx, x, y, Lp = 26, Ly = Lp) {
   const ux = Math.cos(th()), uy = Math.sin(th()), nx = Math.sin(th()), ny = -Math.cos(th());
-  arrow(ctx, x, y, x + ux * Lp, y + uy * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + ux * (Lp + 6), y + uy * (Lp + 6) + 4, '#6b737d', { vec: false, size: 13 });
-  arrow(ctx, x, y, x + nx * Lp, y + ny * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x + nx * (Lp + 4) + 2, y + ny * (Lp + 4), '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, x, y, x + ux * Lp, y + uy * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + ux * (Lp + 6) - nx * 9, y + uy * (Lp + 6) + 4 - ny * 9, '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, x, y, x + nx * Ly, y + ny * Ly, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x + nx * (Ly + 4) + 2, y + ny * (Ly + 4), '#6b737d', { vec: false, size: 13 });
 }
 // cilinder (vooraanzicht: schijf) met merkstreep onder hoek f (scherm, wijzerzin positief)
 function cilinder(ctx, x, y, R, f, alfa = 1) {
@@ -128,7 +128,7 @@ function cilinder(ctx, x, y, R, f, alfa = 1) {
 const BEW = [
   { id: 'in', tekst: 'translatie loodrecht op de helling, de helling in', verh: true, kr: 'N' },
   { id: 'uit', tekst: 'translatie loodrecht op de helling, van de helling weg', verh: false, uit: 'mogelijk: de cilinder komt los → <i>N</i> ≥ 0' },
-  { id: 'slip', twee: true, tekst: 'translatie van P langs de helling (slippen)', verh: true, kr: 'W', noot: 'zolang de wrijving volstaat: <i>W</i> ≤ <i>μN</i>' },
+  { id: 'slip', twee: true, tekst: 'translatie van P langs de helling (slippen)', verh: true, kr: 'W', noot: 'zolang de wrijving volstaat: |<i>W</i>| ≤ <i>μN</i>' },
   { id: 'rol', twee: true, rot: true, tekst: 'rotatie rond de <i>z</i>-as door P (rollen)', verh: false, uit: 'mogelijk: de cilinder rolt over de helling → geen verbindingsmoment (rolweerstand verwaarloosd)' }
 ];
 
@@ -150,25 +150,37 @@ function drawScene() {
   const c = Math.cos(th()), s = Math.sin(th()), u = { x: c, y: s }, n = { x: s, y: -c };   // scherm: u langs de helling naar beneden, n loodrecht erop (omhoog)
   // ----- boven: situatie -----
   titel('Situatie', 18);
-  const Lsl = sMax() + 0.4, S = Math.min((W - 50) / (Lsl * c + 0.15), (H - 50) / (Lsl * s + 2.4 * RC)), A = { x: Math.max(24 + 2 * RC * S * s, (W - Lsl * S * c) / 2), y: 32 + 2.2 * RC * S };
+  // de helling loopt tot de eindstand (C dan Δh gedaald); rechts ervan plaats voor de cilinder en de maatlijn Δh
+  const Lsl = sMax(), S = Math.min((W - 76) / (Lsl * c + 2 * RC), (H - 50 - 36 * c) / (Lsl * s + 2.4 * RC)), A = { x: Math.max(24 + 2 * RC * S * s, 24 + RC * S * (1 - s), (W - S * (Lsl * c + 2 * RC) - 50) / 2 + RC * S * (1 - s)), y: 30 + Math.max((2 * RC * S + 36) * c, RC * S * (1 + c)) };   // boven de tip: plaats voor de cilinder en de y-as
   const Bv = { x: A.x + Lsl * S * c, y: A.y + Lsl * S * s };
   // helling (gearceerde wig)
   ctx.save(); ctx.fillStyle = '#e8ecf0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(Bv.x, Bv.y); ctx.lineTo(A.x, Bv.y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  { ctx.save(); ctx.font = '13px "Source Serif 4", Georgia, serif'; ctx.fillStyle = C.ink; ctx.fillText('θ', Bv.x - 38, Bv.y - 5); ctx.strokeStyle = '#6b737d'; ctx.beginPath(); ctx.arc(Bv.x, Bv.y, 26, Math.PI, Math.PI + th()); ctx.stroke(); ctx.restore(); }
-  const s0 = 0.12, sC = s0 + st.s, P = { x: A.x + sC * S * c, y: A.y + sC * S * s }, Rp = RC * S, Cp = { x: P.x + n.x * Rp, y: P.y + n.y * Rp };
+  { ctx.save(); ctx.font = '13px "Source Serif 4", Georgia, serif'; ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+    const tt = `θ = ${D(thG)}°`, tw = ctx.measureText(tt).width;   // in de wig bij de hoek; past dat niet (steile helling), dan net onder de basis bij de hoek
+    if ((Bv.x - 32 - tw > A.x + 6 && (32 + tw) * Math.tan(th()) > 18) || Bv.x - A.x < 1) ctx.fillText(tt, Bv.x - 32, Bv.y - 5); else ctx.fillText(tt, Bv.x + 4, Bv.y + 15); ctx.strokeStyle = '#6b737d'; ctx.beginPath(); ctx.arc(Bv.x, Bv.y, 26, Math.PI, Math.PI + th()); ctx.stroke(); ctx.restore(); }
+  const s0 = 0, sC = s0 + st.s, P = { x: A.x + sC * S * c, y: A.y + sC * S * s }, Rp = RC * S, Cp = { x: P.x + n.x * Rp, y: P.y + n.y * Rp };
   // "stroboscoop": de standen op gelijke tijdstappen (start inbegrepen) die de cilinder al voorbij is, telkens met de merkstreep
   for (let kk = 0; kk < 6; kk++) {
     const tk = kk * Tval() / 6; if (kk > 0 && tk > t - 1e-9) break; const sk = stand(tk), Pk = { x: A.x + (s0 + sk.s) * S * c, y: A.y + (s0 + sk.s) * S * s };
     cilinder(ctx, Pk.x + n.x * Rp, Pk.y + n.y * Rp, Rp, -Math.PI / 2 + sk.f, 0.25);
   }
+  // eindstand (C is dan Δh gedaald) als gestreepte omtrek, en de maatlijn Δh tussen de begin- en de eindhoogte van C
+  { const Cs = { x: A.x + n.x * Rp, y: A.y + n.y * Rp }, Pe = { x: A.x + (s0 + sMax()) * S * c, y: A.y + (s0 + sMax()) * S * s }, Ce = { x: Pe.x + n.x * Rp, y: Pe.y + n.y * Rp };
+    ctx.save(); ctx.strokeStyle = '#8fa6bd'; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(Ce.x, Ce.y, Rp, 0, 2 * Math.PI); ctx.stroke();
+    const yTip = A.x + n.x * (2 * Rp + 22) + 14, x0 = s > 0.9 ? yTip : Cs.x;   // bij steile helling ligt de y-as op de hoogte van C: maatlijn pas voorbij de y-as
+    const xm = Math.max(Math.max(Cs.x, Ce.x) + Rp + 16, x0 + 14);
+    ctx.strokeStyle = '#6b737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, Cs.y); ctx.lineTo(xm + 6, Cs.y); ctx.moveTo(Ce.x, Ce.y); ctx.lineTo(xm + 6, Ce.y); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.fillStyle = '#8fa6bd'; ctx.beginPath(); ctx.arc(Ce.x, Ce.y, 2.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+    arrow(ctx, xm, (Cs.y + Ce.y) / 2, xm, Cs.y, '#3d454f', { w: 1.3, head: 7 }); arrow(ctx, xm, (Cs.y + Ce.y) / 2, xm, Ce.y, '#3d454f', { w: 1.3, head: 7 });
+    TM1.formule(ctx, '$\\Delta h$', xm + 6, (Cs.y + Ce.y) / 2 + 5, { color: C.ink, size: 13 }); }
   cilinder(ctx, Cp.x, Cp.y, Rp, -Math.PI / 2 + st.f);   // rollen: draaihoek = afgelegde weg / r (wijzerzin); bij θ = 90° geen draaiing
+  assenHelling(ctx, A.x, A.y, 30, 2 * Rp + 22);   // assenstelsel in de tip van de helling (bovenop de cilinder, y steekt erbuiten)
   label(ctx, 'C', '', Cp.x + 6, Cp.y - 8, C.ink, { vec: false, size: 14 });
   if (stap === 2) loepCirkel(ctx, P, Math.max(14, 0.75 * Rp)); else raak = null;
   // snelheid en versnelling van C, ω en α (wijzerzin: s < 0 in TM1.vaPijlen)
   { const kv = 0.12 * S, ka = 0.06 * S, w = st.w, al = st.al;
     TM1.vaPijlen(ctx, Cp.x, Cp.y, { sub: 'C', v: { x: u.x * st.v * kv, y: u.y * st.v * kv }, a: { x: u.x * st.a * ka, y: u.y * st.a * ka },
       w: { x: Cp.x, y: Cp.y, r: Rp + 10, s: -Math.min(2.4, 0.06 * w) }, al: { x: Cp.x, y: Cp.y, r: Rp + 22, s: -Math.min(2.4, 0.06 * al) } }, TOON); }
-  ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText(`θ = ${D(thG)}°`, W - 12, 18); ctx.restore();
 
   H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
   // ----- onder: vrijlichaamsdiagram van de cilinder -----
@@ -248,7 +260,7 @@ function vldFormules() {
   if (stap === 1) { el.innerHTML = ''; return; }
   const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
   const delen = [`${kl(KN, '\\vec N')} = ${mk('in', kl(KN, 'N'))}${kl(KN, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`, mk('uit', `${kl(KN, 'N')} \\ge 0`),
-    `${kl(KW, '\\vec W')} = ${mk('slip', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\end{Bmatrix}')}`, mk('slip', `${kl(KW, 'W')} \\le \\mu ${kl(KN, 'N')}`),
+    `${kl(KW, '\\vec W')} = ${mk('slip', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\end{Bmatrix}')}`, mk('slip', `|${kl(KW, 'W')}| \\le \\mu ${kl(KN, 'N')}`),
     `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}\\sin\\theta\\\\ -\\cos\\theta\\end{Bmatrix}')}`,
     // uit stap 2, per component oplichtend: "grootte" → a en de x-component; "richting" → de y-component (a_n = 0); "rotatie" → α
     `${kl(KA, '\\vec a_C')} = ${kl(KA, `${VB.mk('grootte', 'a')}\\begin{Bmatrix}${VB.mk('grootte', '1')}\\\\ ${VB.mk('richting', '0')}\\end{Bmatrix}`)}`,
@@ -280,7 +292,7 @@ function proefTabel() {
 }
 const muMin = deg => (deg >= 89.5 ? Infinity : Math.tan(deg * GRAD) / 3);
 function res5() {
-  if (VERT()) return '<b><i>θ</i> = 90°</b> (verticale wand): <i>N</i> = 0, dus <i>W</i> ≤ <i>μN</i> = 0: er is geen wrijving mogelijk en <i>μ</i><sub>min</sub> → ∞. De cilinder kan niet rollen: hij valt vrij langs de wand (<i>a</i> = <i>g</i>), zonder te draaien.';
+  if (VERT()) return '<b><i>θ</i> = 90°</b> (verticale wand): <i>N</i> = 0, dus |<i>W</i>| ≤ <i>μN</i> = 0: er is geen wrijving mogelijk en <i>μ</i><sub>min</sub> → ∞. De cilinder kan niet rollen: hij valt vrij langs de wand (<i>a</i> = <i>g</i>), zonder te draaien.';
   if (thG < 0.5) return '<b><i>θ</i> = 0</b> (horizontaal): <i>μ</i><sub>min</sub> = 0. Er werkt geen kracht langs het oppervlak: de cilinder blijft in rust, zonder wrijving.';
   return `Bij <i>θ</i> = ${D(thG)}°: <i>μ</i><sub>min</sub> = tan <i>θ</i>/3 = ${D(muMin(thG))}, <i>a</i> = ${D(aC())} m/s² en <i>α</i> = ${D(aC() / RC)} rad/s².`;
 }
@@ -307,17 +319,18 @@ function stapInhoud() {
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Kinematica: rollen zonder slippen.</b> ${tx(`${a} = r\\,${al}`)}</p>
       <p><b>Traagheidsmoment</b> van een volle cilinder, een stapel dunne schijven (Tabel 20.1): ${tx('I_C = \\frac{1}{2}\\,m r^2')}.</p>
-      <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad ${Wn} \\le \\mu\\,${Nn}\\quad\\text{(niet slippen)}`)}
+      <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad |${Wn}| \\le \\mu\\,${Nn}\\quad\\text{(niet slippen)}`)}
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
       <p class="noot">Met de kinematica en het traagheidsmoment ingevuld:</p>
       ${v(`${KR} = m${kl(KA, '\\begin{Bmatrix}r\\,\\alpha\\\\ 0\\end{Bmatrix}')}${XY}`)}
       ${v(`-r\\,${Wn} = -\\frac{1}{2}\\,m r^2\\,${al}\\quad (z)`)}
-      <p class="noot">Drie vergelijkingen, (x), (y) en (z), voor drie onbekenden: ${tx(Nn)}, ${tx(Wn)} en ${tx(al)}. De voorwaarde ${tx(`${Wn} \\le \\mu\\,${Nn}`)} hebben we nodig om de minimale <i>μ</i> te vinden; de voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
+      <p class="noot">Drie vergelijkingen, (x), (y) en (z), voor drie onbekenden: ${tx(Nn)}, ${tx(Wn)} en ${tx(al)}. De voorwaarde ${tx(`|${Wn}| \\le \\mu\\,${Nn}`)} hebben we nodig om de minimale <i>μ</i> te vinden; de voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `<h4>(z)</h4>${v(`${Wn} = \\frac{1}{2}\\,m r\\,${al}`)}
       <h4>(x), met ${'W'} uit (z)</h4>${v(`mg\\sin\\theta - \\frac{1}{2}\\,m r\\,${al} = m r\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{2}{3}\\,\\frac{g\\sin\\theta}{r}`)}
       <h4>(y)</h4>${v(`${Nn} = mg\\cos\\theta`)}
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{2}{3}\\,\\frac{g\\sin\\theta}{r}\\,\\vec e_z = -${D(a0 / RC)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= r\\,${al} = \\frac{2}{3}\\,g\\sin\\theta = ${D(a0)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg\\cos\\theta = ${D(M * g * Math.cos(thr))}\\ \\mathrm{N} \\\\ ${Wn} &= \\frac{1}{3}\\,mg\\sin\\theta = ${D(M * g * Math.sin(thr) / 3)}\\ \\mathrm{N} \\end{aligned}`)}</div>
-      <h4>Voorwaarde: niet slippen</h4>${v(`${Wn} \\le \\mu\\,${Nn} \\;\\Leftrightarrow\\; \\frac{1}{3}\\,mg\\sin\\theta \\le \\mu\\,mg\\cos\\theta`)}
+      <h4>Voorwaarde: niet slippen</h4>${v(`|${Wn}| \\le \\mu\\,${Nn} \\;\\Leftrightarrow\\; \\frac{1}{3}\\,mg\\sin\\theta \\le \\mu\\,mg\\cos\\theta`)}
+      <p class="noot">Met de absolute waarde klopt de voorwaarde ook als de zin van de wrijving verkeerd ingeschat zou zijn (dan zou <i>W</i> &lt; 0 uitkomen). Hier is <i>W</i> &gt; 0, dus |<i>W</i>| = <i>W</i>.</p>
       <div class="kader">${v(`\\mu \\ge \\frac{\\tan\\theta}{3} = ${D(muMin(TH0))}`)}</div>
       <p class="noot">De andere voorwaarde, ${tx(`${Nn} \\ge 0`)}, is voldaan: cos <i>θ</i> &gt; 0.</p>`;
   else h = `<div class="kader">${v(`\\mu_\\text{min} = \\frac{\\tan\\theta}{3}, \\qquad ${a} = \\frac{2}{3}\\,g\\sin\\theta`)}</div>
@@ -341,7 +354,7 @@ function stapInhoud() {
         </ul></div>
       <div class="eval"><span class="evaltag">bijzondere gevallen</span>
         <p><b><i>θ</i> = 0</b> (horizontaal): <i>μ</i><sub>min</sub> = 0; de cilinder blijft in rust en er is geen wrijving nodig.</p>
-        <p><b><i>θ</i> = 90°</b> (extreem geval, een verticale wand): <i>N</i> = <i>mg</i> cos <i>θ</i> = 0, dus <i>W</i> ≤ <i>μN</i> = 0 en <i>μ</i><sub>min</sub> = tan <i>θ</i>/3 → ∞. Geen enkele wrijvingscoëfficiënt volstaat: de cilinder kan niet rollen, maar valt vrij langs de wand (<i>a</i> = <i>g</i>, <i>α</i> = 0).</p>
+        <p><b><i>θ</i> = 90°</b> (extreem geval, een verticale wand): <i>N</i> = <i>mg</i> cos <i>θ</i> = 0, dus |<i>W</i>| ≤ <i>μN</i> = 0 en <i>μ</i><sub>min</sub> = tan <i>θ</i>/3 → ∞. Geen enkele wrijvingscoëfficiënt volstaat: de cilinder kan niet rollen, maar valt vrij langs de wand (<i>a</i> = <i>g</i>, <i>α</i> = 0).</p>
         <p><b>Dunne ring</b> in plaats van een volle cilinder (<i>I<sub>C</sub></i> = <i>mr</i>², Tabel 20.1): dan is <i>W</i> = (1/2) <i>mg</i> sin <i>θ</i> en <i>μ</i> ≥ tan <i>θ</i>/2. Een groter traagheidsmoment vraagt meer wrijving.</p></div>`;
   el.innerHTML = h;
   if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));

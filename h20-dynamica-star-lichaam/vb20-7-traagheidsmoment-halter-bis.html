@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.7 – Traagheidsmoment halter - bis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/56;max-height:480px;touch-action:pan-y}
+  .scene .slider{margin:4px 14px 10px}
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .uitleg{font-size:13.5px}
+  .uitleg p{margin:4px 0 8px}
+  .uitleg h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+  .uitleg .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .uitleg .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .uitleg .noot{font-size:12.5px;color:var(--muted)}
+  #waarden{font-size:15px;margin:8px 0 4px}
+  #waarden > div{margin:3px 0}
+  #balk{width:100%;height:64px;display:block}
+  .slider{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.7 — Traagheidsmoment halter - bis</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een halter bestaat uit twee puntmassa's <i>m</i><sub>1</sub> en <i>m</i><sub>2</sub>, verbonden door een starre gewichtsloze staaf met lengte <i>L</i>. De halter is scharnierend opgesteld in haar massacentrum C en kan daarrond draaien, in het <i>xy</i>-vlak. De oorsprong ligt in <i>m</i><sub>1</sub>, de <i>x</i>-as langs de staaf.</p>
+    <p><b>Gegevens:</b> <i>m</i><sub>1</sub> = 2.00 kg, <i>m</i><sub>2</sub> = 4.00 kg, <i>L</i> = 1.00 m.</p>
+    <p><b>Gevraagd:</b><br>(1) de ligging van het massacentrum, <span data-tex="\vec r_C"></span>, en de afstanden <i>L</i><sub>1</sub> en <i>L</i><sub>2</sub> van de massa's tot C;<br>(2) het traagheidsmoment <i>I<sub>Cz</sub></i> rond de as door C, loodrecht op het <i>xy</i>-vlak.</p>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Een halter met twee verschillende massa's, scharnierend opgesteld in haar massacentrum C"></canvas>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Massa's</h2>
+        <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>1</sub></span><b class="mval" data-m="1"></b></div><input type="range" id="m1sl" class="msl" data-m="1" min="0.1" max="10" step="0.05" value="2"></div>
+        <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>2</sub></span><b class="mval" data-m="2"></b></div><input type="range" id="m2sl" class="msl" data-m="2" min="0.1" max="10" step="0.05" value="4"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <!-- de uitwerking staat rechts naast de figuur (bovenaan in de rechterkolom van het werkblad) -->
+    <div class="card graph formulas uitleg" id="uitleg"></div>
+    <div class="card graph" data-minhoogte="190">
+      <h3>Ligging van het massacentrum <i>x<sub>C</sub></i> = <i>L</i><sub>1</sub> in functie van <i>m</i><sub>1</sub>/<i>m</i><sub>2</sub></h3>
+      <canvas class="gint" id="gxc"></canvas>
+      <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>1</sub></span><b class="mval" data-m="1"></b></div><input type="range" id="m1sl2" class="msl" data-m="1" min="0.1" max="10" step="0.05" value="2"></div>
+      <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>2</sub></span><b class="mval" data-m="2"></b></div><input type="range" id="m2sl3" class="msl" data-m="2" min="0.1" max="10" step="0.05" value="4"></div>
+    </div>
+    <div class="card graph" data-minhoogte="190">
+      <h3>Traagheidsmoment rond C in functie van <i>m</i><sub>2</sub></h3>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>2</sub></span><b class="mval" data-m="2"></b></div><input type="range" id="m2sl2" class="msl" data-m="2" min="0.1" max="10" step="0.05" value="4"></div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <details class="card" open>
+      <summary>Denkvragen bij de animatie</summary>
+      <ol>
+        <li>Maak <span class="i">m</span><sub>2</sub> veel zwaarder dan <span class="i">m</span><sub>1</sub>. Waar ligt C dan? Naar welke waarde gaat <span class="i">I<sub>Cz</sub></span>?</li>
+        <li>Welke massa levert de grootste bijdrage aan <span class="i">I<sub>Cz</sub></span>? Waarom is dat niet de zwaarste?</li>
+        <li>Verdubbel beide massa's. Verschuift C? Met welke factor verandert <span class="i">I<sub>Cz</sub></span>?</li>
+        <li>In Voorbeeld 20.1 was <span class="i">I<sub>Oz</sub></span> = (<span class="i">m</span><sub>1</sub> + <span class="i">m</span><sub>2</sub>)<span class="i">L</span>²/4. Waarom geldt dat hier niet als <span class="i">m</span><sub>1</sub> ≠ <span class="i">m</span><sub>2</sub>?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren(), D = TM1.drie;
+const K1 = '#1d6fd6', K2 = '#2b8a3e', KT = '#1c2430';   // kleuren: massa 1, massa 2, totaal
+const MMAX = 10;
+const L = 1.00;   // lengte van de staaf (vast)
+let m1 = 2.00, m2 = 4.00;
+const $ = id => document.getElementById(id);
+const L1 = () => m2 / (m1 + m2) * L, L2 = () => m1 / (m1 + m2) * L;            // afstanden van m1 en m2 tot C
+const b1 = () => m1 * L1() ** 2, b2 = () => m2 * L2() ** 2, I = () => b1() + b2();   // I_Cz = m1 m2 L² / (m1 + m2)
+
+// ---------- figuur: zijaanzicht van de halter, met het scharnier in C ----------
+const sc = setup($('scene'));
+const straal = m => 6 + 6 * Math.sqrt(m);           // oppervlakte van het bolletje evenredig met de massa
+function maatlijn(ctx, x0, x1, y, kl, naam, sub, boven) {
+  ctx.save(); ctx.strokeStyle = kl; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  for (const x of [x0, x1]) { ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); ctx.stroke(); } ctx.restore();
+  if (Math.abs(x1 - x0) > 6) { arrow(ctx, (x0 + x1) / 2, y, x1, y, kl, { w: 1.2, head: 7 }); arrow(ctx, (x0 + x1) / 2, y, x0, y, kl, { w: 1.2, head: 7 }); }
+  label(ctx, naam, sub, (x0 + x1) / 2 - 7, y + (boven ? -7 : 18), kl, { vec: false, size: 14 });
+}
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, H = sc.h; ctx.clearRect(0, 0, W, H);
+  const S = (W - 110) / L, x0 = 60, ys = H * 0.58, X = x => x0 + S * x, xc = X(L1());
+  // staaf, massa's, scharnier in C
+  ctx.save(); ctx.strokeStyle = '#5d6672'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(0), ys); ctx.lineTo(X(L), ys); ctx.stroke(); ctx.restore();
+  { const h = 22, w = 16; ctx.save(); ctx.fillStyle = '#d3dae2'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(xc, ys); ctx.lineTo(xc - w, ys + h); ctx.lineTo(xc + w, ys + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xc - w - 6, ys + h); ctx.lineTo(xc + w + 6, ys + h); ctx.stroke();
+    ctx.strokeStyle = '#9aa1aa'; ctx.lineWidth = 1; for (let i = -w - 4; i < w + 6; i += 6) { ctx.beginPath(); ctx.moveTo(xc + i, ys + h); ctx.lineTo(xc + i - 6, ys + h + 7); ctx.stroke(); } ctx.restore(); }
+  for (const [x, m, kl, n] of [[0, m1, K1, '1'], [L, m2, K2, '2']]) {
+    const r = straal(m); ctx.save(); ctx.fillStyle = kl; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(X(x), ys, r, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+    label(ctx, 'm', n, X(x) - 10, ys + r + 18, kl, { vec: false, size: 15 });
+  }
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(xc, ys, 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+  label(ctx, 'C', '', xc - 5, ys - 12, C.ink, { vec: false, size: 15 });
+  // maatlijnen L1 en L2 boven de staaf, L eronder
+  const yb = ys - Math.max(straal(m1), straal(m2)) - 22;
+  maatlijn(ctx, X(0), xc, yb, K1, 'L', '1', true); maatlijn(ctx, xc, X(L), yb, K2, 'L', '2', true);
+  // assen in m1
+  arrow(ctx, X(0), ys, X(0) + 40, ys, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', X(0) + 42, ys + 14, '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, X(0), ys, X(0), ys - 40, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', X(0) - 14, ys - 36, '#6b737d', { vec: false, size: 13 });
+  // uitlezing bovenaan, op één regel (boven de maatlijnen)
+  TM1.formule(ctx, `$L_1$ = ${D(L1())} m`, 12, 20, { color: K1, size: 12.5 });
+  TM1.formule(ctx, `$L_2$ = ${D(L2())} m`, W / 2, 20, { align: 'center', color: K2, size: 12.5 });
+  TM1.formule(ctx, `$I_{Cz}$ = ${D(I())} kg·m²`, W - 12, 20, { align: 'right', color: C.ink, size: 12.5 });
+}
+
+// ---------- grafiek 1: ligging van C, x_C = L1 = L/(1 + m1/m2), in functie van de verhouding m1/m2 ----------
+const RMAX = 5;
+function tekenXc() {
+  const r = m1 / m2;
+  TM1.grafiekIn($('gxc'), [0, RMAX], [0, L], '$m_1/m_2$', '$x_C$ [m]', [
+    { f: q => L / (1 + q), kleur: KT, naam: 'ligging van C' },
+    { f: () => L / 2, kleur: '#9aa1a9', stippel: true, dik: 1.2, bolletje: false }], r <= RMAX ? r : null);   // stippellijn: midden van de staaf (m1 = m2)
+}
+
+// ---------- grafiek 2: I_Cz in functie van m2 (bij de gekozen m1); stippellijn: de grens m1 L² als m2 → ∞ ----------
+function tekenGrafiek() {
+  const grens = m1 * L * L, ymax = Math.max(0.5, Math.ceil(grens * 1.2 * 2) / 2);
+  TM1.grafiekIn($('gint'), [0, MMAX], [0, ymax], '$m_2$ [kg]', 'traagheidsmoment $I_{Cz}$ [kg·m²]', [
+    { f: x => m1 * x / (m1 + x) * L * L, kleur: K2, naam: 'traagheidsmoment rond C' },
+    { f: () => grens, kleur: '#9aa1a9', stippel: true, bolletje: false, naam: 'grens voor m₂ → ∞: m₁L²' }], m2);
+}
+
+// ---------- uitwerking en live waarden ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function tex(el, s) { if (!window.katex) { el.textContent = s; return; } try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function uitleg() {
+  const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`, M1 = kl(K1, 'm_1'), M2 = kl(K2, 'm_2');
+  $('uitleg').innerHTML = `<h2>Uitwerking</h2>
+    <h4>(1) Massacentrum</h4>
+    ${v(`\\vec r_C = \\frac{\\sum_i m_i \\vec r_i}{\\sum_i m_i} = \\frac{${M1}\\,\\vec 0 + ${M2}\\,L\\,\\vec e_x}{${M1} + ${M2}}`)}
+    <div class="kader">${v(`\\vec r_C = \\frac{${M2}}{${M1} + ${M2}}\\,L\\,\\vec e_x, \\qquad ${kl(K1, 'L_1')} = \\frac{${M2}}{${M1} + ${M2}}\\,L, \\qquad ${kl(K2, 'L_2')} = \\frac{${M1}}{${M1} + ${M2}}\\,L`)}</div>
+    <p class="noot">Controle: de eenheid is kg/kg · m = m. Als <i>m</i><sub>1</sub> = <i>m</i><sub>2</sub>, is <i>L</i><sub>1</sub> = <i>L</i><sub>2</sub> = <i>L</i>/2: C ligt in het midden. Met de gegevens: <i>L</i><sub>1</sub> = 0.667 m en <i>L</i><sub>2</sub> = 0.333 m.</p>
+    <h4>(2) Traagheidsmoment rond C</h4>
+    ${v(`I_{Cz} = \\sum_i m_i\\, r_{\\perp,i}^2 = ${M1}\\,${kl(K1, 'L_1')}^2 + ${M2}\\,${kl(K2, 'L_2')}^2 = \\frac{${M1}\\,${M2}^2}{(${M1} + ${M2})^2}\\,L^2 + \\frac{${M2}\\,${M1}^2}{(${M1} + ${M2})^2}\\,L^2`)}
+    <div class="kader">${v(`I_{Cz} = \\frac{${M1}\\,${M2}}{${M1} + ${M2}}\\,L^2`)}</div>
+    <p class="noot">Controle: de eenheid is kg · m². Als <i>m</i><sub>1</sub> = <i>m</i><sub>2</sub> = <i>m</i>, is <i>I<sub>Cz</sub></i> = <i>m</i>²<i>L</i>²/(2<i>m</i>) = <i>mL</i>²/2, net als in Voorbeeld 20.1. Met de gegevens: <i>I<sub>Cz</sub></i> = 1.33 kg·m².</p>
+    <h4>Inzicht</h4>
+    <p>De zwaarste massa ligt het dichtst bij C. Daardoor levert de lichtste massa de grootste bijdrage aan het traagheidsmoment: de afstand telt in het kwadraat.</p>`;
+  $('uitleg').querySelectorAll('[data-tex]').forEach(e => tex(e, e.dataset.tex));
+}
+function waarden() {
+  // alle schuifknoppen en uitlezingen van dezelfde massa (zijpaneel en onder de grafieken) blijven gelijk
+  document.querySelectorAll('.msl').forEach(s => { s.value = s.dataset.m === '1' ? m1 : m2; });
+  document.querySelectorAll('.mval').forEach(b => { b.textContent = `${D(b.dataset.m === '1' ? m1 : m2)} kg`; });
+}
+function alles() { waarden(); drawScene(); tekenXc(); tekenGrafiek(); }
+
+document.querySelectorAll('.msl').forEach(s => s.addEventListener('input', e => { if (s.dataset.m === '1') m1 = +e.target.value; else m2 = +e.target.value; alles(); }));
+window.addEventListener('load', () => { uitleg(); waarden(); document.querySelectorAll('.instructie [data-tex]').forEach(e => tex(e, e.dataset.tex)); });
+uitleg();
+TM1.bijGrootte([sc], alles);
+})();
+</script>
+</body>
+</html>

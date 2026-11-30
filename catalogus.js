@@ -132,12 +132,14 @@ TM1.catalogus = [
       { id: '19.8', titel: 'Massa in geleiding met veer', status: 'klaar', opmerking: 'uit les groep B' },
       { id: '19.9', titel: 'Pakje glijdt van transportband', status: 'klaar', opmerking: 'uit les groep B' }]},
     { nr: 20, titel: 'Dynamica van star lichaam in vlakke beweging', map: 'h20-dynamica-star-lichaam', items: [
-      { id: '20.1', titel: 'Traagheidsmoment van een halter', status: 'klaar' },
-      { id: '20.2', titel: 'Traagheidsmoment van een dunne staaf', status: 'klaar' },
-      { id: '20.3', titel: 'Rotatie van een lichaam uit twee massa’s (video)' },
-      { id: '20.4', titel: 'Aandrijving van een vliegwiel', status: 'klaar' },
+      { id: '20.1', titel: 'Traagheidsmoment halter', status: 'klaar' },
+      { id: '20.2', titel: 'Traagheidsmoment van dunne staaf', status: 'klaar' },
+      { id: '20.3', titel: 'Rotatie van lichaam uit twee massa’s (video)' },
+      { id: '20.4', titel: 'Aandrijving van vliegwiel', status: 'klaar' },
       { id: '20.5', titel: 'Scharnierende staaf', status: 'klaar' },
-      { id: '20.6', titel: 'Cilinder rolt langs helling naar beneden', status: 'klaar' }]},
+      { id: '20.6', titel: 'Cilinder op helling', status: 'klaar' },
+      { id: '20.7', titel: 'Traagheidsmoment halter - bis', status: 'klaar', opmerking: 'uit les groep B' },
+      { id: '20.8', titel: 'Hoekversnelling van halter', status: 'klaar', opmerking: 'uit les groep B' }]},
     { nr: 21, titel: 'Dynamica van star lichaam in vlakke beweging: Steiner', map: 'h21-steiner', items: [
       { id: '21.1', titel: 'Scharnierende staaf rond een vaste as' }]}
   ]},
