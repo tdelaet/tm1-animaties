@@ -88,17 +88,33 @@ grafieken, denkvragen).
   Bij de vinkjes staat enkel het symbool (vector *v* en *a* met pijl, *a*<sub>t</sub>, *a*<sub>n</sub>), niet de woorden.
   De pijlen staan bij het laden uit.
   Het vergrootglas (loep op de verbindingen) verschijnt pas in stap 2, niet in stap 1.
+  Bij de overgang naar stap 2 (vrijmaken) stopt de animatie en springt ze naar de bestudeerde stand (bv. het
+  ogenblik van het loslaten, het hoogste punt, de stand waarin het pakje begint te glijden): in de pagina een functie
+  `naarBestudeerdeStand()` die `render()` oproept bij de overgang naar stap 2.
   In het vrijlichaamsdiagram grijpt de versnelling (dubbele pijl) altijd aan in de puntmassa, niet in een apart punt ernaast.
+  Bij een puntmassa staat in het vrijlichaamsdiagram geen blauwe stippellijn (snede) van de verbinding.
+  In stap 2 lichten bij elke vraag van het blok "Versnelling" in de formules onder het vrijlichaamsdiagram enkel de
+  component(en) op die overeenkomen met de versnelling die die vraag bestudeert, niet de hele vector: bv. "grootte
+  van de snelheid" → de tangentiële component (en de scalaire waarde, als de versnelling als *a*{…} geschreven is),
+  "richting van de snelheid" → de normale component; bij een star lichaam ook *a*<sub>C</sub> en *α* per component.
+  Gebruik daarvoor `VB.mk(vraag, component)` per component.
+  Een vlak probleem krijgt geen *z*-componenten en geen *z*-as.
   **Grafiek → schuifknop**: onder elke grafiek staat meteen een schuifknop voor de variabele op de x-as (met de
   uitlezing eronder). Die knop past ook de animatie, het vrijlichaamsdiagram … aan (niet enkel de grafiek).
+  Naast de naam van de schuifknop staat een compact knopje "↺ ‹waarde›" dat de variabele terugzet naar de waarde uit
+  de opgave (bv. `↺ 30.0°`). Dat gebeurt automatisch in `gedeeld/tm1.js` voor elke `.slider` met een
+  `input[type=range]` en een uitlezing `<b>` in zijn `.lab`; een eigen knop in het label gaat voor.
   Geen ondertitel (`kicker`) onder de titel; in de opgave staat **Gevraagd:** altijd op een nieuwe lijn (eigen alinea).
-  **Stap 3 (opstellen van vergelijkingen)**: eerst alle vergelijkingen verzamelen, zonder tussentijds in te vullen:
-  de vectoriële bewegingsvergelijking met meteen daaronder haar componenten, met de versnelling nog als
-  *a*<sub>x</sub>, *a*<sub>y</sub> (, *a*<sub>z</sub>) en de krachten nog niet ingevuld (bv. *W*, niet *μN*);
-  dan de bijkomende vergelijkingen: eerst beknopt de kinematica (bv. "beweegt enkel volgens *x*: *a*<sub>x</sub> = *a*, *a*<sub>y</sub> = 0"),
-  dan wrijving, veerwet …, en de voorwaarde(n) uit de verbinding.
-  Onder een streep: de componenten met de versnelling ingevuld, en dan tellen: hoeveel vergelijkingen, voor welke
-  onbekenden, en welke voorwaarden achteraf te controleren zijn.
+  **Versnelling uit stap 2 (vrijmaken)**: alles wat het blok "Versnelling" in stap 2 oplevert, staat meteen in de
+  versnelling onder het vrijlichaamsdiagram (bv. $\vec a = \{a, 0\}$, $\vec a_C = \vec 0$, $\vec a = \{l\omega^2, 0, 0\}$,
+  $\vec\alpha = \alpha\,\vec e_z$), niet de algemene componenten *a*<sub>x</sub>, *a*<sub>y</sub> (, *a*<sub>z</sub>).
+  **Stap 3 (opstellen van vergelijkingen)**: de vectoriële bewegingsvergelijking(en) met meteen daaronder de
+  componenten, met de versnelling zoals besloten in stap 2 (met een korte noot "de versnelling komt uit stap 2: …");
+  de krachten nog niet ingevuld (bv. *W*, niet *μN*). Dan de overige bijkomende vergelijkingen (wrijving, veerwet,
+  traagheidsmoment, kinematische verbanden die stap 2 nog niet gaf, bv. *a*<sub>Cy</sub> = −(*l*/2)*α*) en de
+  voorwaarde(n) uit de verbinding. Enkel als er daarna nog iets in te vullen valt: onder een streep de ingevulde
+  componenten. Tot slot tellen: hoeveel vergelijkingen, voor welke onbekenden, en welke voorwaarden achteraf te
+  controleren zijn. Dit geldt voor de dynamica van een puntmassa en van een star lichaam.
 - **Denkvragen** onderaan: een paar vragen die studenten met de animatie zelf kunnen beantwoorden.
 
 ## Lokaal bekijken

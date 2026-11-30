@@ -189,7 +189,6 @@ function drawScene() {
   const eS = { x: Math.sin(f), y: -Math.cos(f) };
   ctx.save(); ctx.strokeStyle = '#2f5d80'; ctx.lineWidth = 1.4; ctx.strokeRect(cx - 10, cy - 10, 20, 20); ctx.restore();
   lijn(ctx, { x: cx, y: cy }, { x: cx + eS.x * 1.5 * k, y: cy + eS.y * 1.5 * k }, '#b9bec5', 1.2, [3, 4]);
-  ctx.save(); ctx.strokeStyle = C.accent; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 0.25 * k, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = stap === 2 && licht && licht.b === 'weg' ? puls : 0;
   const tipS = { x: cx + eS.x * Sl * k, y: cy + eS.y * Sl * k };
   if (gl) arrow(ctx, cx, cy, tipS.x, tipS.y, GLOED + (0.35 + 0.5 * gl) + ')', { w: 12, head: 22 });
@@ -305,12 +304,9 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om de container vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (container)</h4>${v(`${S_} + ${G_} = m${A_}`)}
-      ${v(`${kl(KS, '\\begin{Bmatrix}S\\sin\\phi\\\\ S\\cos\\phi\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
-      <h4>Bijkomende vergelijking</h4>
-      <p><b>Kinematica.</b> De container beweegt mee met de loopkat, enkel volgens <i>x</i>: ${tx(`${kl(KA, 'a_x')} = ${kl(KA, 'a')}`)} (= 0.800 m/s²) en ${tx(`${kl(KA, 'a_y')} = 0`)}.</p>
+      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      <p class="noot">De versnelling komt uit stap 2: de container beweegt mee met de loopkat, enkel volgens <i>x</i>, met <i>a</i> = 0.800 m/s².</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KS, 'S')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
       <p class="noot">Twee vergelijkingen, (x) en (y), voor twee onbekenden: de kabelkracht ${tx(kl(KS, 'S'))} en de hoek <i>ϕ</i>; en één voorwaarde, ${tx(`${kl(KS, 'S')} \\ge 0`)}, om achteraf te controleren.</p>`;
   else if (stap === 4) h = `${v(COMP)}
       ${v(`\\tan\\phi = \\frac{ma}{mg} = \\frac{0.800\\ \\text{m/s}^2}{10.0\\ \\text{m/s}^2} = 0.0800`)}
@@ -373,7 +369,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5) a = A0; render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };

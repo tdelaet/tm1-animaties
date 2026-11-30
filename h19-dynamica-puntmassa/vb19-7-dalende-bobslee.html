@@ -295,7 +295,6 @@ function drawScene1(ctx, W, Hall) {
   const ex = { x: ca, y: sa }, ey = { x: sa, y: -ca };   // eenheidsvectoren x en y op het scherm
   const cp = { x: cx - 0.5 * s3 * ey.x, y: cy - 0.5 * s3 * ey.y };   // contactpunt
   ctx.save(); ctx.translate(cp.x, cp.y); ctx.rotate(A); blok(ctx, -0.5 * s3, -s3, s3, s3); ctx.restore();
-  lijn(ctx, { x: cp.x - 1.7 * s3 * ex.x, y: cp.y - 1.7 * s3 * ex.y }, { x: cp.x + 2.6 * s3 * ex.x, y: cp.y + 2.6 * s3 * ex.y }, C.accent, 1.5, [6, 4]);   // de snede met het ijs
   { const P = { x: cp.x + 0.9 * s3 * ex.x, y: cp.y + 0.9 * s3 * ex.y }, r = 1.4 * s3;   // hoek α tussen de horizontale en de helling
     lijn(ctx, P, { x: P.x + 1.12 * r, y: P.y }, '#7a828c', 1.1, [4, 3]);
     ctx.save(); ctx.strokeStyle = '#4f5862'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, A); ctx.stroke(); ctx.restore();
@@ -371,7 +370,6 @@ function drawScene2(ctx, W, Hall) {
   const nx = -Math.sin(B), ny = -Math.cos(B);   // normaal op de wand, naar de bob (scherm)
   const cpV = { x: cx - nx * 0.42 * s3, y: cy - ny * 0.42 * s3 };
   ctx.save(); ctx.translate(cpV.x, cpV.y); ctx.rotate(-B); blok(ctx, -0.45 * s3, -0.84 * s3, 0.9 * s3, 0.84 * s3); ctx.restore();
-  lijn(ctx, { x: cpV.x - Math.cos(B) * 0.95 * s3, y: cpV.y + Math.sin(B) * 0.95 * s3 }, { x: cpV.x + Math.cos(B) * 0.95 * s3, y: cpV.y - Math.sin(B) * 0.95 * s3 }, C.accent, 1.5, [6, 4]);   // de snede met de wand, aan de rand van het blok
   { const r = 0.6 * s3;   // hoek β tussen de horizontale en de wand
     lijn(ctx, cpV, { x: cpV.x + 1.15 * r, y: cpV.y }, '#7a828c', 1.1, [4, 3]);
     ctx.save(); ctx.strokeStyle = '#4f5862'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cpV.x, cpV.y, r, -B, 0); ctx.stroke(); ctx.restore();
@@ -471,12 +469,13 @@ function vldFormules() {
     ? [`${kl(KN, '\\vec N')} = ${mk('in', kl(KN, 'N'))}${kl(KN, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`, mk('uit', `${kl(KN, 'N')} \\ge 0`),
        `${kl(KW, '\\vec W')} = ${mk('x', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\end{Bmatrix}')}`, mk('x', `${kl(KW, 'W')} = \\mu ${kl(KN, 'N')}`),
        `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}\\sin\\alpha\\\\ -\\cos\\alpha\\end{Bmatrix}')}`,
-       `${kl(KA, '\\vec a')} = ${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\end{Bmatrix}')}`]
+       // uit stap 2, per component oplichtend: "grootte" → x (a langs de helling); "richting" → y (a_n = 0)
+       `${kl(KA, '\\vec a')} = ${kl(KA, `\\begin{Bmatrix}${stap === 2 ? VBn().mk('grootte', 'a') : 'a'}\\\\ ${stap === 2 ? VBn().mk('richting', '0') : '0'}\\end{Bmatrix}`)}`]
     : [`${kl(KN, '\\vec N')} = ${mk('in', kl(KN, 'N'))}${kl(KN, '\\begin{Bmatrix}0\\\\ \\sin\\beta\\\\ \\cos\\beta\\end{Bmatrix}')}`, mk('uit', `${kl(KN, 'N')} \\ge 0`),
        `${kl(KW, '\\vec W')} = ${mk('x', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\\\ 0\\end{Bmatrix}')}`, mk('x', `${kl(KW, 'W')} = \\mu ${kl(KN, 'N')}`),
        `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ 0\\\\ -1\\end{Bmatrix}')}`,
        `${kl(KA, '\\vec a')} = ${kl(KA, '\\begin{Bmatrix}a_t\\\\ v^2/R\\\\ 0\\end{Bmatrix}')}`];
-  const vbl = VBn().licht(); if (stap === 2 && vbl && (deel === 2 || vbl === 'grootte')) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VBn().mk(vbl, delen[i]);
+  const vbl = VBn().licht(); if (stap === 2 && vbl && deel === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VBn().mk(vbl, delen[i]);
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((sp, i) => render1(sp, delen[i]));
 }
 
@@ -636,14 +635,11 @@ function inhoud1() {
   if (stap === 2) return '';   // de loep en de proeftabel volstaan
   if (stap === 3) return `<p class="deelkop">(a) De versnelling</p>
       <h4>Bewegingsvergelijking (bob)</h4>${vv(`${N_} + ${W_} + ${G_} = m${A_}`)}
-      ${vv(`${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\alpha\\\\ -mg\\cos\\alpha\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
-      <p class="noot">De <i>x</i>-as wijst langs de helling naar beneden, de <i>y</i>-as loodrecht op de helling omhoog.</p>
-      <h4>Bijkomende vergelijkingen</h4>
-      <p><b>Kinematica.</b> De bob beweegt enkel volgens de <i>x</i>-as: ${tx(`${kl(KA, 'a_x')} = ${kl(KA, 'a')}`)} en ${tx(`${kl(KA, 'a_y')} = 0`)}.</p>
+      ${vv(COMP)}
+      <p class="noot">De <i>x</i>-as wijst langs de helling naar beneden, de <i>y</i>-as loodrecht op de helling omhoog. De versnelling komt uit stap 2: de bob beweegt enkel langs de helling (een rechte baan).</p>
+      <h4>Bijkomende vergelijking</h4>
       <p><b>Wrijving.</b> De bob glijdt: ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}.</p>
       <h4>Voorwaarde uit de verbinding</h4>${vv(`${kl(KN, 'N')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${vv(COMP)}
       <p class="noot">Samen met ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)} zijn dat drie vergelijkingen voor drie onbekenden: ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}; en één voorwaarde, ${tx(`${kl(KN, 'N')} \\ge 0`)}, om achteraf te controleren.</p>
       <p class="deelkop" style="border-top:1px solid var(--line);padding-top:10px;margin-top:14px">(b) De lengte van de helling</p>
       <p><b>Kinematica langs de helling.</b> Als <i>a</i> uit deelvraag (a) constant is (na te gaan in stap 4), beweegt de bob eenparig versneld. De snelheid gaat van <i>v</i><sub>0</sub> (na de duwstart) naar <i>v</i><sub>1</sub> over een afstand <i>L</i>, op een tijdstip <i>t</i><sub>1</sub>:</p>
@@ -770,7 +766,10 @@ function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((t_, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${t_}</button>`).join('');
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB1.reset(); VB2.reset(); openEval = -1; if (stap !== 5) { herstel(); t1 = Math.min(t1, tE()); s2 = Math.min(s2, sTot()); } render(); });
 }
-function render() { stapKnoppen(); bediening(); plaatsBalk(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB1.toon(stap === 2 && deel === 1); VB2.toon(stap === 2 && deel === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); if (deel === 1) t1 = 0.5 * tE(); else s2 = L2; }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; stapKnoppen(); bediening(); plaatsBalk(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB1.toon(stap === 2 && deel === 1); VB2.toon(stap === 2 && deel === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); document.querySelectorAll('.instructie [data-tex]').forEach(e => render1(e, e.dataset.tex)); });
 const playBtn = $('play');
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };

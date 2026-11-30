@@ -146,20 +146,16 @@ function veer2(ctx, x0, x1, y, n = 10, amp = 7) {
   for (let i = 1; i < 2 * n; i++) ctx.lineTo(a + (b - a) * i / (2 * n), y + (i % 2 ? -amp : amp));
   ctx.lineTo(b, y); ctx.lineTo(x1, y); ctx.stroke(); ctx.restore();
 }
-function assenXYdown(ctx, x, y, Lp = 26) {            // x naar rechts, y naar beneden (zoals in het handboek), z het blad in (⊗)
+function assenXYdown(ctx, x, y, Lp = 26) {            // x naar rechts, y naar beneden (zoals in het handboek); vlak probleem: geen z-as
   arrow(ctx, x, y, x + Lp, y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + Lp + 4, y + 5, '#6b737d', { vec: false, size: 13 });
   arrow(ctx, x, y, x, y + Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x - 13, y + Lp + 2, '#6b737d', { vec: false, size: 13 });
-  ctx.save(); ctx.strokeStyle = '#6b737d'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke(); ctx.restore();
-  label(ctx, 'z', '', x - 18, y - 4, '#6b737d', { vec: false, size: 13 });
 }
 
 // ---------- verbinding: de massa op het gladde oppervlak (y naar beneden) ----------
 const BEW = [
   { id: 'neer', tekst: 'translatie volgens positieve <i>y</i> (naar beneden, het oppervlak in)', verh: true },
   { id: 'op', tekst: 'translatie volgens negatieve <i>y</i> (van het oppervlak weg)', verh: false, uit: 'mogelijk: de massa komt los → <i>R</i> ≥ 0' },
-  { id: 'x', tekst: 'translatie ∥ <i>x</i> (horizontaal, langs de veer)', twee: true, verh: false, uit: 'mogelijk: het oppervlak is glad → geen kracht ∥ <i>x</i>' },
-  { id: 'z', tekst: 'translatie ∥ <i>z</i> (horizontaal, loodrecht op de veer)', twee: true, verh: false, uit: 'mogelijk: het oppervlak is glad → geen kracht ∥ <i>z</i>' }
+  { id: 'x', tekst: 'translatie ∥ <i>x</i> (horizontaal, langs de veer)', twee: true, verh: false, uit: 'mogelijk: het oppervlak is glad → geen kracht ∥ <i>x</i>' }
 ];
 
 // ---------- figuur: situatie (boven) en vrijlichaamsdiagram op dit ogenblik (onder) ----------
@@ -208,8 +204,6 @@ function drawScene() {
   const S2 = Math.min(W / 3.6, (Hall - H - 40) / 2.6), cx = W * 0.5, cy = H + 30 + (Hall - H - 40) * 0.5, kk = 0.85 * S2;   // kk: lengte van mg
   const mg = m * g, Fv = -k * x, h2 = 0.26 * S2;
   ctx.save(); ctx.fillStyle = '#b9c4d0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4; ctx.fillRect(cx - h2, cy - h2, 2 * h2, 2 * h2); ctx.strokeRect(cx - h2, cy - h2, 2 * h2, 2 * h2); ctx.restore();
-  lijn(ctx, { x: cx - 1.6 * h2, y: cy + h2 + 4 }, { x: cx + 1.6 * h2, y: cy + h2 + 4 }, C.accent, 1.5, [6, 4]);
-  lijn(ctx, { x: cx - h2 - 4, y: cy - 1.3 * h2 }, { x: cx - h2 - 4, y: cy + 1.3 * h2 }, C.accent, 1.5, [6, 4]);
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, glR = stap === 2 && licht && licht.b === 'neer' ? puls : 0;
   if (glR) arrow(ctx, cx, cy, cx, cy - kk, GLOED + (0.35 + 0.5 * glR) + ')', { w: 12, head: 22 });
   arrow(ctx, cx, cy, cx, cy - kk, KR, { w: glR ? 3.6 : 2.8, head: glR ? 14 : 12 }); label(ctx, 'R', '', cx + 8, cy - kk + 6, KR, { size: glR ? 17 : 15 });
@@ -254,7 +248,7 @@ function drawLoep() {
   { const o2 = { x: W - 44, y: 20 }, Lp = 22;
     arrow(ctx, o2.x, o2.y, o2.x + Lp, o2.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', o2.x + Lp + 3, o2.y + 5, '#6b737d', { vec: false, size: 13 });
     arrow(ctx, o2.x, o2.y, o2.x, o2.y + Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', o2.x - 12, o2.y + Lp + 2, '#6b737d', { vec: false, size: 13 });
-    arrow(ctx, o2.x, o2.y, o2.x + 0.42 * Lp, o2.y - 0.3 * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'z', '', o2.x + 0.42 * Lp - 2, o2.y - 0.3 * Lp - 4, '#6b737d', { vec: false, size: 13 }); }
+  }
   if (anim) {
     const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a', d = DIR[b.id], c0 = { x: 0, y: -h, z: 0.1 + h };
     const a = P({ x: c0.x + d.x * zin * 0.55, y: c0.y + d.y * zin * 0.55, z: c0.z + d.z * zin * 0.55 }), q = P({ x: c0.x + d.x * zin * 1.05, y: c0.y + d.y * zin * 1.05, z: c0.z + d.z * zin * 1.05 });
@@ -295,11 +289,11 @@ function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
   const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
-  const delen = [`${kl(KV, '\\vec F_v')} = ${kl(KV, '\\begin{Bmatrix}-kx\\\\ 0\\\\ 0\\end{Bmatrix}')}`,
-    `${kl(KR, '\\vec R')} = \\begin{Bmatrix}${kl(KR, '0')}\\\\ ${mk('neer', kl(KR, '-R'))}\\\\ ${kl(KR, '0')}\\end{Bmatrix}`, mk('op', `${kl(KR, 'R')} \\ge 0`),
-    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\\\ 0\\end{Bmatrix}')}`,
-    `${kl(KA, '\\vec a')} = ${kl(KA, '\\frac{\\mathrm{d}^2\\vec r}{\\mathrm{d}t^2}')}`];
-  if (stap === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VB.mk(GLOEI, delen[i]);
+  const delen = [`${kl(KV, '\\vec F_v')} = ${kl(KV, '\\begin{Bmatrix}-kx\\\\ 0\\end{Bmatrix}')}`,
+    `${kl(KR, '\\vec R')} = \\begin{Bmatrix}${kl(KR, '0')}\\\\ ${mk('neer', kl(KR, '-R'))}\\end{Bmatrix}`, mk('op', `${kl(KR, 'R')} \\ge 0`),
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\end{Bmatrix}')}`,
+    // uit stap 2, per component oplichtend: "grootte" → x (d²x/dt²); "richting" → y (a_n = 0); vlak probleem
+    `${kl(KA, '\\vec a')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('grootte', '\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2}')}\\\\ ${VB.mk('richting', '0')}\\end{Bmatrix}`)}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -340,20 +334,20 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const F_ = kl(KV, '\\vec F_v'), R_ = kl(KR, '\\vec R'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a');
   const BEWV = `${F_} + ${R_} + ${G_} = m${A_} = m\\,${kl(KA, '\\frac{\\mathrm{d}^2\\vec r}{\\mathrm{d}t^2}')}`;
-  const COMP = `${kl(KV, '\\begin{Bmatrix}-kx\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}0\\\\ -R\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\\\ 0\\end{Bmatrix}')} = ${kl(KA, '\\begin{Bmatrix}m\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2}\\\\ 0\\\\ 0\\end{Bmatrix}')}`;
+  const COMP = `${kl(KV, '\\begin{Bmatrix}-kx\\\\ 0\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}0\\\\ -R\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\end{Bmatrix}')} = ${kl(KA, '\\begin{Bmatrix}m\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2}\\\\ 0\\end{Bmatrix}')}`;
   let h = '';
   if (stap === 1) h = `<p>We maken de <b>puntmassa</b> vrij: maak ze los van de veer en van het horizontale oppervlak. Zo worden de veerkracht en de kracht van het oppervlak externe krachten, die voorkomen in de bewegingsvergelijking.</p>
       <p class="noot">De bewegingsvergelijking geldt op elk ogenblik: het vrijlichaamsdiagram hieronder volgt de beweging.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (op een willekeurig moment)</h4>${v(BEWV)}
-      ${v(`${kl(KV, '\\begin{Bmatrix}F_{v,x}\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}0\\\\ -R\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\\\ a_z\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
-      <h4>Bijkomende vergelijkingen</h4>
-      <p><b>Kinematica.</b> De massa beweegt enkel volgens <i>x</i>: ${tx(`${kl(KA, 'a_x')} = ${kl(KA, '\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2}')}`)} en ${tx(`${kl(KA, 'a_y')} = ${kl(KA, 'a_z')} = 0`)}.</p>
+      ${v(`${kl(KV, '\\begin{Bmatrix}F_{v,x}\\\\ 0\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}0\\\\ -R\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2}\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      <p class="noot">De versnelling komt uit stap 2: de massa beweegt enkel volgens <i>x</i> (een rechte baan).</p>
+      <h4>Bijkomende vergelijking</h4>
       <p><b>Veerwet.</b> ${tx(`${kl(KV, 'F_{v,x}')} = -k\\,x`)}, met <i>x</i> de verlenging van de veer.</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling en de veerwet ingevuld:</p>${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
-      <p class="noot">De (z)-vergelijking is identiek nul (0 = 0). Er blijven twee vergelijkingen, (x) en (y), voor twee onbekenden: de positie <i>x</i>(<i>t</i>) en ${tx(kl(KR, 'R'))}; en één voorwaarde, ${tx(`${kl(KR, 'R')} \\ge 0`)}, om achteraf te controleren. Omdat de veerkracht van de positie <i>x</i> afhangt, is (x) een differentiaalvergelijking in <i>x</i>(<i>t</i>).</p>`;
+      <p class="noot">Met de veerwet ingevuld:</p>${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      <p class="noot">Twee vergelijkingen, (x) en (y), voor twee onbekenden: de positie <i>x</i>(<i>t</i>) en ${tx(kl(KR, 'R'))}; en één voorwaarde, ${tx(`${kl(KR, 'R')} \\ge 0`)}, om achteraf te controleren. Omdat de veerkracht van de positie <i>x</i> afhangt, is (x) een differentiaalvergelijking in <i>x</i>(<i>t</i>).</p>`;
   else if (stap === 4) h = `<h4>y-component</h4>${v(`${kl(KR, 'R')} = mg`)}
       <h4>x-component</h4>${v(`-k\\,x = m\\,\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2} \\;\\Leftrightarrow\\; \\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2} + \\frac{k}{m}\\,x = 0`)}
       <p>Een dergelijke uitdrukking wordt een differentiaalvergelijking genoemd. Een functie van de volgende vorm is een oplossing:</p>
@@ -435,7 +429,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); laatsteFase = 0; openEval = -1; if (stap !== 5) { k = K0; m = M0; } render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); drawGrafiek(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = Math.PI / 4 / om(); if (typeof syncTijd === "function") syncTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); drawGrafiek(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 playBtn.onclick = () => zetSpelen(!playing);

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.1 – Traagheidsmoment van een halter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/62;max-height:520px;touch-action:pan-y}
+  .scene .slider{margin:4px 14px 10px}
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .uitleg{font-size:13.5px}
+  .uitleg p{margin:4px 0 8px}
+  .uitleg h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 4px}
+  .uitleg .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .uitleg .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .uitleg .noot{font-size:12.5px;color:var(--muted)}
+  #Iwaarde{font-size:16px;margin:8px 0 4px}
+  #balk{width:100%;height:64px;display:block}
+  .slider{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.1 — Traagheidsmoment van een halter</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een halter bestaat uit twee puntmassa's <i>m</i><sub>1</sub> en <i>m</i><sub>2</sub>, verbonden door een starre gewichtsloze staaf met lengte <i>L</i>. Het traagheidsmoment rond een as door het midden O van de halter, loodrecht op het vlak waarin de halter beweegt, is een maat voor de weerstand die de halter biedt tegen een rotatieversnelling rond die as.</p>
+    <p><b>Gegevens:</b> <i>m</i><sub>1</sub> = <i>m</i><sub>2</sub> = 1.00 kg, <i>L</i> = 1.00 m.</p>
+    <p><b>Gevraagd: het traagheidsmoment <i>I<sub>Oz</sub></i> van de halter.</b> Maak daarna de staaf langer of korter en de massa's zwaarder of lichter, en kijk hoe het traagheidsmoment verandert.</p>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Bovenaanzicht van een halter die rond de as door O draait onder invloed van een koppel"></canvas>
+      <div class="slider"><div class="lab"><span>Lengte van de staaf <span class="i">L</span></span><b id="Lval"></b></div><input type="range" id="Lsl" min="0.2" max="2" step="0.01" value="1"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Massa's</h2>
+        <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>1</sub></span><b id="m1val"></b></div><input type="range" id="m1sl" min="0.1" max="5" step="0.05" value="1"></div>
+        <div class="slider"><div class="lab"><span>Massa <span class="i">m</span><sub>2</sub></span><b id="m2val"></b></div><input type="range" id="m2sl" min="0.1" max="5" step="0.05" value="1"></div>
+        <div id="Iwaarde"></div>
+        <canvas id="balk" aria-label="Aandeel van beide massa's in het traagheidsmoment"></canvas>
+        <h2 style="margin-top:12px">Koppel</h2>
+        <div class="btnrow" style="margin:0"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button></div>
+        <div class="note" id="koppeltekst"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <!-- de uitwerking staat rechts naast het bovenaanzicht (bovenaan in de rechterkolom van het werkblad) -->
+    <div class="card graph formulas uitleg" id="uitleg"></div>
+    <div class="card graph" data-minhoogte="210">
+      <h3>Traagheidsmoment in functie van de lengte <i>L</i> van de staaf</h3>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Lengte van de staaf <span class="i">L</span></span><b id="Lval2"></b></div><input type="range" id="Lsl2" min="0.2" max="2" step="0.01" value="1"></div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <details class="card" open>
+      <summary>Denkvragen bij de animatie</summary>
+      <ol>
+        <li>Verdubbel de lengte <span class="i">L</span>. Met welke factor verandert <span class="i">I</span>? En <span class="i">α</span>?</li>
+        <li>Verdubbel in plaats daarvan beide massa's. Wat is nu de factor?</li>
+        <li>Maak <span class="i">m</span><sub>2</sub> vier keer zo zwaar als <span class="i">m</span><sub>1</sub>. Welk aandeel heeft massa 2 in het traagheidsmoment?</li>
+        <li>Een halter van 2.00 kg met <span class="i">L</span> = 1.00 m of een van 1.00 kg met <span class="i">L</span> = 1.41 m: welke is het moeilijkst aan het draaien te krijgen?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, label } = TM1;
+const C = TM1.kleuren(), D = TM1.drie;
+const K1 = '#1d6fd6', K2 = '#8b3fb0', KT = '#1c2430', KM = C.M;   // kleuren: massa 1, massa 2, totaal, koppel
+const MK = 1.00, TCYC = 4.0, LMAX = 2;               // koppel [N·m], duur van één demonstratie [s], grootste lengte [m]
+let m1 = 1.00, m2 = 1.00, L = 1.00, t = 0, playing = false;
+const $ = id => document.getElementById(id);
+const b1 = () => m1 * L * L / 4, b2 = () => m2 * L * L / 4, I = () => b1() + b2();   // de massa's staan op L/2 van de as
+const alfa = () => MK / Math.max(I(), 1e-6);
+
+// ---------- bovenaanzicht: de halter draait rond O (as loodrecht op het blad) ----------
+const sc = setup($('scene'));
+const straal = m => 7 + 9 * Math.sqrt(m);          // oppervlakte van het bolletje evenredig met de massa
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, H = sc.h; ctx.clearRect(0, 0, W, H);
+  ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText('BOVENAANZICHT', 12, 18); ctx.restore();
+  const O = { x: W / 2, y: H / 2 + 8 }, S = Math.min(W * 0.44, H * 0.42) / (LMAX / 2), th = 0.5 * alfa() * t * t;   // vaste schaal: een andere L is zichtbaar
+  const P = x => ({ x: O.x + S * x * Math.cos(th), y: O.y - S * x * Math.sin(th) });   // punt op de staaf (draait tegen de wijzers in)
+  const p1 = P(-L / 2), p2 = P(L / 2);
+  ctx.save(); ctx.strokeStyle = '#5d6672'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(O.x, O.y, 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(O.x, O.y, 2.2, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'O', '', O.x - 6, O.y + 24, C.ink, { vec: false, size: 14 });
+  // maatlijnen L/2 (loodrecht onder de staaf, draaien mee)
+  const nrm = { x: Math.sin(th), y: Math.cos(th) }, off = 40;
+  for (const [x, kl] of [[-L / 2, K1], [L / 2, K2]]) {
+    const q0 = { x: O.x + nrm.x * off, y: O.y + nrm.y * off }, q = P(x), q1 = { x: q.x + nrm.x * off, y: q.y + nrm.y * off };
+    ctx.save(); ctx.strokeStyle = kl; ctx.lineWidth = 1; ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+    for (const p of [q0, q1]) { ctx.beginPath(); ctx.moveTo(p.x - nrm.x * 5, p.y - nrm.y * 5); ctx.lineTo(p.x + nrm.x * 5, p.y + nrm.y * 5); ctx.stroke(); } ctx.restore();
+    TM1.breuk(ctx, 'L', '2', (q0.x + q1.x) / 2 + nrm.x * 16, (q0.y + q1.y) / 2 + nrm.y * 16, { color: kl, size: 13 });
+  }
+  for (const [p, m, kl, n] of [[p1, m1, K1, '1'], [p2, m2, K2, '2']]) {
+    const r = straal(m);
+    ctx.save(); ctx.fillStyle = kl; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+    label(ctx, 'm', n, p.x - 10, p.y - r - 8, kl, { vec: false, size: 15 });
+  }
+  { const e = TM1.boogPijl(ctx, O.x, O.y, 24, -0.3, -0.3 - 1.9, KM, { w: 2.4 }); if (e) label(ctx, 'M', '', e.x - 20, e.y + 2, KM, { size: 15 }); }
+  ctx.save(); ctx.font = '500 12px "JetBrains Mono", monospace'; ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+  ctx.fillText(`I = ${D(I())} kg·m²`, W - 12, 18); ctx.fillText(`α = M/I = ${D(alfa())} rad/s²`, W - 12, 34); ctx.fillText(`ω = ${D(alfa() * t)} rad/s`, W - 12, 50); ctx.restore();
+}
+
+// ---------- balk: aandeel van m1 en m2 in het traagheidsmoment (samen 100 %) ----------
+const BK = setup($('balk'));
+function tekenBalk() {
+  const ctx = BK.ctx, W = BK.w; ctx.clearRect(0, 0, W, BK.h);
+  const f1 = m1 / (m1 + m2), y = 14, h = 22, br = W - 20;   // op dezelfde afstand L/2 is het aandeel evenredig met de massa
+  ctx.save(); ctx.fillStyle = K1; ctx.fillRect(10, y, f1 * br, h); ctx.fillStyle = K2; ctx.fillRect(10 + f1 * br, y, (1 - f1) * br, h);
+  ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1; ctx.strokeRect(10, y, br, h);
+  ctx.font = '11.5px Inter, sans-serif'; ctx.fillStyle = C.muted; const p1 = Math.round(100 * f1);
+  ctx.fillText(`massa 1: ${p1} %`, 10, y + h + 15); ctx.textAlign = 'right'; ctx.fillText(`massa 2: ${100 - p1} %`, W - 10, y + h + 15);
+  ctx.restore();
+}
+
+// ---------- grafiek: bijdragen en totaal traagheidsmoment in functie van L ----------
+function tekenGrafiek() {
+  const ymax = Math.max(1, Math.ceil((m1 + m2) * LMAX * LMAX / 4 * 1.1));
+  const gr = TM1.grafiekIn($('gint'), [0, LMAX], [0, ymax], '$L$ [m]', 'traagheidsmoment $I$ [kg·m²]', [
+    { f: x => (m1 + m2) * x * x / 4, kleur: KT, naam: 'totaal traagheidsmoment' },
+    { f: x => m1 * x * x / 4, kleur: K1, naam: 'bijdrage massa 1' },
+    { f: x => m2 * x * x / 4, kleur: K2, naam: 'bijdrage massa 2', stippel: Math.abs(m1 - m2) < 1e-9 }], L);   // gelijke massa's: de twee bijdragen vallen samen
+}
+
+// ---------- uitwerking (zoals in het handboek) en live waarde ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function tex(el, s) { if (!window.katex) { el.textContent = s; return; } try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function uitleg() {
+  const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  $('uitleg').innerHTML = `<h2>Uitwerking uit het handboek</h2>
+    <p>Het traagheidsmoment van een systeem van puntmassa's rond een vaste as door O (Definitie 20.3) is de som van de massa's maal het kwadraat van hun loodrechte afstand tot de as:</p>
+    ${v(`I_{Oz} = \\sum_i m_i\\, r_{\\perp,i}^2`)}
+    <p>Bij de halter liggen beide massa's op een afstand <i>L</i>/2 van de as:</p>
+    <div class="kader">${v(`I_{Oz} = ${kl(K1, 'm_1')}\\left(\\frac{L}{2}\\right)^2 + ${kl(K2, 'm_2')}\\left(\\frac{L}{2}\\right)^2 = (${kl(K1, 'm_1')} + ${kl(K2, 'm_2')})\\,\\frac{L^2}{4}`)}</div>
+    <p>Wanneer beide massa's gelijk zijn (<i>m</i><sub>1</sub> = <i>m</i><sub>2</sub> = <i>m</i>), wordt dit:</p>
+    ${v(`I_{Oz} = \\frac{2\\,m L^2}{4} = \\frac{M L^2}{4} = 0.500\\ \\mathrm{kg\\,m^2}`)}
+    <p class="noot">met <i>M</i> = 2<i>m</i> de totale massa van de halter; met de gegevens <i>m</i> = 1.00 kg en <i>L</i> = 1.00 m.</p>
+    <h4>Inzicht</h4>
+    <p>Massa's die verder van de as liggen, leveren een veel grotere bijdrage: het traagheidsmoment groeit met het <b>kwadraat</b> van de lengte (de parabolen in de grafiek). Een zwaardere massa op dezelfde afstand levert een evenredig grotere bijdrage.</p>
+    <p>Hoe groter het traagheidsmoment, hoe kleiner de hoekversnelling <i>α</i> = <i>M</i>/<i>I</i> bij hetzelfde koppel <i>M</i>: de halter is moeilijker aan het draaien te krijgen. Speel de animatie af en vergelijk.</p>`;
+  $('uitleg').querySelectorAll('[data-tex]').forEach(e => tex(e, e.dataset.tex));
+}
+function waarden() {
+  $('m1val').textContent = `${D(m1)} kg`; $('m2val').textContent = `${D(m2)} kg`;
+  $('Lval').textContent = $('Lval2').textContent = `${D(L)} m`; $('Lsl').value = $('Lsl2').value = L;
+  tex($('Iwaarde'), `I_{Oz} = (${kl(K1, 'm_1')} + ${kl(K2, 'm_2')})\\,\\frac{L^2}{4} = ${kl(K1, D(b1()))} + ${kl(K2, D(b2()))} = ${D(I())}\\ \\mathrm{kg\\,m^2}`);
+  $('koppeltekst').innerHTML = `Een koppel <i>M</i> = ${D(MK)} N·m laat de halter vanuit rust draaien, met <i>α</i> = <i>M</i>/<i>I</i> = ${D(alfa())} rad/s². De demonstratie stopt na ${D(TCYC)} s; druk opnieuw op afspelen om ze te herhalen.`;
+}
+function alles() { waarden(); drawScene(); tekenBalk(); tekenGrafiek(); }
+
+// de twee schuifknoppen voor L (onder het bovenaanzicht en onder de grafiek) zijn gekoppeld
+for (const [id, zet] of [['m1sl', v => { m1 = v; }], ['m2sl', v => { m2 = v; }], ['Lsl', v => { L = v; }], ['Lsl2', v => { L = v; }]])
+  $(id).addEventListener('input', e => { zet(+e.target.value); t = 0; alles(); });
+const playBtn = $('play');
+playBtn.onclick = () => { playing = !playing; if (playing && t >= TCYC) t = 0; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; alles(); };
+window.addEventListener('load', () => { uitleg(); waarden(); });
+uitleg();
+TM1.bijGrootte([sc, BK], alles);
+// na TCYC stopt de demonstratie (geen automatische herstart); opnieuw afspelen begint weer vanuit rust
+TM1.lus(dt => { t += dt; if (t >= TCYC) { t = TCYC; playing = false; playBtn.textContent = '▶ Afspelen'; } drawScene(); }, () => playing);
+})();
+</script>
+</body>
+</html>

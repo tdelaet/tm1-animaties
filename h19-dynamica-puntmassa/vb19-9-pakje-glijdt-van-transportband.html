@@ -241,7 +241,6 @@ function drawScene() {
   const ex = { x: Math.cos(th), y: Math.sin(th) }, ey = { x: Math.sin(th), y: -Math.cos(th) };   // scherm-eenheidsvectoren
   const Nv = Math.max(0, Math.cos(th) - v * v / (g * R)), Wv = Math.sin(th);   // t.o.v. mg (W = mg sin θ, in het grensgeval = μN)
   // band ter plaatse (doorgesneden contact) en het pakje
-  lijn(ctx, { x: cx - ex.x * 0.7 * k - ey.x * 12, y: cy - ex.y * 0.7 * k - ey.y * 12 }, { x: cx + ex.x * 0.7 * k - ey.x * 12, y: cy + ex.y * 0.7 * k - ey.y * 12 }, C.accent, 1.5, [6, 4]);
   pakje(ctx, { x: cx, y: cy }, 9, th);
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0);
   const kracht = (d, l, kleur, naam, g_, dx, dy) => { const q = { x: cx + d.x * l * k, y: cy + d.y * l * k }; if (l * k < 3) return;
@@ -360,7 +359,7 @@ function vldFormules() {
     `${kl(KW, '\\vec W')} = ${mk('x', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\end{Bmatrix}')}`,
     `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}\\sin\\theta\\\\ -\\cos\\theta\\end{Bmatrix}')}`,
     (() => { const mv = (id, s) => (stap === 2 && vlicht === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);   // oplichten vanuit het blok "versnelling"
-      return `${kl(KA, '\\vec a')} = \\begin{Bmatrix}${mv('grootte', kl(KA, '0'))}\\\\ ${mv('richting', kl(KA, '-a_n'))}\\end{Bmatrix}`; })()];
+      return `${kl(KA, '\\vec a')} = \\begin{Bmatrix}${mv('grootte', kl(KA, '0'))}\\\\ ${mv('richting', kl(KA, '-v_\\text{band}^2/R'))}\\end{Bmatrix}`; })()];   // uit stap 2: a_t = 0, a_n = v²/R naar het middelpunt
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -400,13 +399,11 @@ function stapInhoud() {
       <p class="noot">We bestuderen het pakje op de trommel, in de stand <i>θ</i> waar het net begint te glijden. Ga daarna naar stap 2 om het pakje vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (pakje)</h4>${vv(`${N_} + ${W_} + ${G_} = m${A_}`)}
-      ${vv(`${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
-      <h4>Bijkomende vergelijkingen</h4>
-      <p><b>Kinematica.</b> Het pakje volgt nog net de band: een cirkel met straal <i>R</i> aan constante snelheid. Dus ${tx(`${kl(KA, 'a_x')} = ${kl(KA, 'a_t')} = 0`)} en ${tx(`${kl(KA, 'a_y')} = -${kl(KA, 'a_n')} = -v_\\text{band}^2/R`)} (de <i>y</i>-as wijst van het middelpunt weg).</p>
+      ${vv(`${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -v_\\text{band}^2/R\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      <p class="noot">De versnelling komt uit stap 2: het pakje volgt nog net de band, een cirkel met straal <i>R</i> aan constante snelheid, dus ${tx(`${kl(KA, 'a_t')} = 0`)} en ${tx(`${kl(KA, 'a_n')} = v_\\text{band}^2/R`)}, naar het middelpunt (de <i>y</i>-as wijst ervan weg).</p>
+      <h4>Bijkomende vergelijking</h4>
       <p><b>Wrijving.</b> Het pakje glijdt nog net niet, dus de wrijving is maximaal: ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}.</p>
       <h4>Voorwaarde uit de verbinding</h4>${vv(`${kl(KN, 'N')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${vv(`${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -v_\\text{band}^2/R\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
       <p class="noot">Samen met de wrijving zijn dat drie vergelijkingen, (x), (y) en ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}, voor drie onbekenden: <i>θ</i>, ${tx(kl(KN, 'N'))} en ${tx(kl(KW, 'W'))}; en één voorwaarde, ${tx(`${kl(KN, 'N')} \\ge 0`)}, om achteraf te controleren.</p>`;
   else if (stap === 4) h = `${vv(COMP)}
       <h4>(x)</h4>${vv(`${kl(KN, 'N')} = \\frac{mg\\sin\\theta}{\\mu}`)}
@@ -471,7 +468,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; vanim = null; vlicht = null; openEval = -1; if (stap !== 5 && (v !== V0 || mu !== MU0)) { v = V0; mu = MU0; maakBaan(); } render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); versnTabel(); drawScene(); drawLoep(); drawVLoep(); vldFormules(); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = baan.pts.filter(p => p.fase === 2).pop().t; zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); versnTabel(); drawScene(); drawLoep(); drawVLoep(); vldFormules(); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };

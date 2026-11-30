@@ -207,8 +207,6 @@ function drawScene() {
   const S2 = Math.min(W / 3.6, (Hall - H - 40) / 2.6), cx = W * 0.55, cy = H + 30 + (Hall - H - 40) * 0.5, k = 0.9 * S2;   // k: lengte van mg
   const Fv = isFinite(lengte()) ? K * (lengte() - L0) : 0, mg = M * g, h2 = 0.28 * S2;
   ctx.save(); ctx.fillStyle = '#b9c4d0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4; ctx.fillRect(cx - h2, cy - h2, 2 * h2, 2 * h2); ctx.strokeRect(cx - h2, cy - h2, 2 * h2, 2 * h2); ctx.restore();
-  lijn(ctx, { x: cx - 1.6 * h2, y: cy + h2 + 4 }, { x: cx + 1.6 * h2, y: cy + h2 + 4 }, C.accent, 1.5, [6, 4]);   // snede met het oppervlak
-  lijn(ctx, { x: cx - h2 - 4, y: cy - 1.3 * h2 }, { x: cx - h2 - 4, y: cy + 1.3 * h2 }, C.accent, 1.5, [6, 4]);   // snede met de veer
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, glR = stap === 2 && licht && licht.b === 'neer' ? puls : 0;
   if (glR) arrow(ctx, cx, cy, cx, cy - k, GLOED + (0.35 + 0.5 * glR) + ')', { w: 12, head: 22 });
   arrow(ctx, cx, cy, cx, cy - k, KR, { w: glR ? 3.6 : 2.8, head: glR ? 14 : 12 }); label(ctx, 'R', '', cx + 8, cy - k + 6, KR, { size: glR ? 17 : 15 });
@@ -272,8 +270,8 @@ function vldFormules() {
   const delen = [`${kl(KV, '\\vec F_v')} = ${kl(KV, 'F_v\\begin{Bmatrix}1\\\\ 0\\\\ 0\\end{Bmatrix}')}, \\quad ${kl(KV, 'F_v')} = k\\,(l - l_0)`,
     `${kl(KR, '\\vec R')} = ${mk('neer', kl(KR, 'R'))}${kl(KR, '\\begin{Bmatrix}0\\\\ 1\\\\ 0\\end{Bmatrix}')}`, mk('op', `${kl(KR, 'R')} \\ge 0`),
     `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ -1\\\\ 0\\end{Bmatrix}')}`,
-    `${kl(KA, '\\vec a')} = ${kl(KA, 'a\\begin{Bmatrix}1\\\\ 0\\\\ 0\\end{Bmatrix}')}`];
-  if (stap === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VB.mk(GLOEI, delen[i]);
+    // uit stap 2, per component oplichtend: "richting" → x (a_n = lω² naar O); "grootte" → y en z (a_t = 0)
+    `${kl(KA, '\\vec a')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('richting', 'l\\,\\omega^2')}\\\\ ${VB.mk('grootte', '0')}\\\\ ${VB.mk('grootte', '0')}\\end{Bmatrix}`)}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -316,13 +314,11 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om de massa vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (massa)</h4>${v(`${F_} + ${R_} + ${G_} = m${A_}`)}
-      ${v(`${kl(KV, '\\begin{Bmatrix}F_v\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}0\\\\ R\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\\\ a_z\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
-      <h4>Bijkomende vergelijkingen</h4>
-      <p><b>Kinematica.</b> Een horizontale cirkel met straal <i>l</i> en constante <i>ω</i>: ${tx(`${kl(KA, 'a_x')} = ${kl(C.an, 'a_n')} = l\\,\\omega^2`)} (naar O), ${tx(`${kl(KA, 'a_y')} = 0`)} en ${tx(`${kl(KA, 'a_z')} = ${kl(C.at, 'a_t')} = 0`)}.</p>
+      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
+      <p class="noot">De versnelling komt uit stap 2: een horizontale cirkel met straal <i>l</i> aan constante <i>ω</i>, dus ${tx(`${kl(C.at, 'a_t')} = 0`)} en ${tx(`${kl(C.an, 'a_n')} = l\\,\\omega^2`)}, naar O (volgens <i>x</i>).</p>
+      <h4>Bijkomende vergelijking</h4>
       <p><b>Veerwet.</b> ${tx(`${kl(KV, 'F_v')} = k\\,(l - l_0)`)}</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
       <p class="noot">De (z)-vergelijking is identiek nul (0 = 0). Er blijven drie vergelijkingen, (x), (y) en de veerwet, voor drie onbekenden: ${tx(kl(KV, 'F_v'))}, ${tx(kl(KR, 'R'))} en de lengte <i>l</i>; en één voorwaarde, ${tx(`${kl(KR, 'R')} \\ge 0`)}, om achteraf te controleren.</p>`;
   else if (stap === 4) h = `${v(COMP)}
       <h4>y-component</h4>${v(`${kl(KR, 'R')} = mg = 2.00\\ \\text{kg}\\cdot 10.0\\ \\text{m/s}^2 = 20.0\\ \\text{N}`)}
@@ -384,7 +380,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5) om = W0; render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 $('aanzicht').onclick = () => { Object.assign(view, STANDAARD); drawScene(); };
 const playBtn = $('play');

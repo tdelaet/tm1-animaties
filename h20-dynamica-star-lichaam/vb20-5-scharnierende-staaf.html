@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.5 – Scharnierende staaf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/112;max-height:760px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:240px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:2px 14px 6px;font-size:16px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.5 — Scharnierende staaf</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een homogene staaf met massa <i>m</i> en lengte <i>l</i> is scharnierend verbonden aan een verticale wand in het punt O. De staaf wordt in het gravitatieveld losgelaten vanuit een horizontale ruststand en valt over een hoek van 90°.</p>
+    <p><b>Gegevens:</b> <i>m</i> = 2.00 kg, <i>l</i> = 1.00 m, <i>g</i> = 10.0 m/s².</p>
+    <p><b>Gevraagd: de krachten in het punt O op de staaf en de hoekversnelling <span class="v">α</span> van de staaf, vlak na het loslaten.</b> Neem de <i>x</i>-as horizontaal naar rechts en de <i>y</i>-as verticaal naar boven.</p>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Een staaf, scharnierend verbonden aan een wand, valt vanuit de horizontale stand naar beneden; eronder het vrijlichaamsdiagram van de staaf vlak na het loslaten"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
+        <div class="note">De animatie is 4 keer vertraagd; de staaf valt tot ze langs de wand hangt. Het vrijlichaamsdiagram toont de staaf vlak na het loslaten. In stap 5 kun je <i>l</i> veranderen.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren();
+const KG = '#2f8f46', KR = C.F, KA = C.a;              // kleuren: gewicht, scharnierkracht, versnellingen (a_C en α)
+const GLOED = 'rgba(255,196,0,';
+const g = 10.0, M = 2.00, L0 = 1.00, LMAX = 1.50, VERTRAAG = 4, RUST = 0.7;   // gegevens; grootste lengte in stap 5 [m]; pauze na de val [s]
+let stap = 1, anim = null, licht = null, proeven = {}, l = L0, t = 0, playing = false, openEval = -1;   // de animatie start pas met "afspelen"
+
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+function assenXY(ctx, x, y, Lp = 26) {   // x naar rechts, y naar boven; vlak probleem
+  arrow(ctx, x, y, x + Lp, y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + Lp + 4, y + 5, '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, x, y, x, y - Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x - 13, y - Lp + 4, '#6b737d', { vec: false, size: 13 });
+}
+// staaf van p naar q (schermcoördinaten), dikte d
+function staaf(ctx, p, q, d, vul = '#b9c4d0') {
+  const L = Math.hypot(q.x - p.x, q.y - p.y), a = Math.atan2(q.y - p.y, q.x - p.x);
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(a); ctx.fillStyle = vul; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect(-d / 2, -d / 2, L + d, d, d / 2); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function wand(ctx, x, y0, y1) {   // verticale wand (gearceerd aan de linkerkant)
+  ctx.save(); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = '#9aa1aa'; for (let y = y0 + 4; y < y1; y += 10) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 8); ctx.stroke(); }
+  ctx.restore();
+}
+function scharnier(ctx, x, y, r = 5) {   // steun aan de wand met pen in O
+  ctx.save(); ctx.fillStyle = '#d3dae2'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(x - 3.2 * r, y - 2.2 * r); ctx.lineTo(x, y); ctx.lineTo(x - 3.2 * r, y + 2.2 * r); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+// ---------- beweging: de staaf draait rond O; φ = hoek onder de horizontale (in wijzerzin), d²φ/dt² = (3g/2l) cos φ ----------
+// (enkel voor de animatie; in het voorbeeld zelf gaat het enkel over het ogenblik vlak na het loslaten)
+let val = null;
+function maakVal() {
+  const k = 1.5 * g / l, h = 0.0005, f = (p, w) => [w, k * Math.cos(p)];
+  let p = 0, w = 0; const pts = [{ p, w }];
+  while (p < Math.PI / 2 && pts.length < 20000) {
+    const k1 = f(p, w), k2 = f(p + h / 2 * k1[0], w + h / 2 * k1[1]), k3 = f(p + h / 2 * k2[0], w + h / 2 * k2[1]), k4 = f(p + h * k3[0], w + h * k3[1]);
+    p += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); w += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); pts.push({ p: Math.min(p, Math.PI / 2), w });
+  }
+  val = { pts, h, T: (pts.length - 1) * h, k };
+}
+const Tcyc = () => val.T + RUST;
+function stand(tt) {   // φ, ω (= dφ/dt, in wijzerzin) en dω/dt; na de val hangt de staaf stil tegen de wand
+  if (tt >= val.T) return { p: Math.PI / 2, w: 0, al: 0, rust: true };
+  const i = Math.min(Math.floor(tt / val.h), val.pts.length - 2), u = tt / val.h - i, A = val.pts[i], B = val.pts[i + 1];
+  const p = A.p + u * (B.p - A.p); return { p, w: A.w + u * (B.w - A.w), al: val.k * Math.cos(p) };
+}
+
+// ---------- verbinding: scharnier in O; proefbewegingen van de staaf ----------
+const BEW = [
+  { id: 'x', twee: true, tekst: 'translatie ∥ <i>x</i>', verh: true, kr: 'R_Ox' },
+  { id: 'y', twee: true, tekst: 'translatie ∥ <i>y</i>', verh: true, kr: 'R_Oy' },
+  { id: 'rz', twee: true, rot: true, tekst: 'rotatie rond de <i>z</i>-as door O', verh: false, uit: 'mogelijk: de staaf draait vrij rond de pen → geen verbindingsmoment' }
+];
+
+// ---------- figuur: situatie (boven) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['v', 'a', 'at', 'an', 'w', 'al'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C, a_C (met a_t, a_n), ω en α
+let raak = null;
+function loepCirkel(ctx, q, r) {
+  ctx.save(); ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak = { x: q.x, y: q.y, r };
+}
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let H = (Hall - BALK) * 0.5; const st = stand(t);
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  // ----- boven: situatie; vaste schaal, zodat een andere lengte l ook zichtbaar is -----
+  titel('Situatie', 18);
+  const Lmax = Math.min(W * 0.72, H - 70), S = Lmax / LMAX, O = { x: W * 0.2, y: 56 };
+  wand(ctx, O.x - 16, 26, H - 6);
+  // stippellijn: horizontale ruststand (begin) en eindstand tegen de wand
+  lijn(ctx, O, { x: O.x + l * S, y: O.y }, '#b8bec6', 1, [4, 4]);
+  const e = { x: Math.cos(st.p), y: Math.sin(st.p) }, Pend = { x: O.x + l * S * e.x, y: O.y + l * S * e.y }, Cp = { x: O.x + 0.5 * l * S * e.x, y: O.y + 0.5 * l * S * e.y };
+  staaf(ctx, O, Pend, Math.max(7, 0.045 * Lmax));
+  scharnier(ctx, O.x, O.y);
+  label(ctx, 'O', '', O.x - 6, O.y - 12, C.ink, { vec: false, size: 14 });
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(Cp.x, Cp.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', Cp.x + 4 * e.y - 4, Cp.y - 4 * e.x - 9, C.ink, { vec: false, size: 14 });
+  if (stap === 2) loepCirkel(ctx, O, Math.max(18, 0.09 * Lmax)); else raak = null;
+  // snelheid en versnelling van C (ω in wijzerzin), en ω en α van de staaf (gebogen pijlen rond het vaste punt O; s > 0 = tegen de wijzers in)
+  { const r = 0.5 * l, tt = { x: -e.y, y: e.x }, v = r * st.w, at = r * st.al, an = r * st.w * st.w;
+    const kv = 0.11 * Lmax, ka = 0.02 * Lmax;
+    const A = { x: (at * tt.x - an * e.x) * ka, y: (at * tt.y - an * e.y) * ka };
+    TM1.vaPijlen(ctx, Cp.x, Cp.y, { sub: 'C', v: { x: v * tt.x * kv, y: v * tt.y * kv }, a: A, at: { x: at * tt.x * ka, y: at * tt.y * ka }, an: { x: -an * e.x * ka, y: -an * e.y * ka },
+      w: { x: O.x, y: O.y, r: 26, s: -Math.min(2.6, 0.3 * st.w) }, al: { x: O.x, y: O.y, r: 40, s: -Math.min(2.6, 0.1 * st.al) } }, TOON); }
+  // lengte van de staaf
+  ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText(`l = ${TM1.drie(l)} m`, W - 12, 18); ctx.restore();
+
+  H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
+  // ----- onder: vrijlichaamsdiagram van de staaf vlak na het loslaten -----
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
+  titel('Vrijgemaakte staaf, vlak na het loslaten', H + 18);
+  const hV = Hall - H, Lv = Math.min(W * 0.62, 2.4 * hV), O2 = { x: W * 0.2, y: H + 30 + 0.45 * hV }, C2 = { x: O2.x + Lv / 2, y: O2.y }, k = Math.min(0.36 * hV, 0.3 * Lv);   // k: lengte van G
+  staaf(ctx, O2, { x: O2.x + Lv, y: O2.y }, 12);
+  ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(O2.x, O2.y, 16, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();   // de snede
+  ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(O2.x, O2.y, 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+  label(ctx, 'O', '', O2.x - 22, O2.y + 20, C.ink, { vec: false, size: 14 });
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(C2.x, C2.y, 4, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', C2.x - 16, C2.y - 10, C.ink, { vec: false, size: 14 });
+  // maatlijn l/2 tussen O en C
+  { const y = O2.y + 22; lijn(ctx, { x: O2.x, y }, { x: C2.x, y }, '#9aa1aa', 1); lijn(ctx, { x: O2.x, y: y - 4 }, { x: O2.x, y: y + 4 }, '#9aa1aa', 1); lijn(ctx, { x: C2.x, y: y - 4 }, { x: C2.x, y: y + 4 }, '#9aa1aa', 1);
+    TM1.breuk(ctx, 'l', '2', (O2.x + C2.x) / 2, y + 16, { color: '#6b737d', size: 13 }); }
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0);
+  // scharnierkracht in componenten (onbekend, positief gekozen; niet op schaal) en het gewicht in C
+  const kR = 0.55 * k;
+  for (const [id, dx, dy, sub, lx, ly] of [['x', kR, 0, 'Ox', 6, 18], ['y', 0, -kR, 'Oy', 7, 4]]) {
+    if (gl(id)) arrow(ctx, O2.x, O2.y, O2.x + dx, O2.y + dy, GLOED + (0.35 + 0.5 * gl(id)) + ')', { w: 12, head: 22 });
+    arrow(ctx, O2.x, O2.y, O2.x + dx, O2.y + dy, KR, { w: gl(id) ? 3.6 : 2.8, head: 12 }); label(ctx, 'R', sub, O2.x + dx + lx, O2.y + dy + ly, KR, { size: 15, vec: false });
+  }
+  arrow(ctx, C2.x, C2.y, C2.x, C2.y + k, KG, { w: 2.8, head: 12 }); label(ctx, 'G', '', C2.x + 8, C2.y + k + 2, KG, { size: 15 });
+  // versnellingen in hun fysische zin: a_C naar beneden (aangrijpend in C, schrijlings over G) en α = −α e_z in wijzerzin (rond C)
+  const glA = stap === 2 ? Math.max(VB.gloed('grootte'), VB.gloed('richting')) : 0, glAl = stap === 2 ? VB.gloed('rotatie') : 0;
+  if (glA) arrow(ctx, C2.x, C2.y, C2.x, C2.y + 0.7 * k, GLOED + (0.35 + 0.5 * glA) + ')', { w: 14, head: 22 });
+  TM1.dubbelPijl(ctx, C2.x, C2.y, C2.x, C2.y + 0.7 * k, KA, 2); label(ctx, 'a', 'C', C2.x - 32, C2.y + 0.7 * k - 2, KA, { size: 15 });
+  // α rechts van C, in wijzerzin; de boog wordt iets groter voor een kortere staaf (α ~ 1/l)
+  const rA = Math.max(24, 0.1 * Lv) * Math.pow(L0 / l, 0.25);
+  if (glAl) { ctx.save(); ctx.strokeStyle = GLOED + (0.35 + 0.5 * glAl) + ')'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(C2.x, C2.y, rA, -1.2, 0.8); ctx.stroke(); ctx.restore(); }
+  const eA = TM1.boogPijl(ctx, C2.x, C2.y, rA, -1.2, 0.8, KA, { dubbel: true, w: 1.8 });
+  if (eA) label(ctx, 'α', '', eA.x + 10, eA.y + 8, KA, { vec: false, size: 16 });
+  TM1.formule(ctx, '$\\vec{R}_O$ niet op schaal', W - 10, H + 36, { align: 'right', color: C.muted, size: 11.5 });
+  if (stap === 2 && licht) {
+    const b = BEW.find(x => x.id === licht.b);
+    if (b && !b.verh) { const s = b.uit.replace(/<[^>]+>/g, ''); ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'center'; ctx.fillText(s, W / 2, H + 36); ctx.restore(); }
+  }
+  assenXY(ctx, 28, Hall - 34);
+}
+
+// ---------- loep op het scharnier in O (stap 2) ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
+  if (stap !== 2) return;
+  const s = Math.min(W / 4.2, H / 2.4), p = { x: W * 0.3, y: H * 0.5 };
+  let off = { x: 0, y: 0 }, rot = 0;
+  if (anim) {
+    const b = anim.b, u = Math.min(anim.t / anim.T, 1), sn = Math.sin(2 * Math.PI * u);
+    if (b.rot) rot = -0.45 * sn;
+    else { const schud = Math.sin(anim.t * 40) * 0.025 * Math.abs(sn) + 0.015 * sn; off = b.id === 'x' ? { x: schud * s, y: 0 } : { x: 0, y: -schud * s }; }
+  }
+  wand(ctx, p.x - 1.05 * s, 8, H - 8);
+  // steun aan de wand (twee wangen) met de pen
+  ctx.save(); ctx.fillStyle = '#d3dae2'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(p.x - 1.05 * s, p.y - 0.55 * s); ctx.lineTo(p.x - 0.1 * s, p.y - 0.25 * s); ctx.arc(p.x, p.y, 0.27 * s, -Math.PI * 0.75, Math.PI * 0.75); ctx.lineTo(p.x - 1.05 * s, p.y + 0.55 * s); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  // staafuiteinde rond de pen
+  ctx.save(); ctx.translate(p.x + off.x, p.y + off.y); ctx.rotate(rot);
+  ctx.fillStyle = '#b9c4d0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(-0.2 * s, -0.2 * s, 2.9 * s, 0.4 * s, 0.2 * s); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.fillStyle = '#5d6672'; ctx.beginPath(); ctx.arc(p.x, p.y, 0.1 * s, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'O', '', p.x - 6, p.y - 0.36 * s, C.ink, { vec: false, size: 14 });
+  assenXY(ctx, W - 56, H - 16, 22);
+  if (anim) {
+    const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a', u = Math.min(anim.t / anim.T, 1), zin = Math.sin(2 * Math.PI * u) < 0 ? -1 : 1;
+    if (b.rot) { const e = TM1.boogPijl(ctx, p.x, p.y, 1.6 * s, zin > 0 ? -0.05 : -0.6, zin > 0 ? -0.6 : -0.05, kl, { w: 2.2 }); }
+    else { const d = b.id === 'x' ? { x: zin, y: 0 } : { x: 0, y: -zin }, c0 = { x: p.x + 1.6 * s, y: p.y + (b.id === 'x' ? -0.5 * s : 0) };
+      arrow(ctx, c0.x - d.x * 0.35 * s, c0.y - d.y * 0.35 * s, c0.x + d.x * 0.35 * s, c0.y + d.y * 0.35 * s, kl, { w: 2.2, dash: [5, 3], head: 10 }); }
+    ctx.save(); ctx.font = '600 14px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center';
+    ctx.fillText((b.verh ? '✕ verhinderd' : '✓ mogelijk') + ' (in beide zinnen)', W / 2, H - 6); ctx.restore();
+  }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap === 1) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const delen = [`${kl(KR, '\\vec R_O')} = ${kl(KR, `\\begin{Bmatrix}${mk('x', 'R_{Ox}')}\\\\ ${mk('y', 'R_{Oy}')}\\end{Bmatrix}`)}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')}`,
+    // uit stap 2, per component oplichtend: "richting" → x (a_n = 0); "grootte" → y (a_t verticaal)
+    `${kl(KA, '\\vec a_C')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('richting', '0')}\\\\ ${VB.mk('grootte', 'a_{Cy}')}\\end{Bmatrix}`)}`,
+    VB.mk('rotatie', `${kl(KA, '\\vec\\alpha')} = ${kl(KA, '-\\alpha\\,\\vec e_z')}`)];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- rechterkaart: inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+// ---------- blok "versnelling" onder de verbinding (stap 2): massacentrum C op een cirkel rond O, en de hoeksnelheid ----------
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: de staaf begint vanuit rust rond O te draaien', soort: 'cirkel', grootte: 'rust', zin: 1, fase: Math.PI / 2, helft: 'onder',
+  straal: 'l/2', midden: 'O', kleur: KA, hoogte: 230,
+  lichaam: { naam: 'staaf', punt: 'C', rij: { uit: `neemt toe vanuit <i>ω</i> = 0 → <span style="color:${KA}">hoekversnelling <i>α</i> ≠ 0</span>`, kop: 'de hoeksnelheid $\\omega$ neemt toe  →  $\\alpha$ ≠ 0' } },
+  rijen: { grootte: { uit: `neemt toe vanuit rust → <span style="color:${KA}"><i>a</i><sub>t</sub> ≠ 0, verticaal</span>`, kop: 'de grootte van $v_C$ neemt toe  →  $a_t$ ≠ 0' },
+           richting: { uit: `<i>v<sub>C</sub></i> = 0 → <span style="color:${KA}"><i>a</i><sub>n</sub> = <i>v<sub>C</sub></i>²/(<i>l</i>/2) = 0</span>`, kop: '$v_C = 0$  →  $a_n = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 2) { $('proef').innerHTML = ''; return; }
+  $('proef').innerHTML = BEW.map(b => {
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${KR}"><span class="i">${b.kr.replace(/_(\w+)/, '</span><sub>$1</sub><span>')}</span></span>`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const b = BEW.find(x => x.id === k.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: 2.6 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+const alfa = () => 1.5 * g / l;   // α > 0: in wijzerzin (de hoekversnelling is −α e_z)
+function res5() {
+  return `Met <i>l</i> = ${TM1.drie(l)} m: <i>α</i> = ${TM1.drie(alfa())} rad/s², <i>a<sub>Cy</sub></i> = ${TM1.drie(-0.5 * l * alfa())} m/s² en <i>R<sub>Oy</sub></i> = ${TM1.drie(M * g / 4)} N.`;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
+  $('rtitel').textContent = stap === 2 ? 'Verbinding: scharnier in O' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const R_ = kl(KR, '\\vec R_O'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
+  const Rx = kl(KR, 'R_{Ox}'), Ry = kl(KR, 'R_{Oy}'), XY = '\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}';
+  const RV = kl(KR, '\\begin{Bmatrix}R_{Ox}\\\\ R_{Oy}\\end{Bmatrix}');
+  let h = '';
+  if (stap === 1) h = `<p>We maken de <b>staaf</b> vrij van de wand, door de verbinding in O (het scharnier) te verbreken. Zo wordt de kracht van het scharnier op de staaf een externe kracht, die voorkomt in de bewegingsvergelijkingen.</p>
+      <p>Voor een star lichaam zijn er twee vectoriële bewegingsvergelijkingen: één voor de <b>translatie</b> van het massacentrum C en één voor de <b>rotatie</b> van het lichaam.</p>
+      <p class="noot">Ga daarna naar stap 2 om de staaf vrij te maken.</p>`;
+  else if (stap === 2) h = '';   // de loep, de proeftabel en het blok "versnelling" volstaan
+  else if (stap === 3) h = `<h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v(`${R_} + ${G_} = m${A_}`)}
+      ${v(`${RV} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ a_{Cy}\\end{Bmatrix}')}${XY}`)}
+      <p class="noot">De versnelling komt uit stap 2: vlak na het loslaten is <i>ω</i> = 0, dus heeft C geen normaalversnelling (horizontaal); de tangentiële versnelling is verticaal.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`\\vec r_{O/C}\\times ${R_} = I_C\\,${AL}`)}
+      ${v(`-${Ry}\\,\\frac{l}{2} = -I_C\\,${al}\\quad (z)`)}
+      <p class="noot">Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = -${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} een hoekversnelling in wijzerzin.</p>
+      <h4>Bijkomende vergelijkingen</h4>
+      <p><b>Kinematica.</b> C beschrijft een cirkel met straal <i>l</i>/2 rond O: ${tx(`${kl(KA, 'a_{Cy}')} = -\\frac{l}{2}\\,${al}`)}.</p>
+      <p><b>Traagheidsmoment</b> van een dunne staaf (Tabel 20.1): ${tx('I_C = \\frac{ml^2}{12}')}.</p>
+      <p><b>Voorwaarde uit de verbinding:</b> geen; een scharnier kan een kracht in elke richting uitoefenen.</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
+      <p class="noot">Met de kinematica en het traagheidsmoment ingevuld:</p>
+      ${v(`${RV} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -\\frac{l}{2}\\,\\alpha\\end{Bmatrix}')}${XY}`)}
+      ${v(`-${Ry}\\,\\frac{l}{2} = -\\frac{ml^2}{12}\\,${al}\\quad (z)`)}
+      <p class="noot">Drie vergelijkingen, (x), (y) en (z), voor drie onbekenden: ${tx(Rx)}, ${tx(Ry)} en ${tx(al)}.</p>`;
+  else if (stap === 4) h = `<h4>(x)</h4>${v(`${Rx} = 0`)}
+      <h4>(z)</h4>${v(`${Ry} = \\frac{ml}{6}\\,${al}`)}
+      <h4>(y), met (z) ingevuld</h4>${v(`\\frac{ml}{6}\\,${al} - mg = -\\frac{ml}{2}\\,${al}`)}
+      <div class="kader">${v(`\\begin{aligned} ${AL} &= -\\frac{3}{2}\\,\\frac{g}{l}\\,\\vec e_z = -${TM1.drie(1.5 * g / L0)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${Rx} &= 0 \\\\ ${Ry} &= \\frac{1}{4}\\,mg = ${TM1.drie(M * g / 4)}\\ \\mathrm{N} \\end{aligned}`)}</div>
+      <p class="noot">De versnelling van het massacentrum is dan ${tx(`${kl(KA, 'a_{Cy}')} = -\\frac{l}{2}\\,${al} = -\\frac{3}{4}\\,g = ${TM1.drie(-0.75 * g).replace('−', '-')}\\ \\mathrm{m/s^2}`)}.</p>`;
+  else h = `<div class="kader">${v(`\\begin{aligned} ${AL} &= -\\frac{3}{2}\\,\\frac{g}{l}\\,\\vec e_z \\\\ ${Rx} &= 0, \\quad ${Ry} = \\frac{1}{4}\\,mg \\end{aligned}`)}</div>
+      <p><b><i>α</i> = 3<i>g</i>/(2<i>l</i>) &gt; 0</b>: de hoekversnelling is in wijzerzin; de staaf valt naar beneden. <b><i>R<sub>Oy</sub></i> = <i>mg</i>/4</b>: het scharnier draagt vlak na het loslaten maar een kwart van het gewicht.</p>
+      <p style="margin-top:10px"><b><i>α</i> in functie van de lengte <i>l</i> van de staaf</b> (het bolletje is de gekozen <i>l</i>)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Lengte van de staaf <span class="i">l</span></span><b id="lval">${TM1.drie(l)} m</b></div><input type="range" id="lsl" min="0.25" max="${LMAX}" step="0.05" value="${l}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p><i>g</i>/<i>l</i> heeft de eenheid (m/s²)/m = 1/s² = rad/s², die van een hoekversnelling. <i>mg</i> heeft de eenheid kg · m/s² = N.</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <p><i>α</i> &gt; 0 en <i>a<sub>Cy</sub></i> &lt; 0: de staaf draait versneld in wijzerzin en C versnelt naar beneden, zoals verwacht. <i>R<sub>Oy</sub></i> &gt; 0: het scharnier duwt de staaf omhoog. <i>R<sub>Ox</sub></i> = 0: vlak na het loslaten is <i>ω</i> = 0, dus heeft C geen normaalversnelling (horizontaal).</p></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <p><i>a<sub>Cy</sub></i> = −0.750 <i>g</i>: het massacentrum versnelt minder snel dan bij een vrije val, want het scharnier houdt de staaf deels tegen. <i>R<sub>Oy</sub></i> = ${TM1.drie(M * g / 4)} N is kleiner dan het gewicht ${TM1.drie(M * g)} N.</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de lengte van de staaf met de schuifknop onder de grafiek.</p>
+        <ul class="fa">
+          <li><b><i>l</i> groter:</b> <i>α</i> kleiner (omgekeerd evenredig met <i>l</i>): een lange staaf valt trager om. <i>a<sub>Cy</sub></i> = −3<i>g</i>/4 en <i>R<sub>Oy</sub></i> = <i>mg</i>/4 hangen niet af van <i>l</i>.</li>
+          <li><b><i>m</i> groter:</b> <i>α</i> verandert niet; <i>R<sub>Oy</sub></i> evenredig groter.</li>
+          <li><b><i>g</i> groter:</b> <i>α</i> en <i>R<sub>Oy</sub></i> evenredig groter.</li>
+        </ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <p><b>Alle massa in C</b> (een puntmassa aan een massaloze staaf, <i>I<sub>C</sub></i> = 0): (z) geeft <i>R<sub>Oy</sub></i> = 0 en (y) geeft <i>a<sub>Cy</sub></i> = −<i>g</i>, een vrije val. Het traagheidsmoment van de staaf zorgt ervoor dat het scharnier toch een deel van het gewicht draagt.</p>
+        <p><b>Vóór het loslaten</b> (de staaf in rust, ook ondersteund aan het vrije uiteinde): de statica geeft <i>R<sub>Oy</sub></i> = <i>mg</i>/2. Bij het loslaten daalt de kracht in het scharnier plots naar <i>mg</i>/4.</p></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  // controlestrategieën openklappen: klik op het paarse label; de andere klappen dan dicht
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((o, j) => { o.classList.toggle('open', j === openEval); o.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // enkel de waarden bijwerken (niet de hele kaart), zodat de slider bij het slepen niet verspringt; ook de animatie en het VLD volgen
+  const s = $('lsl'); if (s) s.oninput = e => { l = +e.target.value; maakVal(); t = 0; zetTijd(); $('lval').textContent = `${TM1.drie(l)} m`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
+  tekenInt();
+}
+// grafiek in de interpretatie: α in functie van l, met de gekozen l
+function tekenInt() {
+  if (stap !== 5) return;
+  TM1.grafiekIn($('gint'), [0.25, LMAX], [0, 65], '$l$ [m]', '$\\alpha$ [rad/s²]', [{ f: x => 1.5 * g / x, kleur: KA }], l);
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && l !== L0) { l = L0; maakVal(); t = 0; zetTijd(); } render(); });
+}
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; drawScene(); zetTijd(); };
+// tijdslider: de val stapsgewijs doorlopen (zet het afspelen stil)
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, val.T) / val.T * 1000); $('tijdval').textContent = `${TM1.drie(Math.min(t, val.T))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * val.T; $('tijdval').textContent = `${TM1.drie(t)} s`; drawScene(); };
+sc.c.addEventListener('click', e => {
+  if (!raak || stap === 2) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (Math.hypot(raak.x - x, raak.y - y) < raak.r * 1.3) { stap = 2; anim = null; licht = null; render(); }
+});
+
+maakVal();
+TM1.bijGrootte([sc, LP], render);
+TM1.lus(dt => {
+  if (playing) { t += dt / VERTRAAG; if (t > Tcyc()) t = 0; zetTijd(); }
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>

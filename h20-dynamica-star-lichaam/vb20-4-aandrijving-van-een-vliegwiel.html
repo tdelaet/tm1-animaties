@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.4 – Aandrijving van een vliegwiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/112;max-height:760px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:240px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding:2px 14px 6px;font-size:15px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.4 — Aandrijving van een vliegwiel</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een vliegwiel is een holle cilinder uit een staallegering, met een wrijvingsloze lagering op de symmetrie-as. Het wiel vertrekt vanuit stilstand. Gedurende 30.0 s werkt er een koppel volgens de lengteas van de cilinder.</p>
+    <p><b>Gegevens:</b> buitendiameter 500 mm, binnendiameter 300 mm, hoogte <i>H</i> = 200 mm, dichtheid <i>ρ</i> = 7850 kg/m³, koppel <i>M</i> = 10.0 N·m gedurende <i>t</i><sub>1</sub> = 30.0 s, <i>g</i> = 10.0 m/s².</p>
+    <p><b>Gevraagd: de hoekversnelling <span class="v">α</span> van het wiel, het toerental na 30.0 s en het aantal omwentelingen dat het wiel in die 30.0 s maakt.</b> Neem de <i>z</i>-as volgens de as van het wiel, in de zin van het koppel (naar boven).</p>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Een holle cilinder draait rond een verticale as onder invloed van een koppel; eronder het vrijlichaamsdiagram van het wiel"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button><button id="zichtz" title="kijk volgens de z-as (van boven)">aanzicht volgens <i>z</i></button><button id="zicht3d" title="terug naar het schuine 3D-aanzicht">3D</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
+        <div class="note">Sleep in de figuur om het 3D-aanzicht te kantelen. De animatie loopt 2 keer versneld, tot 10.0 s na het wegvallen van het koppel. In stap 5 kun je de tijd <i>t</i> ook onder de grafiek kiezen.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren();
+const KG = '#2f8f46', KR = C.F, KA = C.a, KM = C.M;   // kleuren: gewicht, lagering, versnellingen, koppel
+const GLOED = 'rgba(255,196,0,';
+// gegevens
+const RHO = 7850, RU = 0.250, RI = 0.150, HC = 0.200, MK = 10.0, T1 = 30.0, g = 10.0;
+const MASSA = RHO * Math.PI * (RU * RU - RI * RI) * HC, IC = 0.5 * MASSA * (RU * RU + RI * RI), AL = MK / IC;
+const TEIND = 40.0, SNEL = 2, RUST = 1.0;   // de animatie toont 40 s (10 s na het koppel), 2 keer versneld
+let stap = 1, anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1;   // start pas met "afspelen"
+const D = TM1.drie;
+
+// ---------- beweging: eenparig versnelde rotatie tot t1, daarna eenparige rotatie (wrijvingsloos) ----------
+const omega = tt => AL * Math.min(tt, T1);
+const hoek = tt => tt <= T1 ? 0.5 * AL * tt * tt : 0.5 * AL * T1 * T1 + AL * T1 * (tt - T1);
+const alfaT = tt => (tt <= T1 ? AL : 0);
+
+// ---------- projectie: z naar boven, x en y horizontaal; aanzicht kantelbaar (azimut GA rond z, hoogte BE boven het xy-vlak) ----------
+const GRAD = Math.PI / 180, GA0 = 25 * GRAD, BE0 = 18 * GRAD;
+let GA, BE, cg, sg, cb, sb;
+function zetZicht(ga, be) { GA = ga; BE = Math.min(90 * GRAD, Math.max(5 * GRAD, be)); cg = Math.cos(GA); sg = Math.sin(GA); cb = Math.cos(BE); sb = Math.sin(BE); }
+zetZicht(GA0, BE0);
+const maakP = (cx, cy, S) => { const P = (x, y, z) => ({ x: cx + S * (x * cg + y * sg), y: cy - S * (z * cb + (-x * sg + y * cg) * sb) }); P.S = S; return P; };
+// punt op een cirkel (straal ρ, hoogte z) rond de as, onder de schermhoek ψ (ψ toenemend = tegen de wijzers in, van boven gezien)
+const opCirkel = (P, rho, psi, z) => { const c = P(0, 0, z); return { x: c.x + P.S * rho * Math.cos(psi), y: c.y - P.S * rho * sb * Math.sin(psi) }; };
+function ellips(ctx, P, rho, z, vul, lijn, w = 1.3, a0 = 0, a1 = 2 * Math.PI, dash = null) {
+  const c = P(0, 0, z); ctx.save(); ctx.beginPath(); ctx.ellipse(c.x, c.y, P.S * rho, P.S * rho * sb, 0, a0, a1);
+  if (vul) { ctx.fillStyle = vul; ctx.fill(); } if (lijn) { ctx.strokeStyle = lijn; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.stroke(); } ctx.restore();
+}
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+// cilindermantel tussen z0 en z1 met straal ρ (de zichtbare voorkant)
+function mantel(ctx, P, rho, z0, z1, vul, alfa = 1) {
+  const b = P(0, 0, z0), t_ = P(0, 0, z1), rx = P.S * rho, ry = rx * sb;
+  ctx.save(); ctx.globalAlpha = alfa; ctx.beginPath(); ctx.moveTo(t_.x - rx, t_.y); ctx.lineTo(b.x - rx, b.y); ctx.ellipse(b.x, b.y, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(t_.x + rx, t_.y); ctx.ellipse(t_.x, t_.y, rx, ry, 0, 0, Math.PI, false); ctx.closePath();
+  ctx.fillStyle = vul; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#2b3a4a'; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore();
+}
+// het vliegwiel (holle cilinder) met merktekens die de draaihoek θ tonen; alfa < 1: doorschijnend (vrijlichaamsdiagram);
+// k: schaal (de loep tekent het wiel kleiner, rond een vergroot lager)
+function wiel(ctx, P, th, alfa = 1, asIn = null, k = 1) {
+  th -= GA;   // lichaamshoek → schermhoek (het aanzicht is over GA rond z gedraaid)
+  const Ru = RU * k, Ri = RI * k, Hc = HC * k;
+  mantel(ctx, P, Ru, 0, Hc, '#8fd8f0', alfa);
+  // merkstreep op de mantel (enkel aan de voorkant zichtbaar)
+  for (const q of [0, Math.PI]) { const psi = th + q; if (Math.sin(psi) < -0.05) lijn(ctx, opCirkel(P, Ru, psi, 0), opCirkel(P, Ru, psi, Hc), '#1d3f5c', 3); }
+  // bovenvlak: ring met gat; in het gat het lager (asIn)
+  const c = P(0, 0, Hc); ctx.save(); ctx.globalAlpha = alfa; ctx.beginPath(); ctx.ellipse(c.x, c.y, P.S * Ru, P.S * Ru * sb, 0, 0, 2 * Math.PI); ctx.ellipse(c.x, c.y, P.S * Ri, P.S * Ri * sb, 0, 0, 2 * Math.PI, true);
+  ctx.fillStyle = '#4256c4'; ctx.fill('evenodd'); ctx.restore();
+  ellips(ctx, P, Ru, Hc, null, '#2b3a4a'); ellips(ctx, P, Ri, Hc, alfa < 1 ? null : '#d4f4fb', '#2b3a4a');
+  if (asIn) { ctx.save(); ctx.beginPath(); ctx.ellipse(c.x, c.y, P.S * Ri, P.S * Ri * sb, 0, 0, 2 * Math.PI); ctx.clip(); asIn(th); ctx.restore(); }
+  lijn(ctx, opCirkel(P, Ri, th, Hc), opCirkel(P, Ru, th, Hc), '#ffd84d', 3.2);   // merkteken op het bovenvlak
+}
+// cilinderlager in het gat van het wiel: de buitenring past net in de binnenmantel van het wiel en draait mee, de binnenring
+// zit vast op de as, de rollen draaien in hun kooi aan ongeveer de halve hoeksnelheid. Massa van het lager verwaarloosd.
+const LG = { as: 0.03, bi: 0.06, rol: 0.021, steek: 0.09, bu0: 0.12, bu1: RI, n: 10 };
+function cilinderlager(ctx, P, th, z1 = HC, k = 1) {   // th: schermhoek van het wiel; k: schaal (zoals bij wiel)
+  const ann = (r0, r1, vul) => { const c = P(0, 0, z1); ctx.save(); ctx.beginPath(); ctx.ellipse(c.x, c.y, P.S * r1 * k, P.S * r1 * k * sb, 0, 0, 2 * Math.PI); ctx.ellipse(c.x, c.y, P.S * r0 * k, P.S * r0 * k * sb, 0, 0, 2 * Math.PI, true); ctx.fillStyle = vul; ctx.fill('evenodd'); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); };
+  ann(LG.bi, LG.bu0, '#4a525c');                       // ruimte tussen de ringen (donker)
+  ann(LG.bu0, LG.bu1, '#c9cfd6');                      // buitenring (draait mee met het wiel)
+  for (let i = 0; i < LG.n; i++) {                     // rollen, in de kooi
+    const psi = th / 2 + i * 2 * Math.PI / LG.n, q = opCirkel(P, LG.steek * k, psi, z1);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(q.x, q.y, P.S * LG.rol * k, P.S * LG.rol * k * sb, 0, 0, 2 * Math.PI); ctx.fillStyle = '#e8ecf0'; ctx.fill(); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 0.9; ctx.stroke(); ctx.restore();
+  }
+  ann(LG.as, LG.bi, '#c9cfd6');                        // binnenring (vast op de as)
+}
+function as(ctx, P, z0, z1, r = 0.03) {   // vaste as (staaf) langs z
+  const b = P(0, 0, z0), t_ = P(0, 0, z1), rx = P.S * r;
+  ctx.save(); ctx.fillStyle = '#c3c9d0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.2; ctx.fillRect(b.x - rx, t_.y, 2 * rx, b.y - t_.y); ctx.strokeRect(b.x - rx, t_.y, 2 * rx, b.y - t_.y); ctx.restore();
+  ellips(ctx, P, r, z1, '#e3e7eb', '#3d454f', 1.2);
+}
+// gebogen pijl rond de z-as (ellips op hoogte z): ψ0 → ψ0 + span (span > 0: tegen de wijzers in, van boven gezien)
+function zBoog(ctx, P, rho, z, psi0, span, kleur, dubbel) {
+  const c = P(0, 0, z), rx = P.S * rho, ry = rx * sb, n = 40, s = Math.sign(span) || 1;
+  const pt = (psi, d = 0) => ({ x: c.x + (rx + d) * Math.cos(psi), y: c.y - (ry + d * sb) * Math.sin(psi) });
+  const kop = Math.min(0.5 * Math.abs(span), 14 / rx), eind = psi0 + span - s * kop * (dubbel ? 0.5 : 0.8);
+  ctx.save(); ctx.strokeStyle = kleur; ctx.fillStyle = kleur; ctx.lineWidth = dubbel ? 1.8 : 2.4; ctx.lineCap = 'round';
+  for (const d of (dubbel ? [-3.5, 3.5] : [0])) { ctx.beginPath(); for (let i = 0; i <= n; i++) { const q = pt(psi0 + (eind - psi0) * i / n, d); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
+  const e = pt(psi0 + span), a = pt(psi0 + span - s * kop), ux = e.x - a.x, uy = e.y - a.y, L = Math.hypot(ux, uy) || 1, nx = -uy / L, ny = ux / L, h = dubbel ? 8 : 5;
+  ctx.beginPath(); ctx.moveTo(a.x + nx * h, a.y + ny * h); ctx.lineTo(e.x, e.y); ctx.lineTo(a.x - nx * h, a.y - ny * h);
+  if (dubbel) ctx.stroke(); else { ctx.closePath(); ctx.fill(); }
+  ctx.restore(); return e;
+}
+// gebogen pijl rond een as ('x', 'y' of 'z') door het punt c (wereldcoördinaten), straal r, van hoek a0 over span
+// (span > 0: rechterhandregel rond de as). dubbel: dubbele lijn (hoekversnelling); dubbeleKop: twee pijlpunten (moment).
+function asBoog(ctx, P, c, as_, r, a0, span, kleur, dubbel = false, w = 2.2, dubbeleKop = false) {
+  const [u, v] = as_ === 'x' ? [[0, 1, 0], [0, 0, 1]] : as_ === 'y' ? [[0, 0, 1], [1, 0, 0]] : [[1, 0, 0], [0, 1, 0]];
+  const pt = (s, rr = r) => P(c.x + rr * (Math.cos(s) * u[0] + Math.sin(s) * v[0]), c.y + rr * (Math.cos(s) * u[1] + Math.sin(s) * v[1]), c.z + rr * (Math.cos(s) * u[2] + Math.sin(s) * v[2]));
+  const n = 48, sg_ = Math.sign(span) || 1, kopH = 11 / P.S / r, eind = a0 + span - sg_ * kopH * (dubbel ? 0.4 : 0.2);
+  ctx.save(); ctx.strokeStyle = kleur; ctx.fillStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const d = 3.5 / P.S;
+  for (const rr of (dubbel ? [r - d, r + d] : [r])) { ctx.beginPath(); for (let i = 0; i <= n; i++) { const q = pt(a0 + (eind - a0) * i / n, rr); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
+  const kop = (sEind, open) => {   // pijlpunt in de raakrichting bij hoek sEind
+    const e = pt(sEind), a = pt(sEind - sg_ * kopH), ux = e.x - a.x, uy = e.y - a.y, L = Math.hypot(ux, uy) || 1, nx = -uy / L, ny = ux / L, h = 0.75 * L, bx = e.x - ux / L * 11, by = e.y - uy / L * 11;
+    ctx.beginPath(); ctx.moveTo(bx + nx * 5, by + ny * 5); ctx.lineTo(e.x, e.y); ctx.lineTo(bx - nx * 5, by - ny * 5);
+    if (open) { ctx.lineWidth = Math.min(w, 2); ctx.stroke(); } else { ctx.closePath(); ctx.fill(); }
+    return e;
+  };
+  let e = null;
+  if (w < 6) { e = kop(a0 + span, dubbel); if (dubbeleKop) kop(a0 + span - sg_ * kopH * 0.85, false); }
+  ctx.restore(); return e || pt(a0 + span);
+}
+// momentvector: pijl met dubbele pijlpunt (zoals in het handboek)
+function momentVector(ctx, p, q, kleur, w = 2.6) {
+  if (!arrow(ctx, p.x, p.y, q.x, q.y, kleur, { w, head: 11 })) return;
+  const L = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / L, uy = (q.y - p.y) / L;
+  arrow(ctx, p.x, p.y, q.x - ux * 9, q.y - uy * 9, kleur, { w, head: 11 });
+}
+function assen3(ctx, P, o, Lm = 0.09) {   // x, y, z-assen met dezelfde projectie
+  const O = P(o.x, o.y, o.z);
+  for (const [n, d] of [['x', [1, 0, 0]], ['y', [0, 1, 0]], ['z', [0, 0, 1]]]) {
+    const q = P(o.x + Lm * d[0], o.y + Lm * d[1], o.z + Lm * d[2]); arrow(ctx, O.x, O.y, q.x, q.y, '#6b737d', { w: 1.3, head: 7 });
+    label(ctx, n, '', q.x + (n === 'z' ? -12 : 3), q.y + (n === 'x' ? 12 : 2), '#6b737d', { vec: false, size: 13 });
+  }
+}
+
+// ---------- verbinding: lagering op de as; proefbewegingen van het wiel ----------
+const BEW = [
+  { id: 'tx', d: [1, 0, 0], tekst: 'translatie ∥ <i>x</i>', verh: true, kr: 'R_x' },
+  { id: 'ty', d: [0, 1, 0], tekst: 'translatie ∥ <i>y</i>', verh: true, kr: 'R_y' },
+  { id: 'tz', d: [0, 0, 1], tekst: 'translatie ∥ <i>z</i>', verh: true, kr: 'R_z' },
+  { id: 'rx', rot: 'x', tekst: 'rotatie rond <i>x</i>', verh: true, kr: 'M_Lx' },
+  { id: 'ry', rot: 'y', tekst: 'rotatie rond <i>y</i>', verh: true, kr: 'M_Ly' },
+  { id: 'rz', rot: 'z', tekst: 'rotatie rond <i>z</i> (de as)', verh: false, uit: 'mogelijk: wrijvingsloze lagering → geen moment volgens <i>z</i>' }
+];
+
+// ---------- figuur: situatie (boven) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['v', 'a', 'w', 'al'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C, a_C, ω en α
+let raak = null;
+function loepCirkel(ctx, q, r) {
+  ctx.save(); ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak = { x: q.x, y: q.y, r };
+}
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let H = (Hall - BALK) * 0.5;
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  // ----- boven: situatie -----
+  titel('Situatie', 18);
+  const S = Math.max(1, Math.min(W * 0.6 / (2 * RU), (H - 46) / (0.72 * cb + 0.8 * sb))), P = maakP(W * 0.42, H / 2 + 16 + S * 0.14 * cb, S), th = hoek(t);
+  // voet en vaste as, dan het wiel; in het gat de naaf met het cilinderlager rond de vaste as
+  ellips(ctx, P, 0.11, -0.17, '#d3dae2', '#3d454f'); mantel(ctx, P, 0.11, -0.2, -0.17, '#c3c9d0');
+  as(ctx, P, -0.17, 0);
+  wiel(ctx, P, th, 1, ths => cilinderlager(ctx, P, ths));
+  as(ctx, P, HC, 0.30);
+  { const q = opCirkel(P, LG.bu1, -0.3, HC), e = P(0.42, 0, 0.3); lijn(ctx, q, { x: e.x - 4, y: e.y + 3 }, '#8a929c', 1);
+    TM1.formule(ctx, 'cilinderlager', e.x, e.y + 7, { color: C.muted, size: 11.5 }); }
+  // het koppel (zolang t ≤ t1): momentvector volgens +z op de as
+  if (t <= T1) {
+    if (cb > 0.35) { const p = P(0, 0, 0.31), q = P(0, 0, 0.47); momentVector(ctx, p, q, KM); label(ctx, 'M', '', q.x + 8, q.y + 12, KM, { size: 15 }); }
+    else { const e = asBoog(ctx, P, { x: 0, y: 0, z: 0.31 }, 'z', 0.07, 0.3, 4.4, KM, false, 2.4, true); label(ctx, 'M', '', e.x + 6, e.y - 6, KM, { size: 15 }); }   // aanzicht volgens z: moment als gebogen pijl
+  }
+  else formule(ctx, 'koppel weggevallen', P(0, 0, 0.4).x + 10, P(0, 0, 0.4).y, KM);
+  // vinkjes: v_C en a_C (allebei nul: C ligt op de vaste as), ω en α als gebogen pijlen rond de as
+  const Cp = P(0, 0, HC / 2);
+  TM1.vaPijlen(ctx, P(RU, 0, HC / 2).x + 4, Cp.y + 10, { sub: 'C', v: { x: 0, y: 0 }, a: { x: 0, y: 0 } }, TOON);
+  if (TOON.w) { const w = omega(t); if (w > 0.05) { const e = zBoog(ctx, P, 0.29, 0.26, -0.4, 0.3 + 4.2 * w / (AL * T1), C.v, false); label(ctx, 'ω', '', e.x - 16, e.y - 4, C.v, { vec: false, size: 15 }); } else formule(ctx, '$\\omega = 0$', P(-0.3, 0, 0.36).x, P(0, 0, 0.36).y, C.v); }
+  if (TOON.al) { if (alfaT(t) > 0) { const e = zBoog(ctx, P, 0.37, 0.42, -0.6, Math.PI / 4, KA, true); label(ctx, 'α', '', e.x - 18, e.y - 6, KA, { vec: false, size: 15 }); } else formule(ctx, '$\\alpha = 0$', P(-0.3, 0, 0.36).x, P(0, 0, 0.36).y + 15, KA); }
+  if (stap === 2) loepCirkel(ctx, Cp, Math.max(18, 0.1 * S)); else raak = null;
+  // uitlezing
+  ctx.save(); ctx.font = '500 12px "JetBrains Mono", monospace'; ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+  ctx.fillText(`ω = ${D(omega(t))} rad/s`, W - 12, 18); ctx.fillText(`n = ${D(omega(t) * 60 / (2 * Math.PI))} omw/min`, W - 12, 34); ctx.fillText(`${D(th / (2 * Math.PI))} omwentelingen`, W - 12, 50); ctx.restore();
+  assen3(ctx, P, { x: -0.42, y: 0, z: -0.18 }, 0.08);
+
+  H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
+  // ----- onder: vrijlichaamsdiagram van het wiel -----
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
+  titel('Vrijgemaakt vliegwiel: lager doorgesneden', H + 18);
+  // schaal en plaats uit de omhullende van de belangrijkste punten (in elk aanzicht, ook volgens z, binnen de onderste helft)
+  const hV = Hall - H, P1 = maakP(0, 0, 1), pts = [];
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; for (const z of [0, HC]) pts.push(P1(RU * Math.cos(a), RU * Math.sin(a), z)); }
+  for (const p of [[0.4, 0, 0], [0, 0.52, 0], [0, 0, 0.5], [0, 0, -0.28], [-RU - 0.32, 0, 0.06]]) pts.push(P1(p[0], p[1], HC / 2 + p[2]));
+  const bx0 = Math.min(...pts.map(p => p.x)), bx1 = Math.max(...pts.map(p => p.x)), by0 = Math.min(...pts.map(p => p.y)), by1 = Math.max(...pts.map(p => p.y));
+  const S2 = Math.max(1, Math.min((W - 40) / (bx1 - bx0), (hV - 66) / (by1 - by0))), top = H + 46, links = (W - S2 * (bx1 - bx0)) / 2;
+  const P2 = maakP(links - S2 * bx0, top - S2 * by0, S2);
+  // het wiel met de buitenring van het lager (de rollen, de binnenring en de as zijn weggesneden)
+  wiel(ctx, P2, 0, 0.45);
+  lijn(ctx, P2(0, 0, -0.1), P2(0, 0, HC + 0.08), '#9aa1aa', 1, [8, 3, 2, 3]);   // de as (weggesneden), streeppunt
+  ellips(ctx, P2, RI, HC / 2, null, C.accent, 1.5, 0, 2 * Math.PI, [5, 3]);         // de snede door het lager (aan de binnenmantel)
+  const c3 = { x: 0, y: 0, z: HC / 2 }, C2 = P2(c3.x, c3.y, c3.z), Q = (dx, dy, dz) => P2(c3.x + dx, c3.y + dy, c3.z + dz);
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0), gloed = id => GLOED + (0.35 + 0.5 * gl(id)) + ')';
+  // alle krachten en momenten grijpen aan in C (de lagerkracht en het lagermoment herleid naar C, op de as)
+  // assenstelsel x, y, z in C (de z-as ligt onder het aandrijvend moment en loopt er net voorbij)
+  const AX = { x: 0.4, y: 0.52, z: 0.46 };
+  for (const [n, d, dx, dy] of [['x', [AX.x, 0, 0], 2, 14], ['y', [0, AX.y, 0], 4, 2], ['z', [0, 0, AX.z], 8, 4]]) {
+    const q = Q(d[0], d[1], d[2]); arrow(ctx, C2.x, C2.y, q.x, q.y, '#6b737d', { w: 1.3, head: 8 }); label(ctx, n, '', q.x + dx, q.y + dy, '#6b737d', { vec: false, size: 14 });
+  }
+  // gewicht
+  { const q = Q(0, 0, -0.24); arrow(ctx, C2.x, C2.y, q.x, q.y, KG, { w: 2.8, head: 12 }); label(ctx, 'G', '', q.x + 8, q.y + 2, KG, { size: 15 }); }
+  // aandrijvend moment M volgens +z (momentvector met dubbele pijlpunt)
+  if (cb <= 0.35) { const e = asBoog(ctx, P2, c3, 'z', 0.07, 0.3, 4.4, KM, false, 2.4, true); label(ctx, 'M', '', e.x + 6, e.y - 6, KM, { size: 15 }); }   // aanzicht volgens z: moment als gebogen pijl met dubbele pijlpunt
+  else { const q = Q(0, 0, 0.36); momentVector(ctx, C2, q, KM); label(ctx, 'M', '', q.x - 26, q.y + 14, KM, { size: 15 });
+    if (cb > 0.35) TM1.formule(ctx, 'aandrijvend moment', q.x - 30, q.y + 2, { color: KM, size: 11.5, align: 'right' }); }   // niet in (bijna) bovenaanzicht: daar valt M samen met C
+  // lagerkracht R_L als vector (eerder verticaal: ze draagt vooral het gewicht), met projectielijnen op de assen (niet op schaal)
+  const R = [0.12, 0.1, 0.3], T = Q(R[0], R[1], R[2]), Bv = Q(R[0], R[1], 0);
+  for (const [p, q] of [[T, Bv], [Bv, Q(R[0], 0, 0)], [Bv, Q(0, R[1], 0)], [T, Q(0, 0, R[2])]]) lijn(ctx, p, q, '#b58a52', 1, [4, 3]);
+  for (const [id, d] of [['tx', [R[0], 0, 0]], ['ty', [0, R[1], 0]], ['tz', [0, 0, R[2]]]]) { if (gl(id)) { const q = Q(d[0], d[1], d[2]); lijn(ctx, C2, q, gloed(id), 10); } }   // de component die oplicht
+  arrow(ctx, C2.x, C2.y, T.x, T.y, KR, { w: 2.8, head: 12 }); label(ctx, 'R', 'L', T.x + 8, T.y + 2, KR, { size: 15 });
+  // lagermomenten: gebogen pijlen met dubbele pijlpunt rond de x- en de y-as, bij het uiteinde van die assen
+  for (const [id, as_, sub, cm, dx, dy] of [['rx', 'x', 'Lx', { x: 0.75 * AX.x, y: 0, z: c3.z }, -30, 20], ['ry', 'y', 'Ly', { x: 0, y: 0.75 * AX.y, z: c3.z }, -42, -6]]) {
+    if (gl(id)) asBoog(ctx, P2, cm, as_, 0.045, -0.4, 4.6, gloed(id), false, 9);
+    const e = asBoog(ctx, P2, cm, as_, 0.045, -0.4, 4.6, KR, false, 2, true);
+    label(ctx, 'M', sub, e.x + dx, e.y + dy, KR, { size: 13, vec: false });
+  }
+  if (gl('rz')) asBoog(ctx, P2, c3, 'z', 0.08, 0, 2 * Math.PI - 0.01, gloed('rz'), false, 9);
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(C2.x, C2.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', C2.x - 16, C2.y + 4, C.ink, { vec: false, size: 14 });
+  // versnellingen: a_C = 0 (C op de vaste as) en α = α e_z: kleine gebogen dubbele pijl rond de as, boven het wiel
+  const glA = stap === 2 ? VB.gloed('grootte') : 0, glAl = stap === 2 ? Math.max(VB.gloed('rotatie'), VB.gloed('richting')) : 0;
+  { const q = P2(-RU - 0.1, 0, HC / 2 + 0.06); if (glA) { ctx.save(); ctx.fillStyle = GLOED + (0.35 + 0.5 * glA) + ')'; ctx.fillRect(q.x - 56, q.y - 15, 54, 22); ctx.restore(); }
+    TM1.formule(ctx, '$\\vec{a}_C = \\vec{0}$', q.x - 4, q.y, { color: KA, size: 13, align: 'right' }); }
+  { const ca = { x: 0, y: 0, z: HC / 2 + 0.2 };
+    if (glAl) asBoog(ctx, P2, ca, 'z', 0.15, -0.6, Math.PI / 4, GLOED + (0.35 + 0.5 * glAl) + ')', false, 10);
+    const e = asBoog(ctx, P2, ca, 'z', 0.15, -0.6, Math.PI / 4, KA, true, 1.8); label(ctx, 'α', '', e.x + 6, e.y + 2, KA, { size: 16 }); }   // een boog over 45° volstaat
+  TM1.formule(ctx, 'lagering niet op schaal', W - 10, H + 36, { align: 'right', color: C.muted, size: 11.5 });
+  if (stap === 2 && licht) {
+    const b = BEW.find(x => x.id === licht.b);
+    if (b && !b.verh) { const s = b.uit.replace(/<[^>]+>/g, ''); ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'center'; ctx.fillText(s, W / 2, Hall - 10); ctx.restore(); }
+  }
+}
+function formule(ctx, s, x, y, kleur) { TM1.formule(ctx, s, x, y, { color: kleur, size: 12 }); }
+
+// ---------- loep op de lagering (stap 2): naaf van het wiel rond de vaste as ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
+  if (stap !== 2) return;
+  const zicht = [GA, BE]; zetZicht(GA0, BE0);   // de loep altijd in het standaard schuin aanzicht
+  try { tekenLoep(ctx, W, H); } finally { zetZicht(zicht[0], zicht[1]); }
+}
+function tekenLoep(ctx, W, H) {
+  const K = 1.4, Hk = HC * K, Rk = RU * K;   // het wiel (met lager) vergroot
+  const S = Math.max(1, Math.min(W / (2.4 * Rk), (H - 30) / (Hk * cb + 0.5 + 2 * Rk * sb))), P = maakP(W * 0.42, H - 36 - S * (0.12 * cb + Rk * sb), S);
+  let off = [0, 0, 0], rot = 0, kantel = [0, 0];
+  if (anim) {
+    const b = anim.b, u = Math.min(anim.t / anim.T, 1), sn = Math.sin(2 * Math.PI * u), schud = Math.sin(anim.t * 40) * 0.006 * Math.abs(sn) + 0.004 * sn;
+    if (b.rot === 'z') rot = 0.9 * sn;
+    else if (b.rot) kantel = b.rot === 'x' ? [0, schud * 3] : [schud * 3, 0];
+    else off = b.d.map(c => c * schud);
+  }
+  as(ctx, P, -0.12, 0, LG.as * K);
+  // het blauwe vliegwiel met het cilinderlager in zijn gat; kantelen = bovenvlak verschuiven
+  const Pn = (x, y, z) => P(x + off[0] + kantel[0] * z / Hk, y + off[1] + kantel[1] * z / Hk, z + off[2]);
+  Pn.S = S;
+  wiel(ctx, Pn, rot, 1, ths => cilinderlager(ctx, Pn, ths, Hk, K), K);
+  as(ctx, P, Hk, Hk + 0.12, LG.as * K);
+  { const q = opCirkel(Pn, LG.steek * K, Math.PI - 0.2, Hk), e = P(-Rk - 0.04, 0, Hk + 0.12); lijn(ctx, q, { x: e.x + 4, y: e.y + 3 }, '#8a929c', 1); TM1.formule(ctx, 'cilinderlager', e.x, e.y + 7, { color: C.muted, size: 11.5, align: 'right' }); }
+  assen3(ctx, P, { x: -Rk - 0.2, y: 0, z: 0 }, 0.07);
+  // het massacentrum C (op de as, halverwege de hoogte): de translaties worden aan C bekeken
+  const Cn = Pn(0, 0, Hk / 2);
+  ctx.save(); ctx.fillStyle = C.ink; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(Cn.x, Cn.y, 4, 0, 2 * Math.PI); ctx.stroke(); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', Cn.x - 18, Cn.y + 5, C.ink, { vec: false, size: 14 });
+  if (anim) {
+    const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a', u = Math.min(anim.t / anim.T, 1), zin = Math.sin(2 * Math.PI * u) < 0 ? -1 : 1;
+    if (b.rot === 'z') zBoog(ctx, P, Rk + 0.04, Hk + 0.05, zin > 0 ? -0.5 : 0.7, zin * 1.2, kl, false);
+    else if (b.rot) { const a = b.rot === 'x' ? [1, 0, 0] : [0, 1, 0], p = P(-(Rk + 0.1) * a[0], -(Rk + 0.1) * a[1], Hk / 2), q = P((Rk + 0.1) * a[0], (Rk + 0.1) * a[1], Hk / 2);
+      lijn(ctx, p, q, kl, 1.4, [6, 3, 2, 3]); TM1.boogPijl(ctx, q.x, q.y, 16, zin > 0 ? -2.4 : 0.6, zin > 0 ? 0.6 : -2.4, kl, { w: 2.2 }); label(ctx, b.rot, '', q.x + 18, q.y + 18, kl, { vec: false, size: 13 }); }
+    else { const q = P(0.3 * zin * b.d[0], 0.3 * zin * b.d[1], Hk / 2 + 0.3 * zin * b.d[2]); arrow(ctx, Cn.x, Cn.y, q.x, q.y, kl, { w: 2.4, dash: [5, 3], head: 11 }); }   // translatie van het massacentrum C
+    ctx.save(); ctx.font = '600 14px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center';
+    ctx.fillText((b.verh ? '✕ verhinderd' : '✓ mogelijk') + ' (in beide zinnen)', W / 2, H - 6); ctx.restore();
+  }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap === 1) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const delen = [`${kl(KR, '\\vec R_L')} = ${kl(KR, `\\begin{Bmatrix}${mk('tx', 'R_x')}\\\\ ${mk('ty', 'R_y')}\\\\ ${mk('tz', 'R_z')}\\end{Bmatrix}`)}`,
+    `${kl(KR, '\\vec M_L')} = ${kl(KR, `\\begin{Bmatrix}${mk('rx', 'M_{Lx}')}\\\\ ${mk('ry', 'M_{Ly}')}\\\\ ${mk('rz', '0')}\\end{Bmatrix}`)}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -mg\\end{Bmatrix}')}`,
+    `${kl(KM, '\\vec M')} = ${kl(KM, '\\begin{Bmatrix}0\\\\ 0\\\\ M\\end{Bmatrix}')}`,
+    VB.mk('grootte', `${kl(KA, '\\vec a_C')} = ${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}')}`),   // uit stap 2: C staat stil op de vaste as
+    // per component oplichtend: "rond z" → α_z = α; "rond x en y" → α_x = α_y = 0
+    `${kl(KA, '\\vec\\alpha')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('richting', '0')}\\\\ ${VB.mk('richting', '0')}\\\\ ${VB.mk('rotatie', '\\alpha')}\\end{Bmatrix}`)}`];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- rechterkaart: inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+// ---------- blok "versnelling" (stap 2): C ligt op de vaste as en blijft stil; de hoeksnelheid neemt toe ----------
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: het wiel draait vanuit stilstand rond de vaste as', soort: 'stil', as3d: true, as3dVraag: 'hoeksnelheid van het wiel rond <i>x</i> en <i>y</i>', zin: -1, kleur: KA, hoogte: 210,
+  lichaam: { naam: 'wiel', lidwoord: 'het', punt: 'C', vraag: 'hoeksnelheid van het wiel rond <i>z</i>',
+    rij: { uit: `neemt toe vanuit <i>ω<sub>z</sub></i> = 0 → <span style="color:${KA}"><i>α<sub>z</sub></i> = <i>α</i> ≠ 0</span>`, kop: 'de hoeksnelheid $\\omega_z$ neemt toe  →  $\\alpha_z$ ≠ 0' } },
+  rijen: { grootte: { uit: `C ligt op de vaste as: <i>v<sub>C</sub></i> = 0, altijd → <span style="color:${KA}"><span class="v">a</span><sub>C</sub> = <span class="v">0</span></span>`, kop: '$v_C = 0$ blijft nul  →  $a_C = 0$' },
+           richting: { uit: `de as ligt vast in de lagering en kantelt niet: <i>ω<sub>x</sub></i> = <i>ω<sub>y</sub></i> = 0, altijd → <span style="color:${KA}"><i>α<sub>x</sub></i> = <i>α<sub>y</sub></i> = 0, dus <span class="v">α</span> = <i>α</i> <span class="v">e</span><sub>z</sub></span>`, kop: '$\\omega_x = \\omega_y = 0$ blijft nul  →  $\\alpha_x = \\alpha_y = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 2) { $('proef').innerHTML = ''; return; }
+  $('proef').innerHTML = BEW.map(b => {
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${KR}"><span class="i">${b.kr.replace(/_(\w+)/, '</span><sub>$1</sub><span>')}</span></span>`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const b = BEW.find(x => x.id === k.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: 2.6 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+function res5() {
+  return `Op <i>t</i> = ${D(t)} s: <i>ω</i> = ${D(omega(t))} rad/s, toerental <i>n</i> = ${D(omega(t) * 60 / (2 * Math.PI))} omw/min, en het wiel heeft ${D(hoek(t) / (2 * Math.PI))} omwentelingen gemaakt.${t > T1 ? ' Het koppel is weggevallen: <i>α</i> = 0 en <i>ω</i> blijft constant (wrijvingsloze lagering).' : ''}`;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
+  $('rtitel').textContent = stap === 2 ? 'Verbinding: lagering op de as' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const R_ = kl(KR, '\\vec R_L'), ML = kl(KR, '\\vec M_L'), G_ = kl(KG, '\\vec G'), M_ = kl(KM, '\\vec M'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
+  const XYZ = '\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}';
+  const RV = kl(KR, '\\begin{Bmatrix}R_x\\\\ R_y\\\\ R_z\\end{Bmatrix}'), MV = kl(KR, '\\begin{Bmatrix}M_{Lx}\\\\ M_{Ly}\\\\ 0\\end{Bmatrix}');
+  const GV = kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -mg\\end{Bmatrix}'), MKV = kl(KM, '\\begin{Bmatrix}0\\\\ 0\\\\ M\\end{Bmatrix}');
+  const w1 = AL * T1, th1 = 0.5 * AL * T1 * T1;
+  let h = '';
+  if (stap === 1) h = `<p>In het gat van het wiel zit een cilinderlager: de buitenring zit vast in het wiel, de binnenring vast op de as. We maken het <b>vliegwiel</b> (met de buitenring, met verwaarloosbare massa) vrij van de as, door het lager door te snijden. Zo worden de krachten en momenten van de lagering op het wiel externe belastingen, die voorkomen in de bewegingsvergelijkingen. Het koppel <i>M</i> werkt op het wiel.</p>
+      <p>Voor een star lichaam zijn er twee vectoriële bewegingsvergelijkingen: één voor de <b>translatie</b> van het massacentrum C en één voor de <b>rotatie</b> van het lichaam. Het massacentrum C ligt op de as, in het midden van het wiel.</p>
+      <p class="noot">Ga daarna naar stap 2 om het wiel vrij te maken.</p>`;
+  else if (stap === 2) h = '';   // de loep, de proeftabel en het blok "versnelling" volstaan
+  else if (stap === 3) h = `<h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v(`${R_} + ${G_} = m${A_}`)}
+      ${v(`${RV} + ${GV} = m${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}')}${XYZ}`)}
+      <p class="noot">De versnelling komt uit stap 2: C ligt op de vaste as en staat stil, dus ${tx(`${A_} = \\vec 0`)}.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`${M_} + ${ML} = I_{Cz}\\,${AL_}`)}
+      ${v(`${MKV} + ${MV} = I_{Cz}${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ \\alpha\\end{Bmatrix}')}${XYZ}`)}
+      <p class="noot">Uit stap 2: de as kantelt niet, dus ${tx(`${kl(KA, '\\alpha_x')} = ${kl(KA, '\\alpha_y')} = 0`)} en ${tx(`${AL_} = ${al}\\,\\vec e_z`)}. De lagerkracht en het gewicht grijpen aan in C, op de as, en leveren geen moment rond C. De lagering is wrijvingsloos: geen moment volgens <i>z</i>.</p>
+      <h4>Bijkomende vergelijkingen</h4>
+      <p><b>Massa en traagheidsmoment.</b> De holle cilinder is een volle cilinder met straal <i>R</i> = 0.250 m min een volle cilinder met straal <i>r</i> = 0.150 m. Een volle cilinder is een stapel dunne schijven (Tabel 20.1): ${tx('m = \\rho\\pi R^2 H')} en ${tx('I_{Cz} = \\frac{1}{2}mR^2 = \\frac{1}{2}\\rho\\pi R^4 H')}. Dus:</p>
+      ${v('m = \\rho\\pi\\,(R^2 - r^2)\\,H \\qquad I_{Cz} = \\tfrac{1}{2}\\,\\rho\\pi\\,(R^4 - r^4)\\,H')}
+      <p><b>Voorwaarde uit de verbinding:</b> geen.</p>
+      <p class="noot">Zes vergelijkingen voor zes onbekenden: ${tx(kl(KR, 'R_x'))}, ${tx(kl(KR, 'R_y'))}, ${tx(kl(KR, 'R_z'))}, ${tx(kl(KR, 'M_{Lx}'))}, ${tx(kl(KR, 'M_{Ly}'))} en ${tx(al)}.</p>`;
+  else if (stap === 4) h = `<h4>Translatie en rotatie (x) en (y)</h4>${v(`${kl(KR, 'R_x')} = ${kl(KR, 'R_y')} = 0, \\quad ${kl(KR, 'R_z')} = mg, \\quad ${kl(KR, 'M_{Lx}')} = ${kl(KR, 'M_{Ly}')} = 0`)}
+      <h4>Rotatie (z)</h4>${v(`${al} = \\frac{M}{I_{Cz}}`)}
+      <p class="noot">Met ${tx(`m = ${D(MASSA)}\\ \\mathrm{kg}`)} en ${tx(`I_{Cz} = ${D(IC)}\\ \\mathrm{kg\\,m^2}`)}:</p>
+      <div class="kader">${v(`\\begin{aligned} ${AL_} &= \\frac{M}{I_{Cz}}\\,\\vec e_z = ${D(AL)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${kl(KR, 'R_z')} &= mg = ${D(MASSA * g / 1000)}\\ \\mathrm{kN} \\end{aligned}`)}</div>
+      <h4>Eenparig versnelde rotatie vanuit rust</h4>
+      <p>De hoekversnelling is constant zolang het koppel werkt: ${tx(`\\omega(t) = ${al}\\,t`)} en ${tx(`\\theta(t) = \\tfrac{1}{2}\\,${al}\\,t^2`)}. Na ${tx('t_1')}: ${tx(`\\omega(t_1) = ${D(w1)}\\ \\mathrm{rad/s}`)} en ${tx(`\\theta(t_1) = ${D(th1)}\\ \\mathrm{rad}`)}.</p>
+      <div class="kader">${v(`\\begin{aligned} n &= \\frac{\\omega(t_1)}{2\\pi} = \\frac{${al}\\,t_1}{2\\pi} = ${D(w1 / (2 * Math.PI))}\\ \\mathrm{omw/s} = ${D(w1 * 60 / (2 * Math.PI))}\\ \\mathrm{omw/min} \\\\ N &= \\frac{\\theta(t_1)}{2\\pi} = \\frac{${al}\\,t_1^2}{4\\pi} = ${D(th1 / (2 * Math.PI))}\\ \\text{omwentelingen} \\end{aligned}`)}</div>`;
+  else h = `<div class="kader">${v(`\\begin{aligned} ${AL_} &= \\frac{M}{I_{Cz}}\\,\\vec e_z, \\qquad n = \\frac{${al}\\,t_1}{2\\pi}, \\qquad N = \\frac{${al}\\,t_1^2}{4\\pi} \\end{aligned}`)}</div>
+      <p><b><i>α</i> &gt; 0</b>: het wiel versnelt in de zin van het koppel (tegen de wijzers in, van boven gezien). De lagering draagt enkel het gewicht: <i>R<sub>z</sub></i> = <i>mg</i>.</p>
+      <p style="margin-top:10px"><b>Hoeksnelheid <i>ω</i> in functie van de tijd <i>t</i></b> (het bolletje is de gekozen <i>t</i>; na <i>t</i><sub>1</sub> valt het koppel weg)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Tijd <span class="i">t</span></span><b id="tval">${D(t)} s</b></div><input type="range" id="tsl" min="0" max="${TEIND}" step="0.5" value="${t}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p><i>M</i>/<i>I<sub>Cz</sub></i> heeft de eenheid N·m/(kg·m²) = (kg·m²/s²)/(kg·m²) = 1/s² = rad/s². <i>αt</i><sub>1</sub>/(2π) heeft de eenheid rad/s / rad = omw/s.</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <p><span class="v">α</span> heeft dezelfde zin als het koppel <span class="v">M</span> (volgens +<i>z</i>): het wiel versnelt in de zin waarin het koppel draait. <i>R<sub>z</sub></i> &gt; 0: de lagering duwt het wiel omhoog.</p></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <p>Een wiel van ${D(MASSA)} kg met een klein koppel van 10.0 N·m versnelt traag: ${D(AL)} rad/s². Na 30.0 s draait het aan ${D(w1 * 60 / (2 * Math.PI))} omw/min, een gangbaar toerental voor een machine. Controle van <i>N</i> met de gemiddelde hoeksnelheid ${tx('\\omega(t_1)/2')}: ${D(w1 / 2)} rad/s · 30.0 s = ${D(th1)} rad, dat is ${D(th1 / (2 * Math.PI))} omwentelingen.</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de tijd met de schuifknop onder de grafiek.</p>
+        <ul class="fa">
+          <li><b><i>t</i> groter</b> (tot <i>t</i><sub>1</sub>): <i>ω</i> evenredig groter, het aantal omwentelingen kwadratisch. Na <i>t</i><sub>1</sub> is <i>α</i> = 0 en blijft <i>ω</i> constant.</li>
+          <li><b><i>M</i> groter:</b> <i>α</i>, <i>n</i> en <i>N</i> evenredig groter.</li>
+          <li><b><i>R</i> groter:</b> <i>I<sub>Cz</sub></i> stijgt met <i>R</i><sup>4</sup>, dus <i>α</i> daalt snel: een vliegwiel heeft zijn massa liefst ver van de as.</li>
+          <li><b><i>H</i> of <i>ρ</i> groter:</b> <i>I<sub>Cz</sub></i> evenredig groter, dus <i>α</i> evenredig kleiner.</li>
+        </ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <p><b><i>r</i> = 0</b> (volle cilinder): ${tx('I_{Cz} = \\frac{1}{2}mR^2')}, zoals een dunne schijf in Tabel 20.1.</p>
+        <p><b><i>r</i> → <i>R</i></b> (dunne ring): ${tx('I_{Cz} = \\frac{1}{2}m(R^2 + r^2) \\to mR^2')}, zoals de dunne ring in Tabel 20.1. Bij dezelfde massa heeft een ring het grootste traagheidsmoment.</p></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  // controlestrategieën openklappen: klik op het paarse label; de andere klappen dan dicht
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((o, j) => { o.classList.toggle('open', j === openEval); o.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // tijdslider onder de grafiek: zet het afspelen stil en werkt de animatie, het VLD en de grafiek bij
+  const s = $('tsl'); if (s) s.oninput = e => { if (playing) playBtn.click(); t = +e.target.value; zetTijd(); drawScene(); tekenInt(); };
+  tekenInt();
+}
+// grafiek in de interpretatie: ω(t), met de gekozen t
+function tekenInt() {
+  if (stap !== 5 || !$('gint')) return;
+  const tsl = $('tsl'); if (tsl && +tsl.value !== t) tsl.value = t;
+  if ($('tval')) $('tval').textContent = `${D(t)} s`; if ($('res5')) $('res5').innerHTML = res5();
+  const gr = TM1.grafiekIn($('gint'), [0, TEIND], [0, 42], '$t$ [s]', '$\\omega$ [rad/s]', [{ f: omega, kleur: C.v }], t);
+  if (gr) { const { F, ctx } = gr; ctx.save(); ctx.strokeStyle = '#9aa1aa'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(F.X(T1), F.Y(0)); ctx.lineTo(F.X(T1), F.Y(42)); ctx.stroke(); ctx.restore();
+    TM1.formule(ctx, '$t_1$', F.X(T1) + 4, F.Y(4), { color: '#6b737d', size: 12 }); }
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; render(); });
+}
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; zetTijd(); drawScene(); tekenInt(); };
+// tijdslider in de bediening: de beweging stapsgewijs doorlopen (zet het afspelen stil)
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, TEIND) / TEIND * 1000); $('tijdval').textContent = `${D(Math.min(t, TEIND))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * TEIND; $('tijdval').textContent = `${D(t)} s`; drawScene(); tekenInt(); };
+// aanzicht kantelen: horizontaal slepen draait rond de z-as, verticaal slepen verandert de hoogte (tot recht van boven)
+let sleep = null, gesleept = false;
+sc.c.style.cursor = 'grab';
+sc.c.addEventListener('pointerdown', e => { sleep = { x: e.clientX, y: e.clientY, ga: GA, be: BE }; gesleept = false; });
+window.addEventListener('pointermove', e => {
+  if (!sleep) return; const dx = e.clientX - sleep.x, dy = e.clientY - sleep.y;
+  if (!gesleept && Math.hypot(dx, dy) < 5) return; gesleept = true; sc.c.style.cursor = 'grabbing';
+  zetZicht(sleep.ga - dx * 0.01, sleep.be + dy * 0.01); drawScene();
+});
+window.addEventListener('pointerup', () => { sleep = null; sc.c.style.cursor = 'grab'; });
+const zichtNaar = (ga, be) => {   // vloeiende overgang naar een ander aanzicht
+  const a = [GA, BE], T = 0.6; let t0 = null;
+  const f = ts => { if (t0 === null) t0 = ts; const u = Math.min((ts - t0) / 1000 / T, 1), s = u * u * (3 - 2 * u);
+    zetZicht(a[0] + (ga - a[0]) * s, a[1] + (be - a[1]) * s); drawScene(); if (u < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+};
+$('zichtz').onclick = () => zichtNaar(0, 90 * GRAD);
+$('zicht3d').onclick = () => zichtNaar(GA0, BE0);
+sc.c.addEventListener('click', e => {
+  if (gesleept) { gesleept = false; return; }
+  if (!raak || stap === 2) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (Math.hypot(raak.x - x, raak.y - y) < raak.r * 1.3) { stap = 2; anim = null; licht = null; render(); }
+});
+
+TM1.bijGrootte([sc, LP], render);
+let tekenTel = 0;
+TM1.lus(dt => {
+  if (playing) { t += dt * SNEL; if (t > TEIND + RUST * SNEL) t = 0; zetTijd(); if (stap === 5 && ++tekenTel % 6 === 0) tekenInt(); }
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>

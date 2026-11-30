@@ -226,10 +226,9 @@ function drawScene() {
   const S2 = Math.min(W / 3.2, (Hall - H - 40) / 2.6), cx = W * 0.36, cy = H + 30 + (Hall - H - 40) * 0.47;
   const pmv = { x: cx, y: cy }, eF = { x: Math.sin(th), y: -Math.cos(th) };   // kabelrichting op het scherm (naar het ophangpunt)
   const Fl = 1 / Math.cos(th), al = om * om * L * Math.sin(th) / g, k = Math.min(1.05 * S2, 0.5 * W / Math.max(Fl * Math.sin(th) + 0.3, al + 0.5));   // alles binnen het beeld, ook bij grote ω   // lengtes t.o.v. mg
-  // doorgesneden kabel (gestippeld) en de snede
+  // doorgesneden kabel (gestippeld)
   lijn(ctx, pmv, { x: cx + eF.x * 1.45 * k, y: cy + eF.y * 1.45 * k }, '#b9bec5', 1.2, [3, 4]);
   const qa = { x: cx + eF.x * 0.32 * k, y: cy + eF.y * 0.32 * k };
-  ctx.save(); ctx.strokeStyle = C.accent; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pmv.x, pmv.y, 0.22 * k, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = stap === 2 && licht && licht.b === 'weg' ? puls : 0;
   const tipF = { x: cx + eF.x * Fl * k, y: cy + eF.y * Fl * k };
   if (gl) arrow(ctx, cx, cy, tipF.x, tipF.y, GLOED + (0.35 + 0.5 * gl) + ')', { w: 12, head: 22 });
@@ -298,8 +297,8 @@ function vldFormules() {
   const delen = [`${kl(KF, '\\vec F_\\text{kabel}')} = ${mk('weg', kl(KF, 'F'))}${kl(KF, '\\begin{Bmatrix}\\sin\\theta\\\\ \\cos\\theta\\\\ 0\\end{Bmatrix}')}`,
     mk('naar', `${kl(KF, 'F')} \\ge 0`),
     `${kl(KG, 'm\\vec g')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ -1\\\\ 0\\end{Bmatrix}')}`,
-    `${kl(KA, '\\vec a')} = ${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\\\ a_z\\end{Bmatrix}')}`];
-  if (stap === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VB.mk(GLOEI, delen[i]);
+    // wat stap 2 over de versnelling leert, per component oplichtend: a_n = ω²L sin θ naar de as (x) bij "richting"; a_t = 0 (y en z) bij "grootte"
+    `${kl(KA, '\\vec a')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('richting', '\\omega^2 L\\sin\\theta')}\\\\ ${VB.mk('grootte', '0')}\\\\ ${VB.mk('grootte', '0')}\\end{Bmatrix}`)}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -339,17 +338,10 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om de puntmassa vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (puntmassa)</h4>${v(BEWV)}
-      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\\\ 0\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}F\\sin\\theta\\\\ F\\cos\\theta\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\\\ a_z\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
-      <p class="noot">De <i>x</i>-as wijst horizontaal naar de as, de <i>y</i>-as omhoog en de <i>z</i>-as loodrecht op het vlak van de kabel, langs de snelheid.</p>
-      <h4>Bijkomende vergelijking: kinematica</h4>
-      <p>De puntmassa beschrijft een cirkel in een horizontaal vlak (het <i>xz</i>-vlak), met straal ${t('\\rho = L\\sin\\theta')} en constante hoeksnelheid <i>ω</i>, dus met een constante grootte van de snelheid ${t('v = \\omega L\\sin\\theta')}:</p>
-      ${v(`${kl(KA, 'a_x')} = ${kl(C.an, 'a_n')} = \\frac{v^2}{\\rho} = \\frac{(\\omega L\\sin\\theta)^2}{L\\sin\\theta} = \\omega^2 L\\sin\\theta, \\qquad ${kl(KA, 'a_z')} = ${kl(C.at, 'a_t')} = \\frac{\\mathrm{d}v}{\\mathrm{d}t} = 0, \\qquad ${kl(KA, 'a_y')} = 0`)}
-      <p class="noot"><i>a<sub>y</sub></i> = 0 omdat de beweging in het horizontale <i>xz</i>-vlak blijft; de normaalversnelling wijst naar het middelpunt van de cirkel, dus volgens <i>x</i>.</p>
+      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\\\ 0\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}F\\sin\\theta\\\\ F\\cos\\theta\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}\\omega^2 L\\sin\\theta\\\\ 0\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
+      <p class="noot">De <i>x</i>-as wijst horizontaal naar de as, de <i>y</i>-as omhoog en de <i>z</i>-as loodrecht op het vlak van de kabel, langs de snelheid. De versnelling komt uit stap 2: een horizontale cirkel met straal ${t('L\\sin\\theta')} aan constante <i>ω</i>, dus ${t(`${kl(C.at, 'a_t')} = 0`)} en ${t(`${kl(C.an, 'a_n')} = \\omega^2 L\\sin\\theta`)}, naar de as (volgens <i>x</i>).</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KF, 'F')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld is de (z)-vergelijking identiek nul (0 = 0). Er blijven twee vergelijkingen:</p>
-      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
-      <p class="noot">voor twee onbekenden: de kabelkracht ${t(kl(KF, 'F'))} en de hoek <i>θ</i> (bij gegeven <i>ω</i>); en één voorwaarde, ${t(`${kl(KF, 'F')} \\ge 0`)}, om achteraf te controleren.</p>`;
+      <p class="noot">De (z)-vergelijking is identiek nul (0 = 0). Er blijven twee vergelijkingen, (x) en (y), voor twee onbekenden: de kabelkracht ${t(kl(KF, 'F'))} en de hoek <i>θ</i> (bij gegeven <i>ω</i>); en één voorwaarde, ${t(`${kl(KF, 'F')} \\ge 0`)}, om achteraf te controleren.</p>`;
   else if (stap === 4) h = `${v(COMP)}
       <h4>y-component</h4>${v(`${kl(KF, 'F')}\\cos\\theta - mg = 0 \\;\\Rightarrow\\; ${kl(KF, 'F_\\text{kabel}')} = \\frac{mg}{\\cos\\theta}`)}
       <h4>x-component</h4>${v(`${kl(KF, 'F')}\\sin\\theta = m\\,\\omega^2 L\\sin\\theta \\;\\Rightarrow\\; ${kl(KF, 'F')} = m\\,\\omega^2 L \\quad (\\sin\\theta \\neq 0)`)}
@@ -416,7 +408,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5) om = W0; render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); document.querySelectorAll('.instructie [data-tex]').forEach(e => window.katex && render1(e, e.dataset.tex)); });
 $('aanzicht').onclick = () => { Object.assign(view, STANDAARD); drawScene(); };
 const playBtn = $('play');

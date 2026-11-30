@@ -114,12 +114,9 @@ function dubbelPijl(ctx, x0, y0, x1, y1, kleur, w = 2) {
   ctx.beginPath(); ctx.moveTo(x1 - ux * h + nx * h * 0.75, y1 - uy * h + ny * h * 0.75); ctx.lineTo(x1, y1); ctx.lineTo(x1 - ux * h - nx * h * 0.75, y1 - uy * h - ny * h * 0.75); ctx.stroke();
   ctx.restore(); return true;
 }
-function assenXYdown(ctx, x, y, Lp = 26) {            // x naar rechts, y naar beneden, z het blad in (⊗)
+function assenXYdown(ctx, x, y, Lp = 26) {            // x naar rechts, y naar beneden; vlak probleem: geen z-as
   arrow(ctx, x, y, x + Lp, y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + Lp + 4, y + 5, '#6b737d', { vec: false, size: 13 });
   arrow(ctx, x, y, x, y + Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x - 13, y + Lp + 2, '#6b737d', { vec: false, size: 13 });
-  ctx.save(); ctx.strokeStyle = '#6b737d'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); ctx.stroke(); ctx.restore();
-  label(ctx, 'z', '', x - 18, y - 4, '#6b737d', { vec: false, size: 13 });
 }
 function blok(ctx, q, h, ang = 0) {
   ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(ang); ctx.fillStyle = '#b9c4d0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4;
@@ -130,8 +127,7 @@ function blok(ctx, q, h, ang = 0) {
 const BEW = [
   { id: 'weg', tekst: 'translatie langs het touw, weg van O (het touw verlengt)', verh: true },
   { id: 'naar', tekst: 'translatie langs het touw, naar O toe', verh: false, slap: true, uit: 'mogelijk: het touw wordt slap → <i>S</i> ≥ 0 (een touw kan enkel trekken)' },
-  { id: 'vlak', tekst: 'translatie loodrecht op het touw, in het vlak van de baan (∥ <i>x</i>)', twee: true, as: 'z', verh: false, uit: 'mogelijk: het blok beweegt over een cirkelboog rond O → geen kracht' },
-  { id: 'uit', tekst: 'translatie volgens <i>z</i> (loodrecht op het vlak van de baan)', twee: true, as: 'x', verh: false, uit: 'mogelijk: het blok beweegt over een cirkelboog rond O → geen kracht' }
+  { id: 'vlak', tekst: 'translatie loodrecht op het touw, in het vlak van de baan (∥ <i>x</i>)', twee: true, as: 'z', verh: false, uit: 'mogelijk: het blok beweegt over een cirkelboog rond O → geen kracht' }
 ];
 
 // ---------- figuur: situatie (boven) en vrijlichaamsdiagram in het hoogste punt (onder) ----------
@@ -192,7 +188,6 @@ function drawScene() {
   blok(ctx, { x: cx, y: cy }, h2);
   lijn(ctx, { x: cx, y: cy }, { x: cx, y: cy + 1.9 * k }, '#b9bec5', 1.2, [3, 4]);   // richting van het touw, naar O
   { const qo = { x: cx, y: cy + 1.9 * k }; ctx.save(); ctx.fillStyle = '#9aa1aa'; ctx.beginPath(); ctx.arc(qo.x, qo.y, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); label(ctx, 'O', '', qo.x + 8, qo.y + 4, C.muted, { vec: false, size: 13 }); }
-  ctx.save(); ctx.strokeStyle = C.accent; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy + h2 + 8, 0.14 * k + 6, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = stap === 2 && licht && licht.b === 'weg' ? puls : 0;
   // S en G grijpen aan in het blok (puntmassa) en wijzen allebei naar beneden: naast elkaar getekend
   const xS = cx - 12, xG = cx + 12;
@@ -238,7 +233,7 @@ function drawLoep() {
   { const o2 = { x: W - 40, y: 22 }, Lp = 22;
     arrow(ctx, o2.x, o2.y, o2.x + Lp, o2.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', o2.x + Lp + 3, o2.y + 5, '#6b737d', { vec: false, size: 13 });
     arrow(ctx, o2.x, o2.y, o2.x, o2.y + Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', o2.x - 12, o2.y + Lp + 2, '#6b737d', { vec: false, size: 13 });
-    arrow(ctx, o2.x, o2.y, o2.x + 0.42 * Lp, o2.y - 0.3 * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'z', '', o2.x + 0.42 * Lp - 2, o2.y - 0.3 * Lp - 4, '#6b737d', { vec: false, size: 13 }); }
+  }
   if (anim) {
     const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a';
     let d = b.verh ? mul(e, -1) : b.slap ? e : b.as === 'z' ? V(1, 0, 0) : EZ; d = mul(d, zin);
@@ -254,10 +249,10 @@ function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
   const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
-  const delen = [`${kl(KS, '\\vec S')} = ${mk('weg', kl(KS, 'S'))}${kl(KS, '\\begin{Bmatrix}0\\\\ 1\\\\ 0\\end{Bmatrix}')}`, mk('naar', `${kl(KS, 'S')} \\ge 0`),
-    `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ 1\\\\ 0\\end{Bmatrix}')}`,
-    `${kl(KA, '\\vec a')} = ${kl(KA, 'a\\begin{Bmatrix}0\\\\ 1\\\\ 0\\end{Bmatrix}')}`];
-  if (stap === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VB.mk(GLOEI, delen[i]);
+  const delen = [`${kl(KS, '\\vec S')} = ${mk('weg', kl(KS, 'S'))}${kl(KS, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`, mk('naar', `${kl(KS, 'S')} \\ge 0`),
+    `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`,
+    // uit stap 2, per component oplichtend: "richting" → y (a_n = lω² naar O); "grootte" → x (a_t = 0); vlak probleem
+    `${kl(KA, '\\vec a')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('grootte', '0')}\\\\ ${VB.mk('richting', 'l\\,\\omega^2')}\\end{Bmatrix}`)}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -295,19 +290,16 @@ function stapInhoud() {
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const S_ = kl(KS, '\\vec S'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a');
-  const COMP = `${kl(KS, '\\begin{Bmatrix}0\\\\ S\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\\\ 0\\end{Bmatrix}')} = ${kl(KA, '\\begin{Bmatrix}0\\\\ m\\,l\\,\\omega^2\\\\ 0\\end{Bmatrix}')}`;
+  const COMP = `${kl(KS, '\\begin{Bmatrix}0\\\\ S\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\end{Bmatrix}')} = ${kl(KA, '\\begin{Bmatrix}0\\\\ m\\,l\\,\\omega^2\\end{Bmatrix}')}`;
   let h = '';
   if (stap === 1) h = `<p>We maken het <b>blok</b> vrij als een puntmassa <i>m</i>, in het hoogste punt van de baan: snijd het touw door aan het blok. Zo wordt de touwkracht een externe kracht, die voorkomt in de bewegingsvergelijking.</p>
       <p class="noot">Ga daarna naar stap 2 om het blok vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (blok, hoogste punt)</h4>${v(`${S_} + ${G_} = m${A_}`)}
-      ${v(`${kl(KS, '\\begin{Bmatrix}0\\\\ S\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ mg\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\\\ a_z\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
-      <h4>Bijkomende vergelijking</h4>
-      <p><b>Kinematica.</b> In het hoogste punt, met (bij benadering) een constante grootte van de snelheid: ${tx(`${kl(KA, 'a_y')} = ${kl(C.an, 'a_n')} = l\\,\\omega^2`)} (naar O, dus volgens +<i>y</i>), ${tx(`${kl(KA, 'a_x')} = ${kl(C.at, 'a_t')} = 0`)} en ${tx(`${kl(KA, 'a_z')} = 0`)}.</p>
+      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      <p class="noot">De versnelling komt uit stap 2: in het hoogste punt, met (bij benadering) een constante grootte van de snelheid, is ${tx(`${kl(C.at, 'a_t')} = 0`)} en ${tx(`${kl(C.an, 'a_n')} = l\\,\\omega^2`)}, naar O (volgens +<i>y</i>).</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KS, 'S')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
-      <p class="noot">De (x)- en (z)-vergelijking zijn identiek nul (0 = 0). Er blijft één vergelijking, (y), met twee grootheden die we niet kennen: de spankracht ${tx(kl(KS, 'S'))} en de hoeksnelheid <i>ω</i>. De voorwaarde ${tx(`${kl(KS, 'S')} \\ge 0`)} bepaalt de kleinste <i>ω</i> waarbij het touw gespannen blijft.</p>`;
+      <p class="noot">De (x)-vergelijking is identiek nul (0 = 0). Er blijft één vergelijking, (y), met twee grootheden die we niet kennen: de spankracht ${tx(kl(KS, 'S'))} en de hoeksnelheid <i>ω</i>. De voorwaarde ${tx(`${kl(KS, 'S')} \\ge 0`)} bepaalt de kleinste <i>ω</i> waarbij het touw gespannen blijft.</p>`;
   else if (stap === 4) h = `${v(`${kl(KS, 'S')} + mg = m\\,l\\,\\omega^2 \\;\\Rightarrow\\; ${kl(KS, 'S')} = m\\,(l\\,\\omega^2 - g)`)}
       <p>Hoe trager het blok draait, hoe kleiner de touwkracht. De minimale snelheid wordt bereikt als de spankracht in het touw nul wordt (met <span data-tex="${kl(KS, 'S')} \\ge 0"></span>):</p>
       <div class="kader">${v(`${kl(KS, 'S')} = 0 \\;\\Rightarrow\\; \\omega_\\text{min} = \\sqrt{\\frac{g}{l}}, \\qquad v_\\text{min} = l\\,\\omega_\\text{min} = \\sqrt{g\\,l}`)}</div>
@@ -370,7 +362,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5) { om = W0; l = L0; } render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); psi = 0; }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 const zetSpelen = p => { playing = p; playBtn.textContent = p ? '⏸ Pauze' : '▶ Afspelen'; };

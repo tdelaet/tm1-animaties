@@ -225,10 +225,9 @@ function drawScene() {
   titel('Vrijgemaakte massa in A, net na het loslaten', H + 18);
   const t0 = th5, S2 = Math.min(W / 3.6, (Hall - H - 40) / 2.6), cx = W * 0.5, cy = H + 34 + (Hall - H - 40) * 0.5, k = 0.95 * S2;   // k: lengte van mg
   const mg = M * g, uV = { x: Math.cos(t0 / 2), y: -Math.sin(t0 / 2) }, en = { x: Math.cos(t0), y: -Math.sin(t0) }, et = { x: Math.sin(t0), y: Math.cos(t0) };
-  // stukje geleiding (twee bogen) rond de massa, en de sneden
+  // stukje geleiding (twee bogen) rond de massa
   { const Rv = 3.2 * S2, c0 = { x: cx + en.x * Rv, y: cy + en.y * Rv }, a0 = Math.atan2(cy - c0.y, cx - c0.x);
     ctx.save(); ctx.strokeStyle = '#b9bec5'; ctx.lineWidth = 1.2; for (const d of [-9, 9]) { ctx.beginPath(); ctx.arc(c0.x, c0.y, Rv + d, a0 - 0.22, a0 + 0.22); ctx.stroke(); } ctx.restore(); }
-  ctx.save(); ctx.strokeStyle = C.accent; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 15, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = stap === 2 && licht && (licht.b === 'in' || licht.b === 'uit') ? puls : 0;
   const glV = stap === 2 && licht && licht.b === 'vlangs' ? puls : 0;
   const kracht = (d, l, kleur, naam, sub, g_, dx, dy) => { const q = { x: cx + d.x * l * k, y: cy + d.y * l * k };
@@ -323,8 +322,8 @@ function vldFormules() {
   const delen = [`${kl(KV, '\\vec F_v')} = ${mk(['vlangs'], kl(KV, 'F_v'))}${kl(KV, '\\begin{Bmatrix}\\sin(\\theta/2)\\\\ \\cos(\\theta/2)\\end{Bmatrix}')}, \\quad ${mk(['vlangs'], `${kl(KV, 'F_v')} = k\\,(\\ell - \\ell_0)`)}`,
     `${kl(KN, '\\vec N')} = ${mk(['in', 'uit'], kl(KN, 'N'))}${kl(KN, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`,
     `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}\\cos\\theta\\\\ -\\sin\\theta\\end{Bmatrix}')}`,
-    `${kl(KA, '\\vec a')} = ${kl(KA, '\\begin{Bmatrix}a_t\\\\ 0\\end{Bmatrix}')}`];
-  if (stap === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VB.mk(GLOEI, delen[i]);
+    // per component oplichtend: "grootte" → de scalaire waarde a_t en de x-component; "richting" → de y-component (a_n = 0)
+    `${kl(KA, '\\vec a')} = ${kl(KA, `${VB.mk('grootte', 'a_t')}\\begin{Bmatrix}${VB.mk('grootte', '1')}\\\\ ${VB.mk('richting', '0')}\\end{Bmatrix}`)}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -398,15 +397,12 @@ function stapInhoud() {
       <p class="noot">We bestuderen de massa in A, net na het loslaten uit rust, voor een willekeurige hoek <i>θ</i> (tussen 0° en 180°); het vrijlichaamsdiagram toont <i>θ</i> = 30°. Ga daarna naar stap 2 om de massa vrij te maken.</p>`;
   else if (stap === 2) h = `<p class="noot">De massa heeft <b>twee verbindingen</b>: de geleiding en de veer. Bestudeer ze elk apart met de knoppen boven de loep.</p>`;
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (massa)</h4>${v(`${F_} + ${N_} + ${G_} = m${A_}`)}
-      ${v(`${kl(KV, '\\begin{Bmatrix}F_v\\sin(\\theta/2)\\\\ F_v\\cos(\\theta/2)\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\cos\\theta\\\\ -mg\\sin\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
-      <p class="noot">De <i>x</i>-as wijst langs de geleiding, in de zin waarin de massa vertrekt; de <i>y</i>-as naar O.</p>
-      <h4>Bijkomende vergelijkingen</h4>
-      <p><b>Kinematica.</b> Een cirkel met straal <i>r</i>: ${tx(`${kl(KA, 'a_x')} = ${kl(KA, 'a_t')}`)} en ${tx(`${kl(KA, 'a_y')} = ${kl(KA, 'a_n')} = v^2/r = 0`)}, want net na het loslaten is <i>v</i> = 0.</p>
+      ${v(COMP)}
+      <p class="noot">De <i>x</i>-as wijst langs de geleiding, in de zin waarin de massa vertrekt; de <i>y</i>-as naar O. De versnelling komt uit stap 2: een cirkel met straal <i>r</i>, en net na het loslaten is <i>v</i> = 0, dus ${tx(`${kl(KA, 'a_n')} = v^2/r = 0`)}; enkel ${tx(kl(KA, 'a_t'))} blijft over.</p>
+      <h4>Bijkomende vergelijking</h4>
       <p><b>Veerwet en meetkunde.</b> ${tx(`${kl(KV, 'F_v')} = k\\,(\\ell - \\ell_0) = k\\,\\big(2r\\cos(\\theta/2) - r\\big)`)}</p>
       <h4>Voorwaarde uit de verbinding</h4>
       <p class="noot">De massa zit in een gesloten geleiding: die kan naar O toe en van O weg duwen, dus <i>N</i> mag beide tekens hebben. Er is geen voorwaarde om te controleren.</p>
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${v(COMP)}
       <p class="noot">Drie vergelijkingen, (x), (y) en de veerwet, voor drie onbekenden: ${tx(kl(KV, 'F_v'))}, ${tx(kl(KA, 'a_t'))} en ${tx(kl(KN, 'N'))}. Door de keuze van de assen bevat (x) enkel de onbekende <i>a<sub>t</sub></i> (met <i>F<sub>v</sub></i> uit de veerwet) en (y) enkel <i>N</i>.</p>`;
   else if (stap === 4) h = `${v(COMP)}
       <h4>x-component (langs de geleiding)</h4>${v(`m\\,a_t = ${kl(KV, 'F_v\\sin(\\theta/2)')} + ${kl(KG, 'mg\\cos\\theta')}`)}
@@ -474,7 +470,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; verb = 'g'; th5 = TH0; if (stap !== 5 && (K !== K0 || M !== M0 || Rg !== R0)) { K = K0; M = M0; Rg = R0; maakBaan(); } render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 document.querySelectorAll('#toon input').forEach(i => i.onchange = () => { TOON[i.dataset.t] = i.checked; drawScene(); });
 const playBtn = $('play');

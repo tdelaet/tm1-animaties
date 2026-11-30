@@ -191,7 +191,6 @@ function drawScene() {
   const S2 = Math.min(W / 4, (Hall - H - 40) / 2.7), cx = W * 0.4, cy = H + 34 + (Hall - H - 40) * 0.5, k = S2 * Math.min(1, 1 / Math.max(1, 1 + ag));   // k: lengte van mg; kleiner als R > mg, zodat R in beeld blijft
   const h2 = 0.42 * S2;
   ctx.save(); ctx.fillStyle = '#b9c4d0'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4; ctx.fillRect(cx - h2, cy - h2, 2 * h2, 2 * h2); ctx.strokeRect(cx - h2, cy - h2, 2 * h2, 2 * h2); ctx.restore();
-  lijn(ctx, { x: cx - 1.6 * h2, y: cy + h2 + 4 }, { x: cx + 1.6 * h2, y: cy + h2 + 4 }, C.accent, 1.5, [6, 4]);   // de snede
   const Rv = Math.max(0, 1 + ag), puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1;
   const gl = stap === 2 && licht ? puls : 0, glR = licht && licht.b === 'yplus' ? gl : 0;
   // verbindingskracht R (omhoog), gewicht G (naar beneden), allebei in het zwaartepunt; lengtes t.o.v. mg
@@ -248,8 +247,8 @@ function vldFormules() {
   const delen = [`${kl(KR, '\\vec R')} = ${mk('yplus', kl(KR, 'R'))}${kl(KR, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`,
     mk('ymin', `${kl(KR, 'R')} \\ge 0`),
     `${kl(KG, '\\vec G')} = ${kl(KG, 'm\\vec g')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ -1\\end{Bmatrix}')}`,
-    `${kl(KA, '\\vec a')} = ${kl(KA, 'a\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`];
-  if (stap === 2) for (let i = 0; i < delen.length; i++) if (delen[i].includes('\\vec a')) delen[i] = VB.mk(GLOEI, delen[i]);
+    // per component oplichtend: "grootte" → de scalaire waarde a en de y-component; "richting" → de x-component (a_n = 0)
+    `${kl(KA, '\\vec a')} = ${kl(KA, `${VB.mk('grootte', 'a')}\\begin{Bmatrix}${VB.mk('richting', '0')}\\\\ ${VB.mk('grootte', '1')}\\end{Bmatrix}`)}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
@@ -292,12 +291,9 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om het blok vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (blok)</h4>${v(`${R_} + ${G_} = m${A_}`)}
-      ${v(`${kl(KR, '\\begin{Bmatrix}0\\\\ R\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_x\\\\ a_y\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
-      <h4>Bijkomende vergelijking</h4>
-      <p><b>Kinematica.</b> Het blok beweegt mee met het platform, enkel volgens <i>y</i>: ${tx(`${kl(KA, 'a_x')} = 0`)} en ${tx(`${kl(KA, 'a_y')} = ${kl(KA, 'a')}`)}.</p>
+      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      <p class="noot">De versnelling komt uit stap 2: het blok beweegt mee met het platform, enkel volgens <i>y</i>.</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de versnelling ingevuld:</p>${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
       <p class="noot">De (x)-vergelijking is identiek nul (0 = 0). Er blijft één vergelijking, (y), voor één onbekende: ${tx(kl(KR, 'R'))}; en één voorwaarde, ${tx(`${kl(KR, 'R')} \\ge 0`)}, om achteraf te controleren.</p>`;
   else if (stap === 4) h = `${v(COMP)}
       <h4>(y)</h4>${v(`${kl(KR, 'R')} - mg = ma`)}
@@ -359,7 +355,10 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5) ag = A0; render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
-function render() { BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0.5 * Tval(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
