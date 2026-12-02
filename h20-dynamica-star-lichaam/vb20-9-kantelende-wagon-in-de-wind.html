@@ -199,7 +199,7 @@ function wind(ctx, O, S, xLinks, xRechts) {
 }
 function drawScene() {
   const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
-  let H = (Hall - BALK) * 0.42; const st = stand(t), w = W_(), vol = soort === 'vol';
+  let H = (Hall - BALK) * SPLIT; const st = stand(t), w = W_(), vol = soort === 'vol';
   const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
   // ----- boven: situatie -----
   titel('Situatie', 18);
@@ -444,10 +444,11 @@ function stapKnoppen() {
   $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && v !== V0) { v = V0; maakVal(); t = 0; zetTijd(); } render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+const SPLIT = 0.42;   // deel van het doek (zonder balk) voor de situatie; ook doorgegeven aan TM1.balkTussen
 // bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand (het begin van het kantelen)
 let vorigeStap = 0;
 function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
-function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc, SPLIT); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 playBtn.onclick = () => { playing = !playing; if (playing && t >= Tanim()) t = 0; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };

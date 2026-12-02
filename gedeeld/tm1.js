@@ -491,7 +491,7 @@
    * Gebruik: in render() `BALK = TM1.balkTussen(sc)`; in de tekenfunctie `let H = (Hall - BALK) * 0.5`
    * voor de situatie en `H += BALK` vóór het vrijlichaamsdiagram. Geeft de hoogte van de balk terug.
    */
-  function balkTussen(G) {
+  function balkTussen(G, f = 0.5) {   // f: deel van (hoogte − balk) boven de balk; gebruik dezelfde f als in de tekenfunctie (H = (Hall − BALK)·f)
     const doek = G.c.closest('.doek'), bed = doek && doek.parentElement.querySelector('.bediening');
     if (!doek || !bed) return 0;
     if (bed.parentElement !== doek) doek.appendChild(bed);
@@ -503,7 +503,7 @@
     if (a && b && w) { const ar = `${w} / ${Math.round(w * b / a + h)}`; if (G.c.style.aspectRatio !== ar) G.c.style.aspectRatio = ar; }
     G.c.style.maxHeight = `calc(var(--h, 680px) + ${80 + h}px)`;   // ook de bovengrens van de figuur (werkblad) groeit met de balk
     if (Math.abs(G.c.clientHeight - G.h) > 0.5) G.resize();
-    bed.style.top = `${G.c.offsetTop + (G.c.clientHeight - h) / 2}px`;
+    bed.style.top = `${G.c.offsetTop + (G.c.clientHeight - h) * f}px`;
     return h;
   }
 

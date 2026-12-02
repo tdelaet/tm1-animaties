@@ -30,7 +30,7 @@
   .stap{font-size:13.5px}
   .stap p{margin:4px 0 8px}
   .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
-  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px;overflow-x:auto;overflow-y:hidden}
   .stap .noot{font-size:12.5px;color:var(--muted)}
   .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
   .stap .kin{border:1.5px dashed #c77700;background:rgba(230,140,0,0.07);border-radius:8px;padding:4px 10px;margin:8px 0}
@@ -56,15 +56,15 @@
   </header>
 
   <div class="instructie card">
-    <p>Een homogene ladder AB met lengte <i>L</i> en massa <i>m</i> staat tegen een gladde verticale muur (in B) op een ruwe vloer (in A), onder een hoek <i>θ</i> met de vloer. Halverwege de ladder, in het midden C, staat een persoon met massa <i>m<sub>p</sub></i>. We beschouwen de persoon als een puntmassa die vast op de ladder staat. De vloer is nat: de wrijvingscoëfficiënt tussen ladder en vloer is <i>μ</i>. Op het ogenblik <i>t</i> = 0 staat de ladder stil in deze stand (iemand hield de voet van de ladder tegen en laat los).</p>
-    <p><b>Gegevens:</b> <i>L</i> = 4.00 m, <i>m</i> = 10.0 kg, <i>m<sub>p</sub></i> = 80.0 kg, <i>θ</i> = 60.0°, <i>μ</i> = 0.0500, <i>g</i> = 10.0 m/s². Het traagheidsmoment van de ladder rond haar midden is <i>mL</i>²/12.</p>
-    <p><b>Gevraagd: de hoekversnelling <i>α</i> van de ladder en de krachten van de vloer en de muur op de ladder, op het ogenblik dat de ladder begint te schuiven.</b> Stel de bewegingsvergelijking van rotatie op rond het massacentrum C. Neem de oorsprong O in de hoek tussen muur en vloer, de <i>x</i>-as langs de vloer van de muur weg en de <i>y</i>-as langs de muur naar boven.</p>
+    <p>Een homogene ladder AB met lengte <i>L</i> en massa <i>m</i> staat tegen een gladde verticale muur (in B) op een ruwe vloer (in A), onder een hoek <i>θ</i> met de vloer. De vloer is nat. Op het ogenblik <i>t</i> = 0 staat de ladder stil in deze stand (iemand hield de voet van de ladder tegen en laat los). Op dat ogenblik begint de ladder te schuiven: je meet een hoekversnelling <i>α</i> (tegen de wijzers in).</p>
+    <p><b>Gegevens:</b> <i>L</i> = 4.00 m, <i>m</i> = 10.0 kg, <i>θ</i> = 60.0°, <i>α</i> = 1.50 rad/s², <i>g</i> = 10.0 m/s². Het traagheidsmoment van de ladder rond haar midden is <i>mL</i>²/12.</p>
+    <p><b>Gevraagd: de versnelling van het massacentrum van de ladder, de wrijvingscoëfficiënt <i>μ</i> tussen ladder en vloer, en de krachten van de vloer en de muur op de ladder, op het ogenblik dat de ladder begint te schuiven.</b></p>
     <div class="stappen modus" id="stappen"></div>
   </div>
 
   <div class="main">
     <div class="card scene">
-      <canvas id="scene" aria-label="Een ladder met een persoon erop staat tegen een muur en schuift weg; eronder het vrijlichaamsdiagram van ladder en persoon bij het begin van het schuiven"></canvas>
+      <canvas id="scene" aria-label="Een ladder staat tegen een muur en schuift weg; eronder het vrijlichaamsdiagram van de ladder bij het begin van het schuiven"></canvas>
       <div class="vldformules" id="vldf"></div>
     </div>
     <div class="side">
@@ -72,7 +72,6 @@
         <h2>Bediening</h2>
         <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
-        <div class="note">De animatie loopt vier keer trager dan in werkelijkheid. Ze stopt als B loskomt van de muur: vanaf dan geldt dit model niet meer. In stap 5 kun je de plaats van de persoon veranderen.</div>
       </div>
     </div>
   </div>
@@ -92,35 +91,43 @@
 (() => {
 const { setup, arrow, label } = TM1;
 const C = TM1.kleuren(), D = TM1.drie;
-const KG = '#2f8f46', KR = C.F, KA = C.a, KP = '#b4621b';   // kleuren: gewicht, krachten van vloer en muur, versnellingen, persoon
+const KG = '#c92a2a', KN1 = '#1c4fa0', KN2 = '#2b9bd3', KW = '#1f6b2e', KA = C.a;   // kleuren: gewicht (rood), normaalkrachten (blauw, twee tinten), wrijving (donkergroen), versnellingen
+const KR = KN1;
 const GLOED = 'rgba(255,196,0,';
 // ---------- gegevens (SI) ----------
-const g = 10.0, L = 4.00, ML = 10.0, MP = 80.0, MU = 0.0500, TH0 = 60 * Math.PI / 180, D0 = L / 2, TRAAG = 0.25, RUST = 0.4;
-const M = ML + MP, cT = Math.cos(TH0), sT = Math.sin(TH0);
-let d = D0, stap = 1, anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1;
-// massacentrum van ladder + persoon (afstand vanaf A langs de ladder) en traagheidsmoment rond C (stelling van Steiner)
-const sC = (dd = d) => (ML * L / 2 + MP * dd) / M;
-const IC = (dd = d) => { const s = sC(dd); return ML * L * L / 12 + ML * (L / 2 - s) ** 2 + MP * (dd - s) ** 2; };
-// oplossing bij het begin van het schuiven (ω = 0, hoek θ0), voor de persoon op afstand dd van A
-function opl(dd = d, mu = MU, th = TH0, mp = MP) {
-  const Mt = ML + mp, s = (ML * L / 2 + mp * dd) / Mt, I = ML * L * L / 12 + ML * (L / 2 - s) ** 2 + mp * (dd - s) ** 2, c = Math.cos(th), sn = Math.sin(th);
-  const al = Mt * g * (s * c - mu * L * sn) / (I + Mt * (s * s * c * c + (L - s) ** 2 * sn * sn - mu * L * s * sn * c));
-  const N1 = Mt * (g - s * c * al), N2 = mu * N1 + Mt * (L - s) * sn * al;
-  return { s, I, al, N1, N2, W: mu * N1, ax: (L - s) * sn * al, ay: -s * c * al };
+const g = 10.0, L = 4.00, ML = 10.0, AL0 = 1.50, TH0 = 60 * Math.PI / 180, TRAAG = 0.5, RUST = 0.15;
+const M = ML, cT = Math.cos(TH0), sT = Math.sin(TH0);
+let aG = AL0, stap = 1, gekozen = 'A', anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1;   // aG: gemeten hoekversnelling (schuifknop in stap 5)
+// het massacentrum C is het midden van de ladder
+const sC = () => L / 2, IC = () => ML * L * L / 12;
+// wrijvingscoëfficiënt die hoort bij de gemeten hoekversnelling a (bij het begin van het schuiven, ω = 0)
+// (Ty): N1 = m(g − h c α); (Rz) met (Tx) ingevuld: h c N1 − 2μ h s N1 − m h² s² α = I α
+function muNodig(a = aG, th = TH0, m = ML) {
+  const c = Math.cos(th), sn = Math.sin(th), h = L / 2, I = m * L * L / 12, N1 = m * (g - h * c * a);
+  return (h * c * N1 - (I + m * h * h * sn * sn) * a) / (2 * h * sn * N1);
 }
-const dKr = () => (M * MU * L * Math.tan(TH0) - ML * L / 2) / MP;   // onder deze plaats schuift de ladder niet
+// oplossing bij het begin van het schuiven: μ, N1, N2, W, a_C
+function opl(a = aG, th = TH0) {
+  const c = Math.cos(th), sn = Math.sin(th), h = L / 2, mu = muNodig(a, th), N1 = ML * (g - h * c * a), N2 = mu * N1 + ML * h * sn * a;
+  return { I: IC(), al: a, mu, N1, N2, W: mu * N1, ax: h * sn * a, ay: -h * c * a };
+}
+// hoekversnelling bij een gegeven μ (zelfde vergelijkingen, opgelost naar α)
+const alVan = (mu, th = TH0) => { const c = Math.cos(th), sn = Math.sin(th), h = L / 2; return h * (c - 2 * mu * sn) * g / (L * L / 12 + h * h * (1 - 2 * mu * sn * c)); };
+const alMax = () => alVan(0);   // gladde vloer
+let MUv = muNodig(AL0);   // wrijvingscoëfficiënt in de animatie
 
 // ---------- beweging: θ(t) met dθ/dt < 0; per tijdstap N1, N2 en d²θ/dt² uit de bewegingsvergelijkingen ----------
 function dyn(th, om) {
   const s = sC(), I = IC(), c = Math.cos(th), sn = Math.sin(th);
-  const kr = tdd => { const ax = -(L - s) * (c * om * om + sn * tdd), ay = s * (-sn * om * om + c * tdd), N1 = M * (g + ay), N2 = MU * N1 + M * ax;
-    return { r: s * N1 * (c - MU * sn) - (L - s) * sn * N2 + I * tdd, N1, N2, ax, ay }; };
+  const kr = tdd => { const ax = -(L - s) * (c * om * om + sn * tdd), ay = s * (-sn * om * om + c * tdd), N1 = M * g + M * ay, N2 = MUv * N1 + M * ax;
+    return { r: s * N1 * (c - MUv * sn) - (L - s) * sn * N2 + I * tdd, N1, N2, ax, ay }; };
   const r0 = kr(0).r, r1 = kr(1).r, tdd = -r0 / (r1 - r0), k = kr(tdd);
   return { tdd, N1: k.N1, N2: k.N2, ax: k.ax, ay: k.ay };
 }
 let val = null;
 function maakVal() {
-  if (opl().al <= 0) { val = { pts: [{ p: TH0, w: 0 }], h: 1, T: 0, schuift: false }; return; }
+  MUv = muNodig(aG);
+  if (!(MUv >= 0) || aG <= 0) { val = { pts: [{ p: TH0, w: 0 }], h: 1, T: 0, schuift: false }; return; }
   const h = 0.0005, f = (p, w) => [w, dyn(p, w).tdd]; let p = TH0, w = 0; const pts = [{ p, w }];
   let einde = 'vloer';
   while (pts.length < 40000) {
@@ -132,7 +139,7 @@ function maakVal() {
   }
   val = { pts, h, T: (pts.length - 1) * h, schuift: true, einde };
 }
-const Tanim = () => Math.max(val.T, 0.6);
+const Tanim = () => (val.schuift ? val.T : 0.6);   // de animatie stopt zodra B loskomt van de muur
 const Tcyc = () => Tanim() + RUST;
 function stand(tt) {   // θ en dθ/dt van de ladder
   if (!val.schuift) return { p: TH0, w: 0, tdd: 0 };
@@ -164,27 +171,15 @@ function ladder(ctx, A, B, alfa = 1, Lm = L) {
   ctx.fillStyle = '#4f5862'; for (let u = 0.3; u < Lm - 0.1; u += 0.3) { const f = u / Lm; ctx.beginPath(); ctx.arc(A.x + f * (B.x - A.x), A.y + f * (B.y - A.y), 1.8, 0, 2 * Math.PI); ctx.fill(); }
   ctx.restore();
 }
-// persoon op de ladder, rond het punt P (puntmassa); e = eenheidsvector op het scherm van P naar A; draait mee met de ladder
-function persoon(ctx, P, e, S, dd, alfa = 1) {
-  const rot = Math.atan2(e.y, e.x) - Math.atan2(sT, cT);   // draaiing van de ladder t.o.v. de beginstand
-  ctx.save(); ctx.globalAlpha = alfa; ctx.translate(P.x, P.y); ctx.rotate(rot);
-  const q = (x, y) => [x * S, y * S], voet = Math.min(0.55, dd), hand = Math.min(0.3, L - dd);
-  const F = q(voet * cT, voet * sT), Hd = q(-hand * cT, -hand * sT);
-  ctx.strokeStyle = KP; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, 0.07 * S);
-  ctx.beginPath(); ctx.moveTo(...q(0.22, 0.1)); ctx.lineTo(...q(0.42, 0.3)); ctx.lineTo(...F); ctx.stroke();       // been
-  ctx.beginPath(); ctx.moveTo(...q(0.22, 0.1)); ctx.lineTo(...q(0.22, -0.4)); ctx.stroke();                         // romp
-  ctx.beginPath(); ctx.moveTo(...q(0.22, -0.36)); ctx.lineTo(...Hd); ctx.stroke();                                 // arm
-  ctx.fillStyle = KP; ctx.beginPath(); ctx.arc(...q(0.24, -0.57), 0.11 * S, 0, 2 * Math.PI); ctx.fill();          // hoofd
-  ctx.restore();
-}
 
 // ---------- verbinding: contact in A (ruwe vloer) en in B (gladde muur); proefbewegingen ----------
 const BEW = [
   { id: 'yA', p: 'A', tekst: 'A: translatie loodrecht op de vloer (∥ <i>y</i>)', verh: true, kr: 'N_1', zin: '✕ naar beneden verhinderd · ✓ naar boven mogelijk', noot: 'naar boven mogelijk: <i>N</i><sub>1</sub> ≥ 0' },
-  { id: 'xA', p: 'A', tekst: 'A: translatie langs de vloer (∥ <i>x</i>)', verh: false, zin: '✓ mogelijk, maar de ruwe vloer remt', uit: `mogelijk, maar met wrijving: <span style="color:${KR}"><i>W</i></span> tegen de glijsnelheid van A in; als de ladder schuift, is <i>W</i> = <i>μN</i><sub>1</sub>` },
+  { id: 'xA', p: 'A', tekst: 'A: translatie langs de vloer (∥ <i>x</i>)', verh: false, zin: '✓ mogelijk, maar de ruwe vloer remt', uit: `mogelijk, maar met wrijving: <span style="color:${KW}"><i>W</i></span> tegen de glijsnelheid van A in; als de ladder schuift, is |<i>W</i>| = <i>μN</i><sub>1</sub>` },
   { id: 'xB', p: 'B', tekst: 'B: translatie loodrecht op de muur (∥ <i>x</i>)', verh: true, kr: 'N_2', zin: '✕ naar de muur toe verhinderd · ✓ weg van de muur mogelijk', noot: 'weg van de muur mogelijk: <i>N</i><sub>2</sub> ≥ 0' },
   { id: 'yB', p: 'B', tekst: 'B: translatie langs de muur (∥ <i>y</i>)', verh: false, zin: '✓ mogelijk, zonder wrijving', uit: 'mogelijk: de muur is glad, dus geen kracht langs de muur' },
-  { id: 'r', p: 'AB', tekst: 'rotatie rond A of rond B', verh: false, zin: '✓ mogelijk: een puntcontact levert geen moment', uit: 'mogelijk: een puntcontact levert geen reactiemoment' }
+  { id: 'rA', p: 'A', tekst: 'A: rotatie rond A', verh: false, zin: '✓ mogelijk: de vloer levert geen moment in A', uit: 'mogelijk: geen reactiemoment in A' },
+  { id: 'rB', p: 'B', tekst: 'B: rotatie rond B', verh: false, zin: '✓ mogelijk: de muur levert geen moment in B', uit: 'mogelijk: geen reactiemoment in B' }
 ];
 const KRACHT = { yA: 'N1', xA: 'W', xB: 'N2' };   // welke kracht oplicht bij welke proef
 
@@ -192,115 +187,126 @@ const KRACHT = { yA: 'N1', xA: 'W', xB: 'N2' };   // welke kracht oplicht bij we
 const sc = setup(document.getElementById('scene'));
 const TOON = TM1.vaKnoppen(['v', 'a', 'w', 'al'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C, a_C, ω en α
 let raak = [];
-function loepCirkel(ctx, q, r) {
-  ctx.save(); ctx.fillStyle = 'rgba(29,92,150,0.10)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill();
-  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
-  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.lineWidth = 5; ctx.lineCap = 'round';
+// loep op een verbinding: de gekozen loep is vol, de andere gestippeld (klik erop om die verbinding te bestuderen)
+function loepCirkel(ctx, id, q, r) {
+  const aan = id === gekozen;
+  ctx.save();
+  if (aan) { ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.strokeStyle = C.accent; ctx.lineWidth = aan ? 3 : 1.6; ctx.setLineDash(aan ? [] : [6, 4]); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.setLineDash([]); ctx.lineWidth = aan ? 5 : 3; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
-  raak.push({ x: q.x, y: q.y, r });
+  raak.push({ id, x: q.x, y: q.y, r });
 }
 function drawScene() {
   const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
-  let H = (Hall - BALK) * 0.46; const st = stand(t);
+  let H = (Hall - BALK) * SPLIT; const st = stand(t);   // SPLIT: ook doorgegeven aan TM1.balkTussen
   const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
   // ----- boven: situatie -----
   titel('Situatie', 18);
+  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText('2× trager dan werkelijkheid', W - 12, 18); ctx.restore();
   const S = Math.min((W - 80) / 4.3, (H - 62) / 3.5), O = { x: Math.max(46, W / 2 - 2.3 * S), y: H - 22 };
   const P = (x, y) => ({ x: O.x + x * S, y: O.y - y * S });
   const th = st.p, c = Math.cos(th), sn = Math.sin(th), s = sC();
-  const A = P(L * c, 0), B = P(0, L * sn), Cp = P((L - s) * c, s * sn), Pp = P((L - d) * c, d * sn);
+  const A = P(L * c, 0), B = P(0, L * sn), Cp = P((L - s) * c, s * sn);
   muurVloer(ctx, O.x, O.y, W - 12, P(0, L * sT + 0.12).y);
   // hoek θ bij A
   { ctx.save(); ctx.strokeStyle = '#6b737d'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(A.x, A.y, 30, Math.PI, Math.PI + th); ctx.stroke(); ctx.restore();
     ctx.save(); ctx.font = 'italic 14px "Source Serif 4", serif'; ctx.fillStyle = '#4f5862'; ctx.textAlign = 'right'; ctx.fillText(`θ = ${D(th * 180 / Math.PI)}°`, A.x - 36, A.y - 8); ctx.restore(); }
   ladder(ctx, A, B);
-  persoon(ctx, Pp, { x: c, y: sn }, S, d);
-  stip(ctx, Pp, 3, KP);
   stip(ctx, Cp, 4);
-  if (Math.abs(s - d) < 0.06) label(ctx, 'C', '', Cp.x - 18, Cp.y + 4, C.ink, { vec: false, size: 14 });
-  else { label(ctx, 'C', '', Cp.x - 18, Cp.y + 4, C.ink, { vec: false, size: 14 }); label(ctx, 'P', '', Pp.x - 18, Pp.y + 4, KP, { vec: false, size: 14 }); }
+  label(ctx, 'C', '', Cp.x - 18, Cp.y + 4, C.ink, { vec: false, size: 14 });
   label(ctx, 'A', '', A.x + 6, A.y + 18, C.ink, { vec: false, size: 14 }); label(ctx, 'B', '', B.x + 8, B.y - 6, C.ink, { vec: false, size: 14 });
   label(ctx, 'O', '', O.x - 16, O.y + 18, '#6b737d', { vec: false, size: 13 });
   assenXY(ctx, O.x, O.y, 30);
   raak = [];
-  if (stap === 2) { loepCirkel(ctx, A, 0.36 * S); loepCirkel(ctx, B, 0.36 * S); }
+  if (stap === 2) { loepCirkel(ctx, 'A', A, 0.36 * S); loepCirkel(ctx, 'B', B, 0.36 * S); }
   // snelheid en versnelling van C, ω en α (ω_z = −dθ/dt > 0: tegen de wijzers in)
   { const om = -st.w, alz = -st.tdd, vx = -(L - s) * sn * st.w, vy = s * c * st.w, ax = -(L - s) * (c * st.w * st.w + sn * st.tdd), ay = s * (-sn * st.w * st.w + c * st.tdd);
     const kv = 0.32 * S, ka = 0.12 * S;
     TM1.vaPijlen(ctx, Cp.x, Cp.y, { sub: 'C', v: { x: vx * kv, y: -vy * kv }, a: { x: ax * ka, y: -ay * ka },
       w: { x: Cp.x, y: Cp.y, r: 22, s: Math.min(2.6, 0.8 * om) }, al: { x: Cp.x, y: Cp.y, r: 34, s: Math.min(2.6, 0.5 * alz) } }, TOON); }
-  if (!val.schuift && t > 0.05) { ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'right'; ctx.fillText('de ladder blijft staan', W - 12, 18); ctx.restore(); }
-  else if (val.schuift && t >= val.T && val.einde === 'muur') { ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#c0392b'; ctx.textAlign = 'right'; ctx.fillText('B komt los van de muur (N₂ = 0)', W - 12, 18); ctx.restore(); }
+  if (!val.schuift && t > 0.05) { ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'right'; ctx.fillText('de ladder blijft staan', W - 12, 34); ctx.restore(); }
+  else if (val.schuift && t >= val.T && val.einde === 'muur') { ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#c0392b'; ctx.textAlign = 'right'; ctx.fillText('B komt los van de muur (N₂ = 0)', W - 12, 34); ctx.restore(); }
 
   H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
-  // ----- onder: vrijlichaamsdiagram van ladder + persoon, bij het begin van het schuiven -----
+  // ----- onder: vrijlichaamsdiagram van de ladder, bij het begin van het schuiven -----
   ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
   if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
-  titel('Vrijgemaakte ladder met persoon, bij het begin van het schuiven', H + 18);
+  titel('Vrijgemaakte ladder, begin van het schuiven', H + 18);
   const hV = Hall - H, S2 = Math.min((W - 170) / (L * cT + 0.6), (hV - 58) / (L * sT)), O2 = { x: Math.max(70, W / 2 - (L * cT / 2 + 0.3) * S2), y: Hall - 22 };
   const Q = (x, y) => ({ x: O2.x + x * S2, y: O2.y - y * S2 });
-  const A2 = Q(L * cT, 0), B2 = Q(0, L * sT), C2 = Q((L - s) * cT, s * sT), P2 = Q((L - d) * cT, d * sT);
-  ladder(ctx, A2, B2, 0.25); persoon(ctx, P2, { x: cT, y: sT }, S2, d, 0.22);
+  const A2 = Q(L * cT, 0), B2 = Q(0, L * sT), C2 = Q((L - s) * cT, s * sT);
+  ladder(ctx, A2, B2, 0.25);
   // de snede: contact met vloer en muur verbroken
   for (const q of [A2, B2]) { ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
   stip(ctx, A2, 3); stip(ctx, B2, 3); stip(ctx, C2, 4);
   label(ctx, 'A', '', A2.x + 10, A2.y + 18, C.ink, { vec: false, size: 14 }); label(ctx, 'B', '', B2.x - 20, B2.y + 4, C.ink, { vec: false, size: 14 });
-  label(ctx, 'C', '', C2.x + 8, C2.y - 8, C.ink, { vec: false, size: 14 });
+  label(ctx, 'C', '', C2.x + 9, C2.y + 6, C.ink, { vec: false, size: 14 });   // rechts van C: vrij tussen a_C (schuin omhoog) en de ladder (schuin omlaag)
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = k => (stap === 2 && licht && KRACHT[licht.b] === k ? puls : 0);
   const k = Math.max(0.62 * S2, 36);   // lengte per eenheid (niet op schaal)
   const kracht = (p, q, id, naam, sub, lx, ly, kleur = KR) => {
     if (gl(id)) arrow(ctx, p.x, p.y, q.x, q.y, GLOED + (0.35 + 0.5 * gl(id)) + ')', { w: 12, head: 22 });
     arrow(ctx, p.x, p.y, q.x, q.y, kleur, { w: gl(id) ? 3.4 : 2.8, head: 12 }); label(ctx, naam, sub, lx, ly, kleur, { size: 15 });
   };
-  kracht(A2, { x: A2.x, y: A2.y - 1.15 * k }, 'N1', 'N', '1', A2.x + 8, A2.y - 0.6 * k);
-  kracht(A2, { x: A2.x - 0.85 * k, y: A2.y }, 'W', 'W', '', A2.x - 0.85 * k - 18, A2.y - 8);   // wrijving tegen de glijsnelheid van A in
-  kracht(B2, { x: B2.x + 0.95 * k, y: B2.y }, 'N2', 'N', '2', B2.x + 0.95 * k + 6, B2.y + 6);
+  kracht(A2, { x: A2.x, y: A2.y - 1.15 * k }, 'N1', 'N', '1', A2.x + 8, A2.y - 0.6 * k, KN1);
+  kracht(A2, { x: A2.x - 0.85 * k, y: A2.y }, 'W', 'W', '', A2.x - 0.85 * k - 18, A2.y - 8, KW);   // wrijving tegen de glijsnelheid van A in
+  kracht(B2, { x: B2.x + 0.95 * k, y: B2.y }, 'N2', 'N', '2', B2.x + 0.95 * k + 6, B2.y + 6, KN2);
   kracht(C2, { x: C2.x, y: C2.y + 1.15 * k }, 'G', 'G', '', C2.x + 8, C2.y + 1.15 * k, KG);
-  // versnellingen bij het begin van het schuiven: a_C (uit stap 2: loodrecht op OC als de persoon in C staat) en α = α e_z (tegen de wijzers in)
-  const glA = stap === 2 ? Math.max(VB.gloed('grootte'), VB.gloed('richting')) : 0, glAl = stap === 2 ? VB.gloed('rotatie') : 0;
-  { const ex = (L - s) * sT, ey = -s * cT, Le = Math.hypot(ex, ey), q = { x: C2.x + ex / Le * 0.95 * k, y: C2.y - ey / Le * 0.95 * k };
-    if (glA) arrow(ctx, C2.x, C2.y, q.x, q.y, GLOED + (0.35 + 0.5 * glA) + ')', { w: 14, head: 22 });
-    TM1.dubbelPijl(ctx, C2.x, C2.y, q.x, q.y, KA, 2); label(ctx, 'a', 'C', q.x + 6, q.y + 4, KA, { size: 15 }); }
-  { const rA = 0.5 * k, a1 = 2.1, a0 = 3.5;   // links van C (vrij van de krachten); tegen de wijzers in: boog van a0 naar a1 (a1 < a0)
-    if (glAl) { ctx.save(); ctx.strokeStyle = GLOED + (0.35 + 0.5 * glAl) + ')'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(C2.x, C2.y, rA, a1, a0); ctx.stroke(); ctx.restore(); }
-    const e = TM1.boogPijl(ctx, C2.x, C2.y, rA, a0, a1, KA, { dubbel: true, w: 1.8 }); if (e) label(ctx, 'α', '', e.x - 18, e.y - 4, KA, { size: 16 }); }
-  TM1.formule(ctx, 'krachten niet op schaal', W - 10, H + 36, { align: 'right', color: C.muted, size: 11.5 });
+  // versnellingen: a_C als één vector met algemene componenten a_Cx, a_Cy (getekend met beide > 0, het verband met α volgt in stap 3)
+  // en α = α e_z (tegen de wijzers in)
+  { const la = 0.85 * k, hk = 35 * Math.PI / 180, q = { x: C2.x + la * Math.cos(hk), y: C2.y - la * Math.sin(hk) };   // schuin omhoog naar rechts, vrij van F
+    TM1.dubbelPijl(ctx, C2.x, C2.y, q.x, q.y, KA, 2); label(ctx, 'a', 'C', q.x + 6, q.y - 2, KA, { size: 15 }); }
+  { const rA = 0.5 * k, a1 = 2.1, a0 = 3.5, am = (a0 + a1) / 2, rl = rA + 15;   // links van C (vrij van de krachten); tegen de wijzers in: boog van a0 naar a1 (a1 < a0)
+    TM1.boogPijl(ctx, C2.x, C2.y, rA, a0, a1, KA, { dubbel: true, w: 1.8 });
+    label(ctx, 'α', '', C2.x + rl * Math.cos(am) - 12, C2.y + rl * Math.sin(am) + 6, KA, { size: 16 }); }   // label buiten de boog
+  TM1.formule(ctx, 'krachten niet op schaal', 12, Hall - 6, { align: 'left', color: C.muted, size: 11.5 });
   assenXY(ctx, W - 50, Hall - 22);
 }
 
-// ---------- loep op de twee contacten (stap 2): links B tegen de muur, rechts A op de vloer ----------
+// ---------- loep op de gekozen verbinding (stap 2): verbinding per verbinding, lokaal ----------
 const LP = setup(document.getElementById('loep'));
 function drawLoep() {
   const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
   if (stap !== 2) return;
   const b = anim ? anim.b : null, u = anim ? Math.min(anim.t / anim.T, 1) : 0, sn = Math.sin(2 * Math.PI * u), tril = anim ? Math.sin(anim.t * 40) : 0;
-  const Ls = Math.min(W * 0.3, H * 0.62), e = { x: cT, y: sT };   // e: van B naar A op het scherm
-  // contact B (muur links)
-  const Bm = { x: W * 0.12, y: H * 0.3 }, Av = { x: W * 0.8, y: H * 0.8 };
+  const Lm = Math.min(W * 0.2, H * 0.42), Ls = 0.5 * Lm, e = { x: cT, y: sT };   // e: van B naar A op het scherm; Ls: kort stukje ladder rond het contact, Lm: maat voor de proefbewegingen
+  // enkel de gekozen verbinding (klik op een loep in de figuur): B tegen de muur of A op de vloer
+  const Bm = { x: W * 0.4, y: H * 0.42 }, Av = { x: W * 0.55, y: H * 0.74 }, isA = gekozen === 'A';
   let offB = { x: 0, y: 0 }, offA = { x: 0, y: 0 }, rotA = 0, rotB = 0;
   if (b) {
-    if (b.id === 'yA') offA = { x: 0, y: sn > 0 ? -0.22 * Ls * sn : (tril * 2.5 - 1.5 * sn) };
-    else if (b.id === 'xA') offA = { x: 0.3 * Ls * sn, y: 0 };
-    else if (b.id === 'xB') offB = { x: sn > 0 ? 0.22 * Ls * sn : (tril * 2.5 - 1.5 * sn), y: 0 };
-    else if (b.id === 'yB') offB = { x: 0, y: 0.25 * Ls * sn };
-    else if (b.id === 'r') { rotA = 0.25 * sn; rotB = 0.25 * sn; }
+    if (b.id === 'yA') offA = { x: 0, y: sn > 0 ? -0.5 * Lm * sn : (tril * 2.5 - 1.5 * sn) };
+    else if (b.id === 'xA') offA = { x: 0.6 * Lm * sn, y: 0 };
+    else if (b.id === 'xB') offB = { x: sn > 0 ? 0.5 * Lm * sn : (tril * 2.5 - 1.5 * sn), y: 0 };
+    else if (b.id === 'yB') offB = { x: 0, y: 0.5 * Lm * sn };
+    else if (b.id === 'rA') rotA = 0.4 * sn;
+    else if (b.id === 'rB') rotB = 0.4 * sn;
   }
-  muurVloer(ctx, Bm.x, H - 6, Bm.x + 4, 8);                  // muur
-  muurVloer(ctx, W * 0.5, Av.y, W - 8, Av.y - 1);           // vloer (rechts)
-  ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(W * 0.5 - 9, Av.y - 2, 12, 12); ctx.restore();
-  const stuk = (p, dir, rot, off) => { ctx.save(); ctx.translate(p.x + off.x, p.y + off.y); ctx.rotate(rot); ladder(ctx, { x: 0, y: 0 }, { x: dir.x * Ls, y: dir.y * Ls }, 1, 1.2); ctx.restore(); };
-  stuk(Bm, e, rotB, offB); stuk(Av, { x: -e.x, y: -e.y }, rotA, offA);
-  stip(ctx, { x: Bm.x + offB.x, y: Bm.y + offB.y }, 3); stip(ctx, { x: Av.x + offA.x, y: Av.y + offA.y }, 3);
-  label(ctx, 'B', '', Bm.x + 26, Bm.y + 6, C.ink, { vec: false, size: 14 }); label(ctx, 'A', '', Av.x + 8, Av.y + 18, C.ink, { vec: false, size: 14 });
-  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText('gladde muur', Bm.x + 6, H - 8); ctx.textAlign = 'right'; ctx.fillText('ruwe vloer', W - 10, H - 6); ctx.restore();
+  if (isA) { muurVloer(ctx, W * 0.15, Av.y, W * 0.88, Av.y - 1); ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(W * 0.15 - 9, Av.y - 2, 12, 12); ctx.restore(); }   // vloer
+  else muurVloer(ctx, Bm.x, H - 22, Bm.x + 3, 28);   // muur
+  // kort stukje ladder vanaf het contactpunt, aan het andere uiteinde duidelijk doorgesneden (zigzag)
+  const stuk = (p, dir, rot, off) => {
+    const E = { x: dir.x * Ls, y: dir.y * Ls }, n = { x: -dir.y, y: dir.x };
+    ctx.save(); ctx.translate(p.x + off.x, p.y + off.y); ctx.rotate(rot); ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#4f5862'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(E.x, E.y); ctx.stroke();
+    ctx.strokeStyle = '#cfd5dc'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = '#4f5862'; for (const f of [0.35, 0.75]) { ctx.beginPath(); ctx.arc(f * E.x, f * E.y, 1.8, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.lineJoin = 'miter'; ctx.beginPath();   // snede
+    for (let i = 0; i <= 6; i++) { const t = -10 + i * 20 / 6, a = (i % 2 ? 3.5 : -3.5); const q = { x: E.x + n.x * t + dir.x * a, y: E.y + n.y * t + dir.y * a }; i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+    ctx.stroke(); ctx.restore();
+  };
+  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted;
+  if (isA) { stuk(Av, { x: -e.x, y: -e.y }, rotA, offA); stip(ctx, { x: Av.x + offA.x, y: Av.y + offA.y }, 3); label(ctx, 'A', '', Av.x + 8, Av.y + 18, C.ink, { vec: false, size: 14 }); ctx.textAlign = 'right'; ctx.fillText('ruwe vloer', W * 0.88, H - 6); }
+  else { stuk(Bm, e, rotB, offB); stip(ctx, { x: Bm.x + offB.x, y: Bm.y + offB.y }, 3); label(ctx, 'B', '', Bm.x - 22, Bm.y - 10, C.ink, { vec: false, size: 14 }); ctx.textAlign = 'right'; ctx.fillText('gladde muur', Bm.x - 12, H - 8); }
+  ctx.restore();
   if (b) {
     const kl = b.verh ? '#c0392b' : '#2f7d3a';
-    if (b.id === 'yA') { arrow(ctx, Av.x - 16, Av.y - 30, Av.x - 16, Av.y - 4, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, Av.x + 16, Av.y - 6, Av.x + 16, Av.y - 36, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
+    if (b.id === 'yA') { arrow(ctx, Av.x + 16, Av.y - 30, Av.x + 16, Av.y - 4, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, Av.x + 34, Av.y - 6, Av.x + 34, Av.y - 36, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
     else if (b.id === 'xA') { for (const z of [-1, 1]) arrow(ctx, Av.x, Av.y + 14, Av.x + z * 34, Av.y + 14, kl, { w: 2.2, dash: [5, 3], head: 10 });
-      const zv = Math.cos(2 * Math.PI * u) >= 0 ? 1 : -1; arrow(ctx, Av.x + offA.x, Av.y - 4, Av.x + offA.x - zv * 26, Av.y - 4, KR, { w: 2.4, head: 9 }); label(ctx, 'W', '', Av.x + offA.x - zv * 26 - (zv > 0 ? 14 : -4), Av.y - 10, KR, { size: 13 }); }
-    else if (b.id === 'xB') { arrow(ctx, Bm.x + 30, Bm.y - 18, Bm.x + 6, Bm.y - 18, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, Bm.x + 8, Bm.y + 20, Bm.x + 38, Bm.y + 20, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
-    else if (b.id === 'yB') { for (const z of [-1, 1]) arrow(ctx, Bm.x + 22, Bm.y, Bm.x + 22, Bm.y + z * 32, kl, { w: 2.2, dash: [5, 3], head: 10 }); }
-    else { TM1.boogPijl(ctx, Bm.x, Bm.y, 0.55 * Ls, 0.4, 1.3, kl, { w: 2.2 }); TM1.boogPijl(ctx, Av.x, Av.y, 0.55 * Ls, -2.0, -2.9, kl, { w: 2.2 }); }
+      const zv = Math.cos(2 * Math.PI * u) >= 0 ? 1 : -1; arrow(ctx, Av.x + offA.x, Av.y - 4, Av.x + offA.x - zv * 26, Av.y - 4, KW, { w: 2.4, head: 9 }); label(ctx, 'W', '', Av.x + offA.x - zv * 26 - (zv > 0 ? 14 : -4), Av.y - 10, KW, { size: 13 }); }
+    else if (b.id === 'xB') { arrow(ctx, Bm.x + 30, Bm.y - 18, Bm.x + 6, Bm.y - 18, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, Bm.x + 8, Bm.y - 34, Bm.x + 38, Bm.y - 34, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
+    else if (b.id === 'yB') { for (const z of [-1, 1]) arrow(ctx, Bm.x + 42, Bm.y, Bm.x + 42, Bm.y + z * 32, kl, { w: 2.2, dash: [5, 3], head: 10 }); }
+    else if (b.id === 'rA') { const a = Math.atan2(-sT, -cT); for (const z of [-1, 1]) TM1.boogPijl(ctx, Av.x, Av.y, 1.25 * Ls, a, a + z * 0.55, kl, { w: 2.2 }); }   // rond A, in beide zinnen
+    else if (b.id === 'rB') { const a = Math.atan2(sT, cT); for (const z of [-1, 1]) TM1.boogPijl(ctx, Bm.x, Bm.y, 1.25 * Ls, a, a + z * 0.45, kl, { w: 2.2 }); }   // rond B, in beide zinnen
     ctx.save(); ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center'; ctx.fillText(b.zin, W / 2, 16); ctx.restore();
   }
 }
@@ -312,41 +318,43 @@ function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
   const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
-  const delen = [`${kl(KR, '\\vec N_1')} = ${kl(KR, `\\begin{Bmatrix}0\\\\ ${mk('yA', 'N_1')}\\end{Bmatrix}`)}`,
-    `${kl(KR, '\\vec W')} = ${kl(KR, `\\begin{Bmatrix}${mk('xA', '-W')}\\\\ 0\\end{Bmatrix}`)}`,
-    `${kl(KR, '\\vec N_2')} = ${kl(KR, `\\begin{Bmatrix}${mk('xB', 'N_2')}\\\\ 0\\end{Bmatrix}`)}`,
-    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ -Mg\\end{Bmatrix}')}`,
-    // uit stap 2 (C op een cirkel rond O, vanuit rust): a_n = 0, dus a_C loodrecht op OC
-    `${kl(KA, '\\vec a_C')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('grootte', 'a_{Cx}')}\\\\ ${VB.mk('grootte', 'a_{Cy}')}\\end{Bmatrix}`)}\\ ${VB.mk('richting', '\\perp\\ \\vec r_{C}')}`,
-    VB.mk('rotatie', `${kl(KA, '\\vec\\alpha')} = ${kl(KA, '\\alpha\\,\\vec e_z')}`)];
+  const delen = [`${kl(KN1, '\\vec N_1')} = ${kl(KN1, `\\begin{Bmatrix}0\\\\ ${mk('yA', 'N_1')}\\end{Bmatrix}`)}`,
+    `${kl(KW, '\\vec W')} = ${kl(KW, `\\begin{Bmatrix}${mk('xA', '-W')}\\\\ 0\\end{Bmatrix}`)}`,
+    `${kl(KN2, '\\vec N_2')} = ${kl(KN2, `\\begin{Bmatrix}${mk('xB', 'N_2')}\\\\ ${mk('yB', '0')}\\end{Bmatrix}`)}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')}`,
+    // algemene componenten; het verband met α volgt in stap 3 (kinematisch verband)
+    `${kl(KA, '\\vec a_C')} = ${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}`,
+    `${kl(KA, '\\vec\\alpha')} = ${kl(KA, '\\alpha\\,\\vec e_z')}`];
   el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
 }
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
 const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
-// ladder in het blok "versnelling": C ligt op de cirkel rond O met straal L/2 (de hoek in O is recht)
-function ladderVB(ctx, q, f, alfa, o, Rp) {
-  const th = Math.PI / 2 - f, A = { x: o.x + 2 * Rp * Math.cos(th), y: o.y }, B = { x: o.x, y: o.y - 2 * Rp * Math.sin(th) };
-  if (alfa > 0.9) muurVloer(ctx, o.x, o.y, o.x + 2.1 * Rp, o.y - 1.95 * Rp);
-  ladder(ctx, A, B, alfa);
-  if (alfa > 0.9) { label(ctx, 'A', '', A.x + 4, A.y + 16, C.ink, { vec: false, size: 13 }); label(ctx, 'B', '', B.x + 8, B.y - 4, C.ink, { vec: false, size: 13 }); }
-}
-// ---------- blok "versnelling": hypothese, de ladder begint vanuit rust te schuiven; C op een cirkel rond O ----------
-const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling, als de ladder vanuit rust begint te schuiven', soort: 'cirkel', grootte: 'rust', zin: 1,
-  fase: Math.PI / 2 - TH0, straal: 'L/2', midden: 'O', kleur: KA, hoogte: 250, stapHoek: 0.28, spoor: true,
-  plaats: (W, H) => { const Rp = Math.min(W * 0.3, (H - 56) / 1.8); return { o: { x: W * 0.14, y: H - 26 }, Rp }; },
-  lichaam: { naam: 'ladder', punt: 'C', teken: ladderVB, alfaZin: -1, alfaRond: 'punt', alfaA0: 1.15,
-    rij: { uit: `neemt toe vanuit <i>ω</i> = 0 → <span style="color:${KA}">hoekversnelling <i>α</i> ≠ 0, tegen de wijzers in</span>`, kop: 'de hoeksnelheid $\\omega$ neemt toe  →  $\\alpha$ ≠ 0' } },
-  rijen: { grootte: { uit: `neemt toe vanuit rust → <span style="color:${KA}"><i>a</i><sub>t</sub> ≠ 0, loodrecht op OC</span>`, kop: 'de grootte van $v_C$ neemt toe  →  $a_t$ ≠ 0' },
-           richting: { uit: `C ligt altijd op <i>L</i>/2 van O, dus beschrijft een cirkel rond O; <i>v<sub>C</sub></i> = 0 → <span style="color:${KA}"><i>a</i><sub>n</sub> = <i>v<sub>C</sub></i>²/(<i>L</i>/2) = 0</span>`, kop: '$v_C = 0$  →  $a_n = 0$' } },
-  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+// ---------- blok "versnelling" (stap 2): de richting van a_C is nog niet gekend → twee algemene componenten;
+// het verband met α volgt in stap 3 uit het kinematisch verband (geen TM1.versnelling: C's baan is hier niet meteen zichtbaar)
+const VB = (() => {
+  const blok = document.createElement('div'); $('proef').insertAdjacentElement('afterend', blok);
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  blok.innerHTML = `<h3 style="margin:16px 0 4px">Versnelling, als de ladder vanuit rust begint te schuiven</h3>
+    <p>Welke richting en grootte de versnelling van C heeft, zien we mogelijk niet meteen. We voeren daarom twee <b>algemene componenten</b> in:
+    ${tx(`${kl(KA, '\\vec a_C')} = ${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}`)}. De hoekversnelling is gemeten:
+    ${tx(`${kl(KA, '\\vec\\alpha')} = ${kl(KA, '\\alpha')}\\,\\vec e_z`)}, met ${tx(`${kl(KA, '\\alpha')} = ${D(AL0)}\\ \\mathrm{rad/s^2}`)} (tegen de wijzers in).</p>
+    <p class="noot">${tx('a_{Cx}')}, ${tx('a_{Cy}')} en ${tx('\\alpha')} zijn niet onafhankelijk: A blijft op de vloer en B tegen de muur. In stap 3 tonen we met de boekhouding dat we dat verband nodig hebben, en leiden we het af (het <b>kinematisch verband</b>).</p>
+    <p style="color:var(--muted);font-style:italic">Alternatief, als je op basis van inzicht al ziet dat het punt C een cirkelbeweging maakt rond de oorsprong O
+    (C ligt altijd op een afstand L/2 van O): vanuit rust is ${tx('v_C = 0')}, dus ${tx('a_n = v_C^2/(L/2) = 0')}. Dan staat
+    ${tx('\\vec a_C')} loodrecht op OC, met grootte ${tx('a_t = \\frac{L}{2}\\,\\alpha')}. Zo vind je meteen
+    ${tx('\\vec a_C = \\frac{L}{2}\\,\\alpha\\begin{Bmatrix}\\sin\\theta\\\\ -\\cos\\theta\\end{Bmatrix}')}, hetzelfde verband als in stap 3.</p>`;
+  let klaar = false;
+  return { reset() {}, gloed: () => 0, mk: (id, s) => s,
+    toon(z) { blok.style.display = z ? '' : 'none'; if (z && !klaar && window.katex) { blok.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex)); klaar = true; } } };
+})();
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
-  $('proef').innerHTML = BEW.map(b => {
+  $('proef').innerHTML = BEW.filter(b => b.p === gekozen).map(b => {
     const kr = b.kr ? b.kr.split(', ').map(s => `<span class="i">${s.replace(/_(\w+)/, '</span><sub>$1</sub><span>')}</span>`).join(', ') : '';
     const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
-      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${KR}">${kr}</span>${b.noot ? ` <span class="noot">(${b.noot})</span>` : ''}`
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${b.kr === 'N_2' ? KN2 : KN1}">${kr}</span>${b.noot ? ` <span class="noot">(${b.noot})</span>` : ''}`
       : `<span class="uit vrij">✓</span> ${b.uit}`;
     return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
   }).join('');
@@ -356,83 +364,83 @@ function proefTabel() {
   });
 }
 function res5() {
-  const o = opl(), s = `Persoon op <i>d</i> = ${D(d)} m van A: C ligt op ${D(o.s)} m van A, <i>I<sub>C</sub></i> = ${D(o.I)} kg·m². `;
-  if (o.al <= 0) return s + `De hypothese geeft <i>α</i> = ${D(o.al)} rad/s² &lt; 0: de ladder <b>schuift niet</b> (de wrijving houdt haar tegen).`;
-  return s + `<i>α</i> = <b>${D(o.al)} rad/s²</b>, <i>N</i><sub>1</sub> = ${D(o.N1)} N, <i>N</i><sub>2</sub> = ${D(o.N2)} N, <i>W</i> = ${D(o.W)} N.`;
+  const o = opl();
+  return `Gemeten <i>α</i> = ${D(aG)} rad/s²: <i>μ</i> = <b>${D(o.mu)}</b>, <i>N</i><sub>1</sub> = ${D(o.N1)} N, <i>N</i><sub>2</sub> = ${D(o.N2)} N, |<i>W</i>| = ${D(o.W)} N, <i>a<sub>C</sub></i> = ${D(L / 2 * aG)} m/s².`;
 }
 function stapInhoud() {
   const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
-  $('rtitel').textContent = stap === 2 ? 'Verbinding: contact met de vloer in A en met de muur in B' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  $('rtitel').textContent = stap === 2 ? (gekozen === 'A' ? 'Verbinding A: ladder op de ruwe vloer' : 'Verbinding B: ladder tegen de gladde muur') : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
   const v_ = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
-  const N1v = kl(KR, '\\vec N_1'), N2v = kl(KR, '\\vec N_2'), Wv = kl(KR, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
-  const N1 = kl(KR, 'N_1'), N2 = kl(KR, 'N_2'), Ws = kl(KR, 'W'), ax = kl(KA, 'a_{Cx}'), ay = kl(KA, 'a_{Cy}'), XY = '\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}';
-  const o0 = opl(D0);
+  const N1v = kl(KN1, '\\vec N_1'), N2v = kl(KN2, '\\vec N_2'), Wv = kl(KW, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
+  const N1 = kl(KN1, 'N_1'), N2 = kl(KN2, 'N_2'), Ws = kl(KW, 'W'), ax = kl(KA, 'a_{Cx}'), ay = kl(KA, 'a_{Cy}'), XY = '\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}';
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)', Kx = '(<i>K<sub>x</sub></i>)', Ky = '(<i>K<sub>y</sub></i>)';
+  const o0 = opl(AL0), mus = '\\mu';
+  const muForm = `\\frac{\\frac{L}{2}\\cos\\theta\\,${N1} - \\Big(I_C + m\\big(\\frac{L}{2}\\big)^2\\sin^2\\theta\\Big)${al}}{L\\sin\\theta\\,${N1}}`;
+  const muForm5 = `\\frac{\\frac{L}{2}\\cos\\theta\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big) - \\Big(\\frac{L^2}{12} + \\big(\\frac{L}{2}\\big)^2\\sin^2\\theta\\Big)${al}}{L\\sin\\theta\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big)}`;
   let h = '';
-  if (stap === 1) h = `<p>We maken de <b>ladder samen met de persoon</b> vrij van de vloer en de muur, door de contacten in A en B te verbreken. Zo worden de krachten van de vloer en de muur externe krachten, die voorkomen in de bewegingsvergelijkingen.</p>
-      <p>De persoon staat vast op de ladder: ladder en persoon vormen samen <b>één star lichaam</b>, met massa ${tx('M = m + m_p')}. Omdat de persoon (een puntmassa) in het midden C van de ladder staat, is C ook het massacentrum van het geheel, en levert de persoon geen bijdrage aan het traagheidsmoment rond C: ${tx('I_C = \\frac{mL^2}{12} + m_p \\cdot 0^2 = \\frac{mL^2}{12}')}.</p>
-      <p>Voor een star lichaam zijn er twee vectoriële bewegingsvergelijkingen: één voor de <b>translatie</b> van het massacentrum C en één voor de <b>rotatie</b> van de ladder.</p>
+  if (stap === 1) h = `<p>We maken de <b>ladder</b> vrij van de vloer en de muur, door de contacten in A en B te verbreken. Zo worden de krachten van de vloer en de muur externe krachten, die voorkomen in de bewegingsvergelijkingen.</p>
+      <p>Het lichaam is de ladder, met massa ${tx('m')}, massacentrum C (het midden van de ladder) en traagheidsmoment ${tx('I_C = \\frac{mL^2}{12}')}.</p>
       <p class="noot">Ga daarna naar stap 2 om de ladder vrij te maken.</p>`;
-  else if (stap === 2) h = `<p class="noot">Probeer de ladder in A en in B te verplaatsen en te draaien. De vloer en de muur duwen enkel (ze trekken niet), en enkel de vloer is ruw. In het blok hieronder bekijken we de versnelling als de ladder vanuit rust begint te schuiven.</p>`;
-  else if (stap === 3) h = `<h4>Hypothese</h4>
-      <p>We veronderstellen dat de ladder <b>begint te schuiven</b>: A glijdt naar rechts over de vloer, B naar beneden langs de muur. Dan is de wrijving dynamisch: ${tx(`${Ws} = \\mu\\,${N1}`)}, tegen de glijsnelheid van A in. Achteraf controleren we of de hypothese klopt.</p>
-      <h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v_(`${N1v} + ${Wv} + ${N2v} + ${G_} = M${A_}`)}
-      ${v_(`${kl(KR, '\\begin{Bmatrix}0\\\\ N_1\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}N_2\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -Mg\\end{Bmatrix}')} = M${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}${XY}`)}
-      <p class="noot">De versnelling komt uit stap 2: vanuit rust is <i>a</i><sub>n</sub> = 0, dus staat ${tx(A_)} loodrecht op OC.</p>
-      <h4>Bewegingsvergelijking van rotatie (rond het massacentrum C)</h4>${v_(`\\vec r_{A/C}\\times\\big(${N1v} + ${Wv}\\big) + \\vec r_{B/C}\\times ${N2v} = I_C\\,${AL}`)}
-      ${v_(`\\frac{L}{2}\\cos\\theta\\,${N1} - \\frac{L}{2}\\sin\\theta\\,${Ws} - \\frac{L}{2}\\sin\\theta\\,${N2} = I_C\\,${al}\\quad (z)`)}
-      <p class="noot">Met ${tx('\\vec r_{A/C} = \\tfrac{L}{2}\\{\\cos\\theta,\\ -\\sin\\theta\\}')} en ${tx('\\vec r_{B/C} = \\tfrac{L}{2}\\{-\\cos\\theta,\\ \\sin\\theta\\}')}. Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = ${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} een draaiing tegen de wijzers in: zo draait de ladder als A van de muur weg glijdt.</p>
+  else if (stap === 2) h = '';
+  else if (stap === 3) h = `<p>De ladder begint te schuiven (${tx(`${al} = ${D(AL0)}\\ \\mathrm{rad/s^2}`)} is gemeten): A glijdt naar rechts over de vloer, B naar beneden langs de muur. De wrijving is dus dynamisch en wijst tegen de glijsnelheid van A in.</p>
+      <h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v_(`${N1v} + ${Wv} + ${N2v} + ${G_} = m${A_}`)}
+      ${v_(`${kl(KN1, '\\begin{Bmatrix}0\\\\ N_1\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KN2, '\\begin{Bmatrix}N_2\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}${TXY}`)}
+      <p class="noot">Voor ${tx(A_)} gebruiken we de twee algemene componenten uit stap 2.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het massacentrum C)</h4>${v_(`\\vec r_{A/C}\\times\\big(${N1v} + ${Wv}\\big) + \\vec r_{B/C}\\times ${N2v} = I_C\\,${AL}`)}
+      ${v_(`\\frac{L}{2}\\cos\\theta\\,${N1} - \\frac{L}{2}\\sin\\theta\\,${Ws} - \\frac{L}{2}\\sin\\theta\\,${N2} = I_C\\,${al}\\quad (R_z)`)}
+      <p class="noot">Met ${tx('I_C = mL^2/12')}, ${tx('\\vec r_{A/C} = \\tfrac{L}{2}\\{\\cos\\theta,\\ -\\sin\\theta\\}')} en ${tx('\\vec r_{B/C} = \\tfrac{L}{2}\\{-\\cos\\theta,\\ \\sin\\theta\\}')}. Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = ${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} een draaiing tegen de wijzers in: zo draait de ladder als A van de muur weg glijdt.</p>
       <h4>Bijkomende vergelijkingen</h4>
-      <div class="kin"><p><b>Kinematisch verband</b> tussen ${tx(A_)} en ${tx(AL)}. De plaats van C hangt enkel af van de hoek <i>θ</i>:</p>
-      ${v_(`\\vec r_C = \\frac{L}{2}\\begin{Bmatrix}\\cos\\theta\\\\ \\sin\\theta\\end{Bmatrix} \\;\\Rightarrow\\; \\vec v_C = \\frac{L}{2}\\begin{Bmatrix}-\\sin\\theta\\\\ \\cos\\theta\\end{Bmatrix}\\frac{d\\theta}{dt}`)}
-      ${v_(`${A_} = \\frac{L}{2}\\begin{Bmatrix}-\\cos\\theta\\\\ -\\sin\\theta\\end{Bmatrix}\\Big(\\frac{d\\theta}{dt}\\Big)^2 + \\frac{L}{2}\\begin{Bmatrix}-\\sin\\theta\\\\ \\cos\\theta\\end{Bmatrix}\\frac{d^2\\theta}{dt^2}`)}
-      <p>De ladder maakt een hoek ${tx('\\pi - \\theta')} met de <i>x</i>-as, dus ${tx('\\omega = -\\frac{d\\theta}{dt}')} en ${tx(`${al} = -\\frac{d^2\\theta}{dt^2}`)}. Op het bestudeerde ogenblik is ${tx('\\frac{d\\theta}{dt} = 0')} (stilstand):</p>
-      ${v_(`${ax} = \\frac{L}{2}\\sin\\theta\\;${al}, \\qquad ${ay} = -\\frac{L}{2}\\cos\\theta\\;${al}\\quad (K_1),\\ (K_2)`)}</div>
-      <p><b>Wrijving</b> (de ladder schuift): ${tx(`${Ws} = \\mu\\,${N1}`)}. <b>Traagheidsmoment:</b> ${tx('I_C = mL^2/12')}, ${tx('M = m + m_p')}.</p>
-      <p><b>Voorwaarden:</b> ${tx(`${al} > 0`)} (de ladder schuift in de veronderstelde zin), ${tx(`${N1} \\ge 0`)} en ${tx(`${N2} \\ge 0`)} (vloer en muur duwen).</p>
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met het kinematisch verband en de wrijving ingevuld:</p>
-      ${v_(`${N2} - \\mu\\,${N1} = M\\,\\frac{L}{2}\\sin\\theta\\;${al}\\qquad ${N1} - Mg = -M\\,\\frac{L}{2}\\cos\\theta\\;${al}${XY}`)}
-      ${v_(`\\frac{L}{2}\\big(\\cos\\theta - \\mu\\sin\\theta\\big)${N1} - \\frac{L}{2}\\sin\\theta\\,${N2} = I_C\\,${al}\\quad (z)`)}
-      <p class="noot">Zes vergelijkingen, (x), (y), (z), (K₁), (K₂) en de wrijving, voor zes onbekenden: ${tx(N1)}, ${tx(N2)}, ${tx(Ws)}, ${tx(ax)}, ${tx(ay)} en ${tx(al)}; na het invullen blijven drie vergelijkingen over voor ${tx(N1)}, ${tx(N2)} en ${tx(al)}. Achteraf de voorwaarden ${tx(`${al} > 0`)}, ${tx(`${N1} \\ge 0`)} en ${tx(`${N2} \\ge 0`)}.</p>`;
-  else if (stap === 4) h = `<h4>(x) en (y)</h4>${v_(`${N1} = M\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big), \\qquad ${N2} = \\mu\\,${N1} + M\\,\\frac{L}{2}\\sin\\theta\\;${al}`)}
-      <h4>(z), met (x) en (y) ingevuld</h4>${v_(`\\frac{L}{2}\\big(\\cos\\theta - \\mu\\sin\\theta\\big)${N1} - \\frac{L}{2}\\sin\\theta\\Big(\\mu\\,${N1} + M\\,\\frac{L}{2}\\sin\\theta\\;${al}\\Big) = I_C\\,${al}`)}
-      ${v_(`${al} = \\frac{Mg\\,\\frac{L}{2}\\big(\\cos\\theta - 2\\mu\\sin\\theta\\big)}{I_C + M\\big(\\frac{L}{2}\\big)^2\\big(1 - 2\\mu\\sin\\theta\\cos\\theta\\big)} = ${D(o0.al)}\\ \\mathrm{rad/s^2}`)}
-      <h4>Krachten en versnelling van C</h4>
-      <div class="kader">${v_(`${al} = ${D(o0.al)}\\ \\mathrm{rad/s^2}, \\qquad ${A_} = \\begin{Bmatrix}${D(o0.ax)}\\\\ ${D(o0.ay)}\\end{Bmatrix}\\ \\mathrm{m/s^2}`)}
-        ${v_(`${N1} = ${D(o0.N1)}\\ \\mathrm{N}, \\qquad ${Ws} = \\mu\\,${N1} = ${D(o0.W)}\\ \\mathrm{N}, \\qquad ${N2} = ${D(o0.N2)}\\ \\mathrm{N}`)}</div>
+      <p><b>Wrijving</b> (de ladder schuift):</p>${v_(`|${Ws}| = \\mu\\,${N1}\\quad (W_r)`)}
+      <div class="kin"><p><b>Kinematisch verband</b> tussen ${tx(A_)} en ${tx(AL)}: ze zijn niet onafhankelijk, want A blijft op de vloer en B tegen de muur. De plaats van C hangt enkel af van de hoek <i>θ</i>:</p>
+      ${v_(`\\vec r_C = \\frac{L}{2}\\begin{Bmatrix}\\cos\\theta\\\\ \\sin\\theta\\end{Bmatrix} \\;\\Rightarrow\\; \\vec v_C = \\frac{d\\vec r_C}{dt} = \\frac{L}{2}\\begin{Bmatrix}-\\sin\\theta\\\\ \\cos\\theta\\end{Bmatrix}\\frac{d\\theta}{dt}`)}
+      ${v_(`${A_} = \\frac{d\\vec v_C}{dt} = \\frac{L}{2}\\begin{Bmatrix}-\\cos\\theta\\\\ -\\sin\\theta\\end{Bmatrix}\\Big(\\frac{d\\theta}{dt}\\Big)^2 + \\frac{L}{2}\\begin{Bmatrix}-\\sin\\theta\\\\ \\cos\\theta\\end{Bmatrix}\\frac{d^2\\theta}{dt^2}`)}
+      <p>Het toenemen van de hoek <i>θ</i> komt overeen met een rotatie in wijzerzin, dus ${tx(`\\vec\\omega = \\omega\\,\\vec e_z`)} met ${tx('\\omega = -\\frac{d\\theta}{dt}')} en ${tx(`${AL} = ${al}\\,\\vec e_z`)} met ${tx(`${al} = -\\frac{d^2\\theta}{dt^2}`)}. Op het bestudeerde ogenblik is ${tx('\\frac{d\\theta}{dt} = 0')} (stilstand):</p>
+      ${v_(`${ax} = \\frac{L}{2}\\sin\\theta\\;${al} \\quad (K_x), \\qquad ${ay} = -\\frac{L}{2}\\cos\\theta\\;${al}\\quad (K_y)`)}</div>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (zes): ${tx(N1)}, ${tx(N2)}, ${tx(Ws)}, ${tx(mus)}, ${tx(ax)} en ${tx(ay)}; ${tx(al)} is gemeten.<br><b>Vergelijkingen</b> (zes): ${Tx}, ${Ty}, ${Rz}, (<i>W<sub>r</sub></i>), ${Kx} en ${Ky}.</p>
+      <p><b>Voorwaarden:</b> ${tx(`${N1} \\ge 0`)} en ${tx(`${N2} \\ge 0`)} (vloer en muur duwen), ${tx('\\mu \\ge 0')}.</p>`;
+  else if (stap === 4) h = `<h4>${Kx} en ${Ky}: de versnelling van C</h4>
+      ${v_(`${ax} = \\frac{L}{2}\\sin\\theta\\;${al} = ${D(o0.ax)}\\ \\mathrm{m/s^2}, \\qquad ${ay} = -\\frac{L}{2}\\cos\\theta\\;${al} = ${D(o0.ay)}\\ \\mathrm{m/s^2}`)}
+      <div class="kader">${v_(`${A_} = \\begin{Bmatrix}${D(o0.ax)}\\\\ ${D(o0.ay)}\\end{Bmatrix}\\ \\mathrm{m/s^2}`)}</div>
+      <h4>${Ty}: de normaalkracht van de vloer</h4>
+      ${v_(`${N1} = mg + m\\,${ay} = m\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big) = ${D(o0.N1)}\\ \\mathrm{N}`)}
+      <h4>${Tx}, met (<i>W<sub>r</sub></i>) ingevuld</h4>${v_(`${N2} = \\mu\\,${N1} + m\\,${ax}`)}
+      <h4>${Rz}, met (<i>W<sub>r</sub></i>) en ${Tx} ingevuld</h4>
+      ${v_(`\\frac{L}{2}\\big(\\cos\\theta - \\mu\\sin\\theta\\big)${N1} - \\frac{L}{2}\\sin\\theta\\big(\\mu\\,${N1} + m\\,${ax}\\big) = I_C\\,${al}`)}
+      <div class="kader">${v_(`\\mu = ${muForm} = ${D(o0.mu)}`)}</div>
+      <h4>Terug in (<i>W<sub>r</sub></i>) en ${Tx}</h4>${v_(`|${Ws}| = \\mu\\,${N1} = ${D(o0.W)}\\ \\mathrm{N}, \\qquad ${N2} = \\mu\\,${N1} + m\\,${ax} = ${D(o0.N2)}\\ \\mathrm{N}`)}
+      <div class="kader">${v_(`${N1} = ${D(o0.N1)}\\ \\mathrm{N}, \\qquad |${Ws}| = ${D(o0.W)}\\ \\mathrm{N}, \\qquad ${N2} = ${D(o0.N2)}\\ \\mathrm{N}`)}</div>
       <h4>Voorwaarden</h4>
-      <p>${tx(`${al} = ${D(o0.al)}\\ \\mathrm{rad/s^2} > 0`)}: de ladder schuift in de veronderstelde zin. ${tx(`${N1} > 0`)} en ${tx(`${N2} > 0`)}: de ladder blijft tegen de vloer en de muur. De hypothese klopt.</p>
-      <p class="noot">De teller is positief zolang ${tx('\\cos\\theta > 2\\mu\\sin\\theta')}, dus ${tx('\\tan\\theta < 1/(2\\mu)')}. Voor een steilere ladder geeft de hypothese ${tx(`${al} < 0`)}: dan schuift de ladder niet.</p>`;
-  else h = `<div class="kader">${v_(`${al} = \\frac{Mg\\,\\frac{L}{2}\\big(\\cos\\theta - 2\\mu\\sin\\theta\\big)}{I_C + M\\big(\\frac{L}{2}\\big)^2\\big(1 - 2\\mu\\sin\\theta\\cos\\theta\\big)} = ${D(o0.al)}\\ \\mathrm{rad/s^2}`)}</div>
-      <p>Het massacentrum versnelt met ${tx(`a_C = \\frac{L}{2}${al} = ${D(L / 2 * o0.al)}\\ \\mathrm{m/s^2}`)}, schuin naar beneden. De vloer duwt daarom minder dan het gewicht (${D(o0.N1)} N tegenover ${D(M * g)} N). De muur duwt de ladder met ${D(o0.N2)} N van zich weg, terwijl de wrijving op de natte vloer maar ${D(o0.W)} N kan leveren: te weinig om de ladder tegen te houden.</p>
-      <p>Het <b>kinematisch verband</b> is de kern van dit voorbeeld: ${tx('\\vec a_C')} en ${tx('\\alpha')} zijn niet onafhankelijk, omdat A op de vloer en B tegen de muur blijft. We vonden het verband door ${tx('\\vec r_C(\\theta)')} twee keer af te leiden. Dat werkt ook als de persoon elders staat: C ligt dan op een afstand ${tx('s_C')} van A, en ${tx('\\vec r_C = \\{(L - s_C)\\cos\\theta,\\ s_C\\sin\\theta\\}')} geeft ${tx('\\vec a_C = \\{(L - s_C)\\sin\\theta,\\ -s_C\\cos\\theta\\}\\,\\alpha')} op het ogenblik van stilstand.</p>
-      <p style="margin-top:10px"><b>Hoekversnelling <i>α</i> bij het begin van het schuiven, in functie van de plaats <i>d</i> van de persoon</b> (afstand vanaf A langs de ladder; <i>α</i> = 0: de ladder schuift niet; het bolletje is de gekozen <i>d</i>)</p>
+      <p>${tx(`${N1} > 0`)} en ${tx(`${N2} > 0`)}: de ladder blijft tegen de vloer en de muur. ${tx('\\mu > 0')}: een fysisch mogelijke wrijvingscoëfficiënt.</p>`;
+  else h = `<p>Met ${tx(`${N1} = m\\big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\big)`)} en ${tx('I_C = mL^2/12')} ingevuld, valt de massa <i>m</i> weg:</p>
+      <div class="kader">${v_(`\\mu = ${muForm5} = ${D(o0.mu)}`)}</div>
+      <p style="margin-top:10px"><b>Wrijvingscoëfficiënt <i>μ</i> in functie van de gemeten hoekversnelling <i>α</i></b> (het bolletje is de gekozen <i>α</i>)</p>
       <canvas class="gint" id="gint"></canvas>
-      <div class="slider"><div class="lab"><span>Plaats van de persoon <span class="i">d</span></span><b id="dval">${D(d)} m</b></div><input type="range" id="dsl" min="0" max="${L}" step="0.02" value="${d}"></div>
+      <div class="slider"><div class="lab"><span>Gemeten hoekversnelling <span class="i">α</span></span><b id="aval">${D(aG)} rad/s²</b></div><input type="range" id="asl" min="0.05" max="${(Math.floor(alMax() * 100) / 100).toFixed(2)}" step="0.01" value="${aG}"></div>
       <p id="res5">${res5()}</p>
-      <p class="noot">Staat de persoon niet in het midden, dan verschuift het massacentrum: ${tx('s_C = \\frac{m\\,L/2 + m_p\\,d}{M}')}, en met de stelling van Steiner is ${tx('I_C = \\frac{mL^2}{12} + m\\big(\\tfrac{L}{2} - s_C\\big)^2 + m_p\\big(d - s_C\\big)^2')} (zoals bij de halter in Voorbeeld 20.7). De ladder schuift enkel als ${tx('s_C\\cos\\theta > \\mu L\\sin\\theta')}, dus als de persoon hoger staat dan ${tx(`d_{kr} = ${D(dKr())}\\ \\mathrm{m}`)}.</p>
       <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
       <div class="eval"><span class="evaltag">eenheden controleren</span>
-        <p>In de teller van <i>α</i>: kg · m/s² · m = N·m; in de noemer: kg·m². Dus N·m/(kg·m²) = 1/s² = rad/s². In <i>N</i><sub>1</sub> = <i>M</i>(<i>g</i> − (<i>L</i>/2) cos <i>θ</i> <i>α</i>): m · rad/s² = m/s², net als <i>g</i>.</p></div>
+        <p>In de teller: m · m/s² en (m² · rad/s²): beide m²/s². In de noemer: m · m/s² = m²/s². <i>μ</i> is dus dimensieloos, zoals een wrijvingscoëfficiënt.</p></div>
       <div class="eval"><span class="evaltag">teken controleren</span>
-        <p><i>α</i> &gt; 0 (tegen de wijzers in) past bij een ladder die wegglijdt. Dan is <i>a<sub>Cx</sub></i> = ${D(o0.ax)} m/s² &gt; 0 (C gaat van de muur weg) en <i>a<sub>Cy</sub></i> = ${D(o0.ay)} m/s² &lt; 0 (C zakt): zo beweegt C ook in de animatie. <i>W</i> wijst naar links, tegen de glijsnelheid van A in.</p></div>
+        <p><i>μ</i> = ${D(o0.mu)} &gt; 0. <i>α</i> &gt; 0 (tegen de wijzers in) past bij een ladder die wegglijdt: <i>a<sub>Cx</sub></i> = ${D(o0.ax)} m/s² &gt; 0 (C gaat van de muur weg) en <i>a<sub>Cy</sub></i> = ${D(o0.ay)} m/s² &lt; 0 (C zakt), zoals in de animatie. <i>W</i> wijst naar links, tegen de glijsnelheid van A in.</p></div>
       <div class="eval"><span class="evaltag">grootteorde controleren</span>
-        <p><i>a<sub>C</sub></i> = ${D(L / 2 * o0.al)} m/s², ongeveer ${D(L / 2 * o0.al / g)} <i>g</i>: kleiner dan bij een vrije val, zoals te verwachten. <i>N</i><sub>1</sub> = ${D(o0.N1)} N is van de orde van het gewicht ${D(M * g)} N; de kleine wrijving ${D(o0.W)} N past bij <i>μ</i> = 0.0500.</p></div>
+        <p><i>μ</i> = ${D(o0.mu)} is een kleine wrijvingscoëfficiënt, wat past bij een natte vloer. <i>a<sub>C</sub></i> = ${D(L / 2 * AL0)} m/s² is kleiner dan <i>g</i>. <i>N</i><sub>1</sub> = ${D(o0.N1)} N is iets kleiner dan het gewicht ${D(ML * g)} N, omdat C naar beneden versnelt.</p></div>
+      <div class="eval"><span class="evaltag">oplossing invullen</span>
+        <p>Vul <i>μ</i> = ${D(o0.mu)} in en los dezelfde vergelijkingen op naar <i>α</i> (met <i>μ</i> gegeven):</p>
+        ${v_(`${al} = \\frac{\\frac{L}{2}\\big(\\cos\\theta - 2\\mu\\sin\\theta\\big)g}{\\frac{L^2}{12} + \\big(\\frac{L}{2}\\big)^2\\big(1 - 2\\mu\\sin\\theta\\cos\\theta\\big)} = ${D(alVan(o0.mu))}\\ \\mathrm{rad/s^2}`)}
+        <p>Dat is de gemeten hoekversnelling.</p></div>
       <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
-        <p>Verander de plaats <i>d</i> van de persoon met de schuifknop onder de grafiek.</p>
+        <p>Verander de gemeten hoekversnelling <i>α</i> met de schuifknop onder de grafiek.</p>
         <ul class="fa">
-          <li><b><i>d</i> groter</b> (persoon hoger): <i>α</i> groter. Het gewicht grijpt verder van A aan; daarom is een ladder gevaarlijker als je hoger staat.</li>
-          <li><b><i>μ</i> groter</b> (droge vloer): <i>α</i> kleiner; vanaf <i>μ</i> = 1/(2 tan <i>θ</i>) = ${D(1 / (2 * Math.tan(TH0)))} schuift de ladder met de persoon in C niet meer.</li>
-          <li><b><i>θ</i> groter</b> (steilere ladder): <i>α</i> kleiner, want cos <i>θ</i> − 2<i>μ</i> sin <i>θ</i> daalt.</li>
-          <li><b><i>L</i> groter</b>: <i>α</i> evenredig met 1/<i>L</i> (teller ∝ <i>L</i>, noemer ∝ <i>L</i>²), maar <i>a<sub>C</sub></i> = (<i>L</i>/2)<i>α</i> verandert niet.</li>
-          <li><b><i>m<sub>p</sub></i> groter</b> (persoon in C): <i>α</i> neemt licht toe, van ${D(opl(D0, MU, TH0, 0).al)} rad/s² zonder persoon naar ${D(opl(D0, MU, TH0, 1e6).al)} rad/s² als <i>m<sub>p</sub></i> ≫ <i>m</i>.</li>
+          <li><b><i>α</i> groter</b>: <i>μ</i> kleiner. Een ladder die sneller wegglijdt, wordt minder afgeremd door de vloer.</li>
+          <li><b><i>m</i> groter</b>: <i>μ</i> verandert niet, want <i>m</i> valt weg. De krachten <i>N</i><sub>1</sub>, <i>N</i><sub>2</sub> en <i>W</i> zijn wel evenredig met <i>m</i>.</li>
+          <li><b><i>θ</i> groter</b> (steilere ladder): voor dezelfde <i>α</i> hoort een kleinere <i>μ</i> (bij <i>θ</i> = 55.0° is <i>μ</i> = ${D(muNodig(AL0, 55 * Math.PI / 180))}).</li>
+          <li><b><i>L</i> groter</b>: voor dezelfde <i>α</i> hoort een kleinere <i>μ</i>: een langere ladder heeft een groter traagheidsmoment.</li>
         </ul></div>
       <div class="eval"><span class="evaltag">bijzondere gevallen</span>
-        <p><b><i>μ</i> = 0</b> (gladde vloer): <i>α</i> = <i>Mg</i>(<i>L</i>/2) cos <i>θ</i> / (<i>I<sub>C</sub></i> + <i>M</i>(<i>L</i>/2)²) = ${D(opl(D0, 0).al)} rad/s².</p>
-        <p><b><i>θ</i> → 90°</b> (rechtopstaande ladder): de teller wordt −2<i>μ</i> sin <i>θ</i> &lt; 0, dus de ladder schuift niet. De grens ligt bij <i>θ</i> = ${tx('\\operatorname{atan}\\big(1/(2\\mu)\\big)')} = ${D(Math.atan(1 / (2 * MU)) * 180 / Math.PI)}°.</p>
-        <p><b><i>m<sub>p</sub></i> = 0</b> (ladder zonder persoon): <i>M</i> = <i>m</i> en <i>α</i> = ${D(opl(D0, MU, TH0, 0).al)} rad/s².</p>
-        <p><b><i>d</i> → 0</b> (persoon onderaan): C zakt tot ${D(sC(0))} m van A; de ladder schuift niet, want <i>d</i> &lt; <i>d<sub>kr</sub></i> = ${D(dKr())} m.</p></div>`;
+        <p><b><i>α</i> → 0</b> (de ladder begint net te schuiven): <i>N</i><sub>1</sub> → <i>mg</i> en <i>μ</i> → cos <i>θ</i> / (2 sin <i>θ</i>) = 1/(2 tan <i>θ</i>) = ${D(1 / (2 * Math.tan(TH0)))}. Dat is de kleinste wrijvingscoëfficiënt waarbij de ladder in evenwicht kan blijven staan (statica).</p>
+        <p><b><i>μ</i> → 0</b> (gladde vloer): de hoekversnelling wordt maximaal, <i>α</i> = ${D(alMax())} rad/s². Een grotere <i>α</i> kan niet: dan zou <i>μ</i> &lt; 0 zijn.</p></div>`;
   el.innerHTML = h;
   if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
   const blokken = [...el.querySelectorAll('.eval')];
@@ -445,24 +453,25 @@ function stapInhoud() {
   });
   toon();
   // schuifknop onder de grafiek: ook de animatie en het VLD volgen
-  const s = $('dsl'); if (s) s.oninput = e => { d = +e.target.value; maakVal(); t = 0; zetTijd(); $('dval').textContent = `${D(d)} m`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
+  const s = $('asl'); if (s) s.oninput = e => { aG = +e.target.value; maakVal(); t = 0; zetTijd(); $('aval').textContent = `${D(aG)} rad/s²`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
   tekenInt();
 }
-// grafiek in de interpretatie: α bij het begin van het schuiven in functie van de plaats d van de persoon
+// grafiek in de interpretatie: wrijvingscoëfficiënt μ in functie van de gemeten hoekversnelling α
 function tekenInt() {
   if (stap !== 5) return;
-  TM1.grafiekIn($('gint'), [0, L], [0, 5], '$d$ [m]', '$\\alpha$ [rad/s²]', [
-    { f: x => Math.max(0, opl(x).al), kleur: KA, naam: 'hoekversnelling' }], d);
+  TM1.grafiekIn($('gint'), [0, 2], [0, 0.3], '$\\alpha$ [rad/s²]', '$\\mu$', [
+    { f: x => (x <= alMax() ? muNodig(x) : NaN), kleur: KW, naam: 'wrijvingscoëfficiënt' }], aG);
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && d !== D0) { d = D0; maakVal(); t = 0; zetTijd(); } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && aG !== AL0) { aG = AL0; maakVal(); t = 0; zetTijd(); } render(); });
 }
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+const SPLIT = 0.46;   // deel van het doek (zonder balk) voor de situatie
 // bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand (het begin van het schuiven)
 let vorigeStap = 0;
 function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
-function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc, SPLIT); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
 const playBtn = $('play');
 playBtn.onclick = () => { playing = !playing; if (playing && t >= Tanim()) t = 0; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
@@ -471,8 +480,9 @@ $('reset').onclick = () => { t = 0; drawScene(); zetTijd(); };
 const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, Tanim()) / Tanim() * 1000); $('tijdval').textContent = `${D(Math.min(t, Tanim()))} s`; };
 tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * Tanim(); $('tijdval').textContent = `${D(t)} s`; drawScene(); };
 sc.c.addEventListener('click', e => {
-  if (!raak.length || stap === 2) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  if (raak.some(q => Math.hypot(q.x - x, q.y - y) < q.r * 1.3)) { stap = 2; anim = null; licht = null; render(); }
+  if (!raak.length) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const q = raak.find(q => Math.hypot(q.x - x, q.y - y) < q.r * 1.3);
+  if (q && q.id !== gekozen) { gekozen = q.id; anim = null; licht = null; VB.reset(); render(); }   // verbinding per verbinding: klik op een loep
 });
 
 maakVal();

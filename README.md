@@ -82,12 +82,21 @@ grafieken, denkvragen).
   en wanneer ze volgt uit krachten (dynamica).
 - **Dynamica (vanaf hoofdstuk 19)**: de bediening (afspelen, opnieuw, knoppen om snelheid en versnellingen te tonen)
   staat in een balk tussen de situatie en het vrijlichaamsdiagram, niet eronder: `BALK = TM1.balkTussen(sc)` in `render()`,
-  de situatie getekend met `let H = (Hall - BALK) * 0.5` en `H += BALK` vóór het vrijlichaamsdiagram.
+  de situatie getekend met `let H = (Hall - BALK) * 0.5` en `H += BALK` vóór het vrijlichaamsdiagram. Een andere verdeling
+  (bv. 0.42) moet ook aan de balk doorgegeven worden: `TM1.balkTussen(sc, 0.42)`, anders valt de balk over de titel van het VLD.
   In de situatie altijd vinkjes om de snelheid en de versnelling te tonen (`TM1.vaKnoppen(['v', 'a', …])` en
   `TM1.vaPijlen(…)` in `gedeeld/tm1.js`); waar relevant ook de versnelling opgesplitst in *a*<sub>t</sub> en *a*<sub>n</sub>.
   Bij de vinkjes staat enkel het symbool (vector *v* en *a* met pijl, *a*<sub>t</sub>, *a*<sub>n</sub>), niet de woorden.
   De pijlen staan bij het laden uit.
   Het vergrootglas (loep op de verbindingen) verschijnt pas in stap 2, niet in stap 1.
+  **Verbindingen altijd lokaal bestuderen** (statica én dynamica): de loep toont per verbinding enkel een kort,
+  duidelijk doorgesneden stukje van het lichaam (zigzagsnede aan het vrije uiteinde) rond het contactpunt, niet het
+  hele lichaam. Elke proefbeweging (translatie ∥ x, ∥ y, rotatie) wordt per verbinding apart en lokaal getest, ook de
+  rotatie (bv. "rotatie rond A" en "rotatie rond B" als twee proeven), met het stukje dat rond dat contactpunt
+  verschuift of draait. **Verbinding per verbinding:** bij meerdere verbindingen staat in stap 2 op elke verbinding
+  een loep (de gekozen loep vol, de andere gestippeld); klikken op een loep kiest die verbinding. Het loepvenster, de
+  kaarttitel ("Verbinding A: …") en de proeventabel tonen dan enkel die ene verbinding.
+  Voorbeeld: h20-dynamica-star-lichaam/vb20-10-wegglijdende-ladder.html (`gekozen`, `loepCirkel`, `drawLoep`).
   Bij de overgang naar stap 2 (vrijmaken) stopt de animatie en springt ze naar de bestudeerde stand (bv. het
   ogenblik van het loslaten, het hoogste punt, de stand waarin het pakje begint te glijden): in de pagina een functie
   `naarBestudeerdeStand()` die `render()` oproept bij de overgang naar stap 2.
