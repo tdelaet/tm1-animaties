@@ -629,7 +629,7 @@ const muSlider = () => `<div class="slider"><div class="lab"><span>Wrijvingscoë
 
 function inhoud1() {
   const KADER = `<div class="kader">${vv(`${A_} = ${kl(KA, 'g\\,(\\sin\\alpha - \\mu\\cos\\alpha)\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')}`)}${vv(`L = \\frac{v_1^2 - v_0^2}{2\\,${AT_}} = \\frac{v_1^2 - v_0^2}{2g\\,(\\sin\\alpha - \\mu\\cos\\alpha)}`)}</div>`;
-  const COMP = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\alpha\\\\ -mg\\cos\\alpha\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`;
+  const COMP = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\alpha\\\\ -mg\\cos\\alpha\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`;
   if (stap === 1) return `<p>We maken de <b>bob, samen met de bemanning</b>, vrij als één puntmassa <i>m</i> = 400 kg: maak hem los van het ijs. Zo worden de krachten van het ijs op de bob externe krachten, die voorkomen in de bewegingsvergelijking.</p>
       <p class="noot">De bemanning beweegt mee met de bob; de krachten tussen de bemanning en de bob zijn interne krachten. Ga daarna naar stap 2 om de bob vrij te maken.</p>`;
   if (stap === 2) return '';   // de loep en de proeftabel volstaan
@@ -638,17 +638,19 @@ function inhoud1() {
       ${vv(COMP)}
       <p class="noot">De <i>x</i>-as wijst langs de helling naar beneden, de <i>y</i>-as loodrecht op de helling omhoog. De versnelling komt uit stap 2: de bob beweegt enkel langs de helling (een rechte baan).</p>
       <h4>Bijkomende vergelijking</h4>
-      <p><b>Wrijving.</b> De bob glijdt: ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}.</p>
+      <p><b>Wrijving</b> (de bob glijdt):</p>${vv(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}\\quad (W_r)`)}
       <h4>Voorwaarde uit de verbinding</h4>${vv(`${kl(KN, 'N')} \\ge 0`)}
-      <p class="noot">Samen met ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)} zijn dat drie vergelijkingen voor drie onbekenden: ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}; en één voorwaarde, ${tx(`${kl(KN, 'N')} \\ge 0`)}, om achteraf te controleren.</p>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>W<sub>r</sub></i>).<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>
       <p class="deelkop" style="border-top:1px solid var(--line);padding-top:10px;margin-top:14px">(b) De lengte van de helling</p>
       <p><b>Kinematica langs de helling.</b> Als <i>a</i> uit deelvraag (a) constant is (na te gaan in stap 4), beweegt de bob eenparig versneld. De snelheid gaat van <i>v</i><sub>0</sub> (na de duwstart) naar <i>v</i><sub>1</sub> over een afstand <i>L</i>, op een tijdstip <i>t</i><sub>1</sub>:</p>
       ${vv(`x(t) = x_0 + v_0\\,t + ${AT_}\\,\\frac{t^2}{2}, \\qquad v(t) = v_0 + ${AT_}\\,t, \\qquad x(t_1) = L, \\quad v(t_1) = v_1`)}
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met <i>a</i> uit deelvraag (a) en <i>x</i><sub>0</sub> = 0: twee vergelijkingen, <i>x</i>(<i>t</i><sub>1</sub>) = <i>L</i> en <i>v</i>(<i>t</i><sub>1</sub>) = <i>v</i><sub>1</sub>, voor twee onbekenden: <i>L</i> en <i>t</i><sub>1</sub>.</p>`;
+      <h4>Boekhouding</h4>
+      <p>Met <i>a</i> uit deelvraag (a) en <i>x</i><sub>0</sub> = 0:<br><b>Onbekenden</b> (twee): <i>L</i> en <i>t</i><sub>1</sub>.<br><b>Vergelijkingen</b> (twee): <i>x</i>(<i>t</i><sub>1</sub>) = <i>L</i> en <i>v</i>(<i>t</i><sub>1</sub>) = <i>v</i><sub>1</sub>.</p>`;
   if (stap === 4) return `${vv(COMP)}
-      <h4>(y)</h4>${vv(`${kl(KN, 'N')} = mg\\cos\\alpha \\qquad\\Rightarrow\\qquad ${kl(KW, 'W')} = \\mu\\,mg\\cos\\alpha`)}
-      <h4>(x)</h4>${vv(`${kl(KG, 'mg\\sin\\alpha')} - ${kl(KW, '\\mu\\,mg\\cos\\alpha')} = m\\,${AT_} \\qquad\\Rightarrow\\qquad ${AT_} = g\\,(\\sin\\alpha - \\mu\\cos\\alpha)`)}
+      <h4>(<i>T<sub>y</sub></i>) en (<i>W<sub>r</sub></i>)</h4>${vv(`${kl(KN, 'N')} = mg\\cos\\alpha \\qquad\\Rightarrow\\qquad ${kl(KW, 'W')} = \\mu\\,mg\\cos\\alpha`)}
+      <h4>(<i>T<sub>x</sub></i>)</h4>${vv(`${kl(KG, 'mg\\sin\\alpha')} - ${kl(KW, '\\mu\\,mg\\cos\\alpha')} = m\\,${AT_} \\qquad\\Rightarrow\\qquad ${AT_} = g\\,(\\sin\\alpha - \\mu\\cos\\alpha)`)}
       <h4>(a) De versnelling</h4>
       ${vv(`${A_} = ${AT_}${kl(KA, '\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')} = ${kl(KA, 'g\\,(\\sin\\alpha - \\mu\\cos\\alpha)\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')} = ${kl(KA, '\\begin{Bmatrix}1.43\\\\ 0\\end{Bmatrix}')}\\ \\text{m/s}^2`)}
       <h4>(b) De lengte van de helling</h4>
@@ -696,7 +698,7 @@ function inhoud2() {
   const AT_ = kl(KA, 'a_t');   // in de bocht: tangentiële versnelling
   const BE = `\\beta = \\operatorname{atan}\\frac{v^2}{g\\,R}`, AT = `${AT_} = -\\mu\\sqrt{g^2 + \\left(\\frac{v^2}{R}\\right)^2}`;
   const KADER = `<div class="kader">${vv(BE)}${vv(AT)}</div>`;
-  const COMP = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\sin\\beta\\\\ N\\cos\\beta\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_t\\\\ v^2/R\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`;
+  const COMP = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\sin\\beta\\\\ N\\cos\\beta\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_t\\\\ v^2/R\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`;
   if (stap === 1) return `<p>We maken opnieuw de <b>bob, samen met de bemanning</b>, vrij als één puntmassa <i>m</i> = 400 kg: maak hem los van de ijswand. Zo worden de krachten van het ijs op de bob externe krachten, die voorkomen in de bewegingsvergelijking.</p>
       <p class="noot">We bekijken de bob in de bocht, op het ogenblik waarop hij een snelheid <i>v</i> heeft. Omdat hij maar langzaam zakt, beschrijft hij dan bij benadering een horizontale cirkel met straal <i>R</i>. Ga daarna naar stap 2 om de bob vrij te maken.</p>`;
   if (stap === 2) return '';   // de loep en de proeftabel volstaan
@@ -704,15 +706,17 @@ function inhoud2() {
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Kinematica: natuurlijke componenten.</b> De bob beschrijft bij benadering een horizontale cirkel met straal <i>R</i> (hij zakt maar langzaam). We kiezen de assen volgens de natuurlijke componenten: de <b><i>x</i>-as langs de baan</b>, in de zin van de snelheid (${tx('\\vec e_t')}); de <b><i>y</i>-as horizontaal naar het kromtemiddelpunt</b> (${tx('\\vec e_n')}); de <b><i>z</i>-as verticaal omhoog</b> (${tx('\\vec e_b')}). Dan is</p>
       ${vv(`${A_} = ${AT_}\\,\\vec e_t + \\frac{v^2}{R}\\,\\vec e_n = ${AT_}${kl(KA, '\\begin{Bmatrix}1\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KA, '\\frac{v^2}{R}\\begin{Bmatrix}0\\\\ 1\\\\ 0\\end{Bmatrix}')}`)}
-      <p><b>Wrijving: de bob glijdt.</b> Wrijving, tegengesteld aan de bewegingsrichting (de <i>x</i>-as):</p>${vv(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}
+      <p><b>Wrijving: de bob glijdt.</b> Wrijving, tegengesteld aan de bewegingsrichting (de <i>x</i>-as):</p>${vv(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}\\quad (W_r)`)}
       <h4>Voorwaarde uit de verbinding</h4>${vv(`${kl(KN, 'N')} \\ge 0`)}
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
       <h4>Bewegingsvergelijking in componenten</h4>${vv(COMP)}
-      <p class="noot">In deze assen ligt de wrijving volledig langs <i>x</i>, en liggen de normaalkracht, het gewicht en de normaalversnelling in het <i>yz</i>-vlak. Samen met <i>W</i> = <i>μN</i> zijn dat vier vergelijkingen voor de onbekenden <i>β</i>, <i>N</i>, <i>W</i> en <i>a<sub>t</sub></i>.</p>`;
+      <p class="noot">In deze assen ligt de wrijving volledig langs <i>x</i>, en liggen de normaalkracht, het gewicht en de normaalversnelling in het <i>yz</i>-vlak.</p>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (vier): <i>β</i>, ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}.<br><b>Vergelijkingen</b> (vier): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>), (<i>T<sub>z</sub></i>) en (<i>W<sub>r</sub></i>).<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>`;
   if (stap === 4) return `${vv(COMP)}
-      <h4>(a) (y) en (z): de hoek β</h4>
+      <h4>(a) (<i>T<sub>y</sub></i>) en (<i>T<sub>z</sub></i>): de hoek β</h4>
       ${vv(`\\tan\\beta = \\frac{v^2}{g\\,R}`)}
-      <h4>(b) (y)² + (z)² en (x): de vertraging</h4>
+      <h4>(b) (<i>T<sub>y</sub></i>)² + (<i>T<sub>z</sub></i>)², (<i>T<sub>x</sub></i>) en (<i>W<sub>r</sub></i>): de vertraging</h4>
       ${vv(`${kl(KN, 'N')} = m\\sqrt{g^2 + \\left(\\frac{v^2}{R}\\right)^2}`)}
       ${vv(`m\\,${AT_} = -\\mu\\,${kl(KN, 'N')} \\qquad\\Rightarrow\\qquad ${AT}`)}
       ${KADER}

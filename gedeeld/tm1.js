@@ -281,7 +281,7 @@
     blok.innerHTML = `<h3 style="margin:16px 0 4px">${cfg.titel || 'Versnelling'}</h3>${cfg.intro ? `<p class="noot" style="margin:2px 0 6px">${cfg.intro}</p>` : ''}<canvas style="width:100%;height:${cfg.hoogte || 210}px;display:block;touch-action:pan-y;cursor:default"></canvas><table class="proef"></table>`;
     cfg.na.insertAdjacentElement('afterend', blok);
     const G = setup(blok.querySelector('canvas')), tab = blok.querySelector('table');
-    let anim = null, licht = null, zicht = false; const gezien = {};
+    let anim = null, licht = null, zicht = false; const gezien = {}, KANTEL_T = 1.8;   // KANTEL_T: duur van het kantelen (cfg.kantel) in s
     // star lichaam (cfg.lichaam = { naam, punt, rij: { uit, kop } }): de vragen gaan over de snelheid van het punt (bv. het
     // massacentrum C) en er komt een derde vraag bij over de hoeksnelheid van het lichaam (→ hoekversnelling α)
     const LB = cfg.lichaam, vVan = LB ? ` van ${LB.punt}` : '';
@@ -295,7 +295,7 @@
     function tabel() {
       tab.innerHTML = VRAGEN.map(([id, t]) => `<tr><td><button data-v="${id}">▶ bekijk</button></td><td>${t}</td><td>${gezien[id] ? `<span class="uit vrij">✓</span> ${cfg.rijen[id].uit}` : '<span class="uit nog">nog niet bekeken</span>'}</td></tr>`).join('');
       tab.querySelectorAll('button').forEach(b => b.onclick = () => {
-        const id = b.dataset.v; gezien[id] = true; licht = id; anim = { id, t: 0, T: 3 };
+        const id = b.dataset.v; gezien[id] = true; licht = id; anim = { id, t: 0, T: 3 + (cfg.kantel ? KANTEL_T + 0.4 : 0) };
         if (cfg.bijKlik) cfg.bijKlik();
         let last = null; const f = ts => { if (!anim) return; if (last !== null) anim.t += Math.min((ts - last) / 1000, 0.05); last = ts;
           if (anim.t >= anim.T) anim = null; teken(); if (cfg.tik) cfg.tik(); if (anim) requestAnimationFrame(f); };
@@ -379,24 +379,40 @@
           ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(q.x, q.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); };
         // LB.teken(ctx, q, f, alfa, o, Rp): eigen tekening van het lichaam (bv. een ladder), met q het punt op de cirkel
         const lichaam = LB ? (LB.teken ? (c, x, y, f, alfa) => LB.teken(ctx, P(f), f, alfa, o, Rp) : (c, x, y, f, alfa) => staaf(f, alfa)) : blokje;
+        // kantel (bij 'rust' met een eigen lichaam): na een klik eerst het lichaam zien kantelen vanuit rust (constante α: hoek ∝ t²),
+        // daarna terug naar de beginstand voor de analyse met de pijlen
+        if (cfg.kantel && LB && anim && anim.t < KANTEL_T + 0.4) {
+          const fK = f0 + 2.4 * d * Math.min(anim.t / KANTEL_T, 1) ** 2;
+          lichaam(ctx, 0, 0, f0, 0.25); lichaam(ctx, 0, 0, fK, 1);
+          if (cfg.hulpDuidelijk) { ctx.save(); ctx.strokeStyle = '#4d7aa6'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(o.x, o.y, Rp, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+          ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+          const qK = P(fK); label(ctx, LB.punt, '', qK.x - 4, qK.y - 10, C.ink, { vec: false, size: 13 });
+          formule(ctx, cfg.kantelTekst || 'het lichaam begint te draaien vanuit rust', W / 2, 18, { align: 'center', color: C.ink, size: 13 });
+          return;
+        }
         if (cfg.spoor !== false) for (const k of ks) { const f = f0 + k * d, q = P(f), t = T(f); lichaam(ctx, q.x, q.y, f, 0.25); snel(ctx, q.x, q.y, t.x, t.y, Lv * vRel(k) * (gr === 'rust' ? 1 : 1), 0.35, false); }
         const fNu = gr === 'rust' || cfg.vooruit ? f0 : f0 - (1 - u) * d, q = P(fNu), t = T(fNu);
         const vn = cfg.vNaast ? { x: (q.x - o.x) / Rp * cfg.vNaast, y: (q.y - o.y) / Rp * cfg.vNaast } : { x: 0, y: 0 };   // vNaast: v iets naar buiten, naast a_t vanuit het punt
-        lichaam(ctx, q.x, q.y, fNu, 1); snel(ctx, q.x + vn.x, q.y + vn.y, t.x, t.y, gr === 'rust' ? 0 : Lv * vRel(cfg.vooruit ? 0 : -(1 - u)), 1, true);
+        lichaam(ctx, q.x, q.y, fNu, 1);
+        if (cfg.hulpDuidelijk) {   // hulpDuidelijk: cirkel en middelpunt nog eens, donkerder, vóór het (eigen getekende) lichaam
+          ctx.save(); ctx.strokeStyle = '#4d7aa6'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(o.x, o.y, Rp, 0, onder ? Math.PI : 2 * Math.PI); ctx.stroke();
+          ctx.setLineDash([]); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+        snel(ctx, q.x + vn.x, q.y + vn.y, t.x, t.y, gr === 'rust' ? 0 : Lv * vRel(cfg.vooruit ? 0 : -(1 - u)), 1, true);
         if (LB) label(ctx, LB.punt, '', q.x - 4, q.y - 10, C.ink, { vec: false, size: 13 });
         if (LB && (id === 'rotatie' || gezien.rotatie)) {   // hoekversnelling van het lichaam rond het middelpunt
           const za = LB.alfaZin || zin;   // α kan tegengesteld aan de beweging zijn (vertragende rotatie)
           const m = LB.alfaRond === 'punt' ? q : o, ra = LB.alfaRond === 'punt' ? 0.3 * Rp : 0.42 * Rp;   // alfaRond 'punt': boog rond het punt zelf (het lichaam draait niet rond het middelpunt)
           const a0 = LB.alfaA0 ?? Math.PI * 0.08, e = boogPijl(ctx, m.x, m.y, ra, za > 0 ? a0 : a0 + 0.9, za > 0 ? a0 + 0.9 : a0, KA, { dubbel: true, w: 1.8 });
           if (e) label(ctx, 'α', '', e.x - 18, e.y + 6, KA, { size: 14 });
-          if (gr === 'rust') formule(ctx, '$\\omega = 0$', LB.alfaRond === 'punt' ? m.x - 22 : o.x - 10, LB.alfaRond === 'punt' ? m.y - 10 : o.y - 14, { align: 'right', color: C.ink, size: 12 });
+          if (gr === 'rust') { const pl = LB.omegaPlek ? LB.omegaPlek(o, q, Rp) : { x: LB.alfaRond === 'punt' ? m.x - 22 : o.x - 10, y: LB.alfaRond === 'punt' ? m.y - 10 : o.y - 14, align: 'right' };   // omegaPlek: eigen plaats voor "ω = 0"
+            formule(ctx, '$\\omega = 0$', pl.x, pl.y, { align: pl.align || 'right', color: C.ink, size: 12 }); }
         }
         const links = q.x < o.x;
         if (gr === 'rust') formule(ctx, '$v = 0$', q.x + (links ? -14 : 14), q.y - 22, { align: links ? 'right' : 'left', color: C.ink, size: 12 });
         if (toonN) {
           const nx = (o.x - q.x) / Rp, ny = (o.y - q.y) / Rp;
-          ctx.save(); ctx.strokeStyle = '#9aa1a9'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.restore();
-          if (cfg.straal) label(ctx, cfg.straal, '', (q.x + o.x) / 2 - 14 * ny, (q.y + o.y) / 2 + 14 * nx + 4, '#4f5862', { vec: false, size: 13 });
+          ctx.save(); ctx.strokeStyle = cfg.hulpDuidelijk ? '#4d7aa6' : '#9aa1a9'; ctx.lineWidth = cfg.hulpDuidelijk ? 2 : 1; ctx.setLineDash(cfg.hulpDuidelijk ? [6, 4] : [4, 3]); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.restore();
+          if (cfg.straal) label(ctx, cfg.straal, '', (q.x + o.x) / 2 - 14 * ny, (q.y + o.y) / 2 + 14 * nx + 4, cfg.hulpDuidelijk ? '#2f5b85' : '#4f5862', { vec: false, size: 13 });
           if (gr === 'rust') formule(ctx, '$a_n = 0$', q.x + (links ? -14 : 14), q.y - 22 + 15, { align: links ? 'right' : 'left', color: KA, size: 12 });
           else if (dubbel(ctx, q.x + nx * 10, q.y + ny * 10, q.x + nx * (10 + 0.5 * Rp), q.y + ny * (10 + 0.5 * Rp))) label(ctx, 'a', 'n', q.x + nx * (10 + 0.62 * Rp) + 8, q.y + ny * (10 + 0.62 * Rp) + 4 + (LB && Math.abs(ny) < 0.3 ? 22 : 0), KA, { size: 14 });   // star lichaam, horizontale a_n: label onder de pijl
         }

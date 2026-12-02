@@ -388,7 +388,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const F_ = kl(KV, '\\vec F_v'), N_ = kl(KN, '\\vec N'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a');
   // bewegingsvergelijking in componenten, net na het loslaten (v = 0, dus a_n = 0), in het gekozen assenstelsel
-  const COMP = `${kl(KV, '\\begin{Bmatrix}F_v\\sin(\\theta/2)\\\\ F_v\\cos(\\theta/2)\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\cos\\theta\\\\ -mg\\sin\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_t\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`;
+  const COMP = `${kl(KV, '\\begin{Bmatrix}F_v\\sin(\\theta/2)\\\\ F_v\\cos(\\theta/2)\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\cos\\theta\\\\ -mg\\sin\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_t\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`;
   const NN = `${kl(KN, 'N')} = ${kl(KG, 'mg\\sin\\theta')} - ${kl(KV, 'k\\,r\\,\\big(2\\cos(\\theta/2) - 1\\big)\\cos(\\theta/2)')}`;
   // bijdrage van het gewicht (groen) en van de veer (paars), in de kleuren van de krachten
   const AT = `a_t = ${kl(KG, 'g\\cos\\theta')} + ${kl(KV, '\\frac{k\\,r}{m}\\,\\big(2\\cos(\\theta/2) - 1\\big)\\sin(\\theta/2)')}`;
@@ -400,14 +400,16 @@ function stapInhoud() {
       ${v(COMP)}
       <p class="noot">De <i>x</i>-as wijst langs de geleiding, in de zin waarin de massa vertrekt; de <i>y</i>-as naar O. De versnelling komt uit stap 2: een cirkel met straal <i>r</i>, en net na het loslaten is <i>v</i> = 0, dus ${tx(`${kl(KA, 'a_n')} = v^2/r = 0`)}; enkel ${tx(kl(KA, 'a_t'))} blijft over.</p>
       <h4>Bijkomende vergelijking</h4>
-      <p><b>Veerwet en meetkunde.</b> ${tx(`${kl(KV, 'F_v')} = k\\,(\\ell - \\ell_0) = k\\,\\big(2r\\cos(\\theta/2) - r\\big)`)}</p>
+      <p><b>Veerwet en meetkunde:</b></p>${v(`${kl(KV, 'F_v')} = k\\,(\\ell - \\ell_0) = k\\,\\big(2r\\cos(\\theta/2) - r\\big)\\quad (V)`)}
       <h4>Voorwaarde uit de verbinding</h4>
       <p class="noot">De massa zit in een gesloten geleiding: die kan naar O toe en van O weg duwen, dus <i>N</i> mag beide tekens hebben. Er is geen voorwaarde om te controleren.</p>
-      <p class="noot">Drie vergelijkingen, (x), (y) en de veerwet, voor drie onbekenden: ${tx(kl(KV, 'F_v'))}, ${tx(kl(KA, 'a_t'))} en ${tx(kl(KN, 'N'))}. Door de keuze van de assen bevat (x) enkel de onbekende <i>a<sub>t</sub></i> (met <i>F<sub>v</sub></i> uit de veerwet) en (y) enkel <i>N</i>.</p>`;
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${tx(kl(KV, 'F_v'))}, ${tx(kl(KA, 'a_t'))} en ${tx(kl(KN, 'N'))}.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>V</i>).</p>
+      <p class="noot">Door de keuze van de assen bevat (<i>T<sub>x</sub></i>) enkel de onbekende <i>a<sub>t</sub></i> (met <i>F<sub>v</sub></i> uit (<i>V</i>)) en (<i>T<sub>y</sub></i>) enkel <i>N</i>.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      <h4>x-component (langs de geleiding)</h4>${v(`m\\,a_t = ${kl(KV, 'F_v\\sin(\\theta/2)')} + ${kl(KG, 'mg\\cos\\theta')}`)}
-      <h4>y-component (naar O)</h4>${v(`${kl(KV, 'F_v\\cos(\\theta/2)')} + ${kl(KN, 'N')} - ${kl(KG, 'mg\\sin\\theta')} = 0 \\;\\Rightarrow\\; ${kl(KN, 'N')} = ${kl(KG, 'mg\\sin\\theta')} - ${kl(KV, 'F_v\\cos(\\theta/2)')}`)}
-      <p>Met ${tx(`${kl(KV, 'F_v')} = k\\,r\\,\\big(2\\cos(\\theta/2) - 1\\big)`)}:</p>
+      <h4>(<i>T<sub>x</sub></i>) (langs de geleiding)</h4>${v(`m\\,a_t = ${kl(KV, 'F_v\\sin(\\theta/2)')} + ${kl(KG, 'mg\\cos\\theta')}`)}
+      <h4>(<i>T<sub>y</sub></i>) (naar O)</h4>${v(`${kl(KV, 'F_v\\cos(\\theta/2)')} + ${kl(KN, 'N')} - ${kl(KG, 'mg\\sin\\theta')} = 0 \\;\\Rightarrow\\; ${kl(KN, 'N')} = ${kl(KG, 'mg\\sin\\theta')} - ${kl(KV, 'F_v\\cos(\\theta/2)')}`)}
+      <p>Met (<i>V</i>): ${tx(`${kl(KV, 'F_v')} = k\\,r\\,\\big(2\\cos(\\theta/2) - 1\\big)`)}:</p>
       <div class="kader">${v(`\\begin{aligned}${AT.replace(' = ', ' &= ')} \\\\ &= ${kl(KG, '8.66\\ \\text{m/s}^2')} + ${kl(KV, '3.01\\ \\text{m/s}^2')} = 11.7\\ \\text{m/s}^2\\end{aligned}`)}${v(`\\begin{aligned}${NN.replace(' = ', ' &= ')} \\\\ &= ${kl(KG, '2.00\\ \\text{N}')} - ${kl(KV, '4.50\\ \\text{N}')} = -2.50\\ \\text{N}\\end{aligned}`)}
         <p class="noot" style="margin:2px 0 0">Getalwaarden bij <i>θ</i> = 30.0°.</p></div>
       <p class="noot"><i>N</i> is negatief: de geleiding duwt de massa niet naar O, maar naar buiten, met een kracht van 2.50 N.</p>

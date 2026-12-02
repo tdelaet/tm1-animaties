@@ -403,7 +403,8 @@ function stapInhoud() {
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const R_ = kl(KR, '\\vec R_L'), ML = kl(KR, '\\vec M_L'), G_ = kl(KG, '\\vec G'), M_ = kl(KM, '\\vec M'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
-  const XYZ = '\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}';
+  const TXYZ = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}', RXYZ = '\\quad \\begin{matrix}(R_x)\\\\ (R_y)\\\\ (R_z)\\end{matrix}';
+  const L_ = (a, i) => `(<i>${a}<sub>${i}</sub></i>)`;   // label van een vergelijking in de tekst, bv. (T_x)
   const RV = kl(KR, '\\begin{Bmatrix}R_x\\\\ R_y\\\\ R_z\\end{Bmatrix}'), MV = kl(KR, '\\begin{Bmatrix}M_{Lx}\\\\ M_{Ly}\\\\ 0\\end{Bmatrix}');
   const GV = kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -mg\\end{Bmatrix}'), MKV = kl(KM, '\\begin{Bmatrix}0\\\\ 0\\\\ M\\end{Bmatrix}');
   const w1 = AL * T1, th1 = 0.5 * AL * T1 * T1;
@@ -413,18 +414,19 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om het wiel vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep, de proeftabel en het blok "versnelling" volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v(`${R_} + ${G_} = m${A_}`)}
-      ${v(`${RV} + ${GV} = m${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}')}${XYZ}`)}
+      ${v(`${RV} + ${GV} = m${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}')}${TXYZ}`)}
       <p class="noot">De versnelling komt uit stap 2: C ligt op de vaste as en staat stil, dus ${tx(`${A_} = \\vec 0`)}.</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`${M_} + ${ML} = I_{Cz}\\,${AL_}`)}
-      ${v(`${MKV} + ${MV} = I_{Cz}${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ \\alpha\\end{Bmatrix}')}${XYZ}`)}
+      ${v(`${MKV} + ${MV} = I_{Cz}${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ \\alpha\\end{Bmatrix}')}${RXYZ}`)}
       <p class="noot">Uit stap 2: de as kantelt niet, dus ${tx(`${kl(KA, '\\alpha_x')} = ${kl(KA, '\\alpha_y')} = 0`)} en ${tx(`${AL_} = ${al}\\,\\vec e_z`)}. De lagerkracht en het gewicht grijpen aan in C, op de as, en leveren geen moment rond C. De lagering is wrijvingsloos: geen moment volgens <i>z</i>.</p>
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Massa en traagheidsmoment.</b> De holle cilinder is een volle cilinder met straal <i>R</i> = 0.250 m min een volle cilinder met straal <i>r</i> = 0.150 m. Een volle cilinder is een stapel dunne schijven (Tabel 20.1): ${tx('m = \\rho\\pi R^2 H')} en ${tx('I_{Cz} = \\frac{1}{2}mR^2 = \\frac{1}{2}\\rho\\pi R^4 H')}. Dus:</p>
       ${v('m = \\rho\\pi\\,(R^2 - r^2)\\,H \\qquad I_{Cz} = \\tfrac{1}{2}\\,\\rho\\pi\\,(R^4 - r^4)\\,H')}
       <p><b>Voorwaarde uit de verbinding:</b> geen.</p>
-      <p class="noot">Zes vergelijkingen voor zes onbekenden: ${tx(kl(KR, 'R_x'))}, ${tx(kl(KR, 'R_y'))}, ${tx(kl(KR, 'R_z'))}, ${tx(kl(KR, 'M_{Lx}'))}, ${tx(kl(KR, 'M_{Ly}'))} en ${tx(al)}.</p>`;
-  else if (stap === 4) h = `<h4>Translatie en rotatie (x) en (y)</h4>${v(`${kl(KR, 'R_x')} = ${kl(KR, 'R_y')} = 0, \\quad ${kl(KR, 'R_z')} = mg, \\quad ${kl(KR, 'M_{Lx}')} = ${kl(KR, 'M_{Ly}')} = 0`)}
-      <h4>Rotatie (z)</h4>${v(`${al} = \\frac{M}{I_{Cz}}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (zes): ${tx(kl(KR, 'R_x'))}, ${tx(kl(KR, 'R_y'))}, ${tx(kl(KR, 'R_z'))}, ${tx(kl(KR, 'M_{Lx}'))}, ${tx(kl(KR, 'M_{Ly}'))} en ${tx(al)}.<br><b>Vergelijkingen</b> (zes): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('T', 'z')}, ${L_('R', 'x')}, ${L_('R', 'y')} en ${L_('R', 'z')}.</p>`;
+  else if (stap === 4) h = `<h4>${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('T', 'z')}, ${L_('R', 'x')} en ${L_('R', 'y')}</h4>${v(`${kl(KR, 'R_x')} = ${kl(KR, 'R_y')} = 0, \\quad ${kl(KR, 'R_z')} = mg, \\quad ${kl(KR, 'M_{Lx}')} = ${kl(KR, 'M_{Ly}')} = 0`)}
+      <h4>${L_('R', 'z')}</h4>${v(`${al} = \\frac{M}{I_{Cz}}`)}
       <p class="noot">Met ${tx(`m = ${D(MASSA)}\\ \\mathrm{kg}`)} en ${tx(`I_{Cz} = ${D(IC)}\\ \\mathrm{kg\\,m^2}`)}:</p>
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= \\frac{M}{I_{Cz}}\\,\\vec e_z = ${D(AL)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${kl(KR, 'R_z')} &= mg = ${D(MASSA * g / 1000)}\\ \\mathrm{kN} \\end{aligned}`)}</div>
       <h4>Eenparig versnelde rotatie vanuit rust</h4>

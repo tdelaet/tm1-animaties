@@ -296,11 +296,12 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om het blok vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (blok, hoogste punt)</h4>${v(`${S_} + ${G_} = m${A_}`)}
-      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      ${v(`${COMP}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
       <p class="noot">De versnelling komt uit stap 2: in het hoogste punt, met (bij benadering) een constante grootte van de snelheid, is ${tx(`${kl(C.at, 'a_t')} = 0`)} en ${tx(`${kl(C.an, 'a_n')} = l\\,\\omega^2`)}, naar O (volgens +<i>y</i>).</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KS, 'S')} \\ge 0`)}
-      <p class="noot">De (x)-vergelijking is identiek nul (0 = 0). Er blijft één vergelijking, (y), met twee grootheden die we niet kennen: de spankracht ${tx(kl(KS, 'S'))} en de hoeksnelheid <i>ω</i>. De voorwaarde ${tx(`${kl(KS, 'S')} \\ge 0`)} bepaalt de kleinste <i>ω</i> waarbij het touw gespannen blijft.</p>`;
-  else if (stap === 4) h = `${v(`${kl(KS, 'S')} + mg = m\\,l\\,\\omega^2 \\;\\Rightarrow\\; ${kl(KS, 'S')} = m\\,(l\\,\\omega^2 - g)`)}
+      <h4>Boekhouding</h4>
+      <p>(<i>T<sub>x</sub></i>) is identiek nul (0 = 0).<br><b>Onbekenden</b> (twee): de spankracht ${tx(kl(KS, 'S'))} en de hoeksnelheid <i>ω</i>.<br><b>Vergelijkingen</b> (één): (<i>T<sub>y</sub></i>).<br>Eén vergelijking te weinig: de voorwaarde ${tx(`${kl(KS, 'S')} \\ge 0`)} bepaalt de kleinste <i>ω</i> waarbij het touw gespannen blijft.</p>`;
+  else if (stap === 4) h = `<h4>(<i>T<sub>y</sub></i>)</h4>${v(`${kl(KS, 'S')} + mg = m\\,l\\,\\omega^2 \\;\\Rightarrow\\; ${kl(KS, 'S')} = m\\,(l\\,\\omega^2 - g)`)}
       <p>Hoe trager het blok draait, hoe kleiner de touwkracht. De minimale snelheid wordt bereikt als de spankracht in het touw nul wordt (met <span data-tex="${kl(KS, 'S')} \\ge 0"></span>):</p>
       <div class="kader">${v(`${kl(KS, 'S')} = 0 \\;\\Rightarrow\\; \\omega_\\text{min} = \\sqrt{\\frac{g}{l}}, \\qquad v_\\text{min} = l\\,\\omega_\\text{min} = \\sqrt{g\\,l}`)}</div>
       <p class="noot">Met de illustratiewaarde <i>l</i> = 1.00 m: <i>ω</i><sub>min</sub> = √10 = 3.16 rad/s en <i>v</i><sub>min</sub> = 3.16 m/s.</p>`;

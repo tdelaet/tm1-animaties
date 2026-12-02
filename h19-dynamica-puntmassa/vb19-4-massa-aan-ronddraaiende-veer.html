@@ -314,15 +314,16 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om de massa vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (massa)</h4>${v(`${F_} + ${R_} + ${G_} = m${A_}`)}
-      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
+      ${v(`${COMP}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`)}
       <p class="noot">De versnelling komt uit stap 2: een horizontale cirkel met straal <i>l</i> aan constante <i>ω</i>, dus ${tx(`${kl(C.at, 'a_t')} = 0`)} en ${tx(`${kl(C.an, 'a_n')} = l\\,\\omega^2`)}, naar O (volgens <i>x</i>).</p>
       <h4>Bijkomende vergelijking</h4>
-      <p><b>Veerwet.</b> ${tx(`${kl(KV, 'F_v')} = k\\,(l - l_0)`)}</p>
+      <p><b>Veerwet:</b></p>${v(`${kl(KV, 'F_v')} = k\\,(l - l_0)\\quad (V)`)}
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
-      <p class="noot">De (z)-vergelijking is identiek nul (0 = 0). Er blijven drie vergelijkingen, (x), (y) en de veerwet, voor drie onbekenden: ${tx(kl(KV, 'F_v'))}, ${tx(kl(KR, 'R'))} en de lengte <i>l</i>; en één voorwaarde, ${tx(`${kl(KR, 'R')} \\ge 0`)}, om achteraf te controleren.</p>`;
+      <h4>Boekhouding</h4>
+      <p>(<i>T<sub>z</sub></i>) is identiek nul (0 = 0).<br><b>Onbekenden</b> (drie): ${tx(kl(KV, 'F_v'))}, ${tx(kl(KR, 'R'))} en de lengte <i>l</i>.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>V</i>).<br>De voorwaarde ${tx(`${kl(KR, 'R')} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      <h4>y-component</h4>${v(`${kl(KR, 'R')} = mg = 2.00\\ \\text{kg}\\cdot 10.0\\ \\text{m/s}^2 = 20.0\\ \\text{N}`)}
-      <h4>x-component, met de veerwet</h4>${v(`${kl(KV, 'F_v')} = m\\,l\\,\\omega^2 \\;\\Rightarrow\\; k\\,(l - l_0) = m\\,l\\,\\omega^2`)}
+      <h4>(<i>T<sub>y</sub></i>)</h4>${v(`${kl(KR, 'R')} = mg = 2.00\\ \\text{kg}\\cdot 10.0\\ \\text{m/s}^2 = 20.0\\ \\text{N}`)}
+      <h4>(<i>T<sub>x</sub></i>), met (<i>V</i>)</h4>${v(`${kl(KV, 'F_v')} = m\\,l\\,\\omega^2 \\;\\Rightarrow\\; k\\,(l - l_0) = m\\,l\\,\\omega^2`)}
       <div class="kader">${v(`l = \\frac{k\\,l_0}{k - m\\,\\omega^2} = \\frac{120\\ \\text{N/m}\\cdot 0.500\\ \\text{m}}{120\\ \\text{N/m} - 2.00\\ \\text{kg}\\cdot(2.00\\ \\text{rad/s})^2} = 0.536\\ \\text{m}`)}</div>
       <p class="noot">De veerkracht is dan ${tx(`${kl(KV, 'F_v')} = k\\,(l - l_0) = 120\\ \\text{N/m}\\cdot 0.0357\\ \\text{m} = 4.29\\ \\text{N}`)}.</p>`;
   else h = `<div class="kader">${v(`l = \\frac{k\\,l_0}{k - m\\,\\omega^2}, \\qquad ${kl(KR, 'R')} = mg`)}</div>

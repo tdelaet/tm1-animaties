@@ -393,21 +393,22 @@ function stapInhoud() {
   const N_ = kl(KN, '\\vec N'), W_ = kl(KW, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_n');
   // symbolische oplossing (stap 4), ook het vertrekpunt van de interpretatie (stap 5)
   const TH = '\\theta = \\operatorname{acos}\\left(\\frac{\\mu\\,v_\\text{band}^2}{g\\,R\\,\\sqrt{\\mu^2 + 1}}\\right) - \\operatorname{atan}\\frac{1}{\\mu}';
-  const COMP = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-\\mu N\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -v_\\text{band}^2/R\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`;
+  const COMP = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-\\mu N\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -v_\\text{band}^2/R\\end{Bmatrix}')}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`;
   let h = '';
   if (stap === 1) h = `<p>We maken het <b>pakje</b> vrij, als een puntmassa <i>m</i>: maak het los van de band. Zo worden de krachten van de band op het pakje externe krachten, die voorkomen in de bewegingsvergelijking.</p>
       <p class="noot">We bestuderen het pakje op de trommel, in de stand <i>θ</i> waar het net begint te glijden. Ga daarna naar stap 2 om het pakje vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (pakje)</h4>${vv(`${N_} + ${W_} + ${G_} = m${A_}`)}
-      ${vv(`${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -v_\\text{band}^2/R\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      ${vv(`${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}0\\\\ -v_\\text{band}^2/R\\end{Bmatrix}')}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
       <p class="noot">De versnelling komt uit stap 2: het pakje volgt nog net de band, een cirkel met straal <i>R</i> aan constante snelheid, dus ${tx(`${kl(KA, 'a_t')} = 0`)} en ${tx(`${kl(KA, 'a_n')} = v_\\text{band}^2/R`)}, naar het middelpunt (de <i>y</i>-as wijst ervan weg).</p>
       <h4>Bijkomende vergelijking</h4>
-      <p><b>Wrijving.</b> Het pakje glijdt nog net niet, dus de wrijving is maximaal: ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}.</p>
+      <p><b>Wrijving</b> (het pakje glijdt nog net niet, dus de wrijving is maximaal):</p>${vv(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}\\quad (W_r)`)}
       <h4>Voorwaarde uit de verbinding</h4>${vv(`${kl(KN, 'N')} \\ge 0`)}
-      <p class="noot">Samen met de wrijving zijn dat drie vergelijkingen, (x), (y) en ${tx(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}`)}, voor drie onbekenden: <i>θ</i>, ${tx(kl(KN, 'N'))} en ${tx(kl(KW, 'W'))}; en één voorwaarde, ${tx(`${kl(KN, 'N')} \\ge 0`)}, om achteraf te controleren.</p>`;
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): <i>θ</i>, ${tx(kl(KN, 'N'))} en ${tx(kl(KW, 'W'))}.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>W<sub>r</sub></i>).<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `${vv(COMP)}
-      <h4>(x)</h4>${vv(`${kl(KN, 'N')} = \\frac{mg\\sin\\theta}{\\mu}`)}
-      <h4>(y), met N uit (x)</h4>${vv(`\\frac{mg\\sin\\theta}{\\mu} - mg\\cos\\theta = -\\frac{m\\,v_\\text{band}^2}{R} \\;\\Leftrightarrow\\; \\mu\\cos\\theta - \\sin\\theta = \\frac{\\mu\\,v_\\text{band}^2}{g\\,R}`)}
+      <h4>(<i>T<sub>x</sub></i>), met (<i>W<sub>r</sub></i>)</h4>${vv(`${kl(KN, 'N')} = \\frac{mg\\sin\\theta}{\\mu}`)}
+      <h4>(<i>T<sub>y</sub></i>), met N uit (<i>T<sub>x</sub></i>)</h4>${vv(`\\frac{mg\\sin\\theta}{\\mu} - mg\\cos\\theta = -\\frac{m\\,v_\\text{band}^2}{R} \\;\\Leftrightarrow\\; \\mu\\cos\\theta - \\sin\\theta = \\frac{\\mu\\,v_\\text{band}^2}{g\\,R}`)}
       <p>Dit is een vergelijking van de vorm <span data-tex="a\\cos\\theta + b\\sin\\theta = c"></span> (zie toolbox 1), met <span data-tex="a = \\mu"></span>, <span data-tex="b = -1"></span> en <span data-tex="c = \\frac{\\mu\\,v_\\text{band}^2}{g\\,R}"></span>:</p>
       ${vv(`\\sqrt{\\mu^2 + 1}\\,\\cos(\\theta + \\varphi) = \\frac{\\mu\\,v_\\text{band}^2}{g\\,R} \\quad\\text{met}\\quad \\tan\\varphi = \\frac{-b}{a} = \\frac{1}{\\mu}`)}
       <div class="kader">${vv(`${TH} = 30.2^\\circ`)}</div>

@@ -338,13 +338,14 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om de puntmassa vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (puntmassa)</h4>${v(BEWV)}
-      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\\\ 0\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}F\\sin\\theta\\\\ F\\cos\\theta\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}\\omega^2 L\\sin\\theta\\\\ 0\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(x)\\\\ (y)\\\\ (z)\\end{matrix}`)}
+      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\\\ 0\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}F\\sin\\theta\\\\ F\\cos\\theta\\\\ 0\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}\\omega^2 L\\sin\\theta\\\\ 0\\\\ 0\\end{Bmatrix}')}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`)}
       <p class="noot">De <i>x</i>-as wijst horizontaal naar de as, de <i>y</i>-as omhoog en de <i>z</i>-as loodrecht op het vlak van de kabel, langs de snelheid. De versnelling komt uit stap 2: een horizontale cirkel met straal ${t('L\\sin\\theta')} aan constante <i>ω</i>, dus ${t(`${kl(C.at, 'a_t')} = 0`)} en ${t(`${kl(C.an, 'a_n')} = \\omega^2 L\\sin\\theta`)}, naar de as (volgens <i>x</i>).</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KF, 'F')} \\ge 0`)}
-      <p class="noot">De (z)-vergelijking is identiek nul (0 = 0). Er blijven twee vergelijkingen, (x) en (y), voor twee onbekenden: de kabelkracht ${t(kl(KF, 'F'))} en de hoek <i>θ</i> (bij gegeven <i>ω</i>); en één voorwaarde, ${t(`${kl(KF, 'F')} \\ge 0`)}, om achteraf te controleren.</p>`;
+      <h4>Boekhouding</h4>
+      <p>(<i>T<sub>z</sub></i>) is identiek nul (0 = 0).<br><b>Onbekenden</b> (twee): de kabelkracht ${t(kl(KF, 'F'))} en de hoek <i>θ</i> (bij gegeven <i>ω</i>).<br><b>Vergelijkingen</b> (twee): (<i>T<sub>x</sub></i>) en (<i>T<sub>y</sub></i>).<br>De voorwaarde ${t(`${kl(KF, 'F')} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      <h4>y-component</h4>${v(`${kl(KF, 'F')}\\cos\\theta - mg = 0 \\;\\Rightarrow\\; ${kl(KF, 'F_\\text{kabel}')} = \\frac{mg}{\\cos\\theta}`)}
-      <h4>x-component</h4>${v(`${kl(KF, 'F')}\\sin\\theta = m\\,\\omega^2 L\\sin\\theta \\;\\Rightarrow\\; ${kl(KF, 'F')} = m\\,\\omega^2 L \\quad (\\sin\\theta \\neq 0)`)}
+      <h4>(<i>T<sub>y</sub></i>)</h4>${v(`${kl(KF, 'F')}\\cos\\theta - mg = 0 \\;\\Rightarrow\\; ${kl(KF, 'F_\\text{kabel}')} = \\frac{mg}{\\cos\\theta}`)}
+      <h4>(<i>T<sub>x</sub></i>)</h4>${v(`${kl(KF, 'F')}\\sin\\theta = m\\,\\omega^2 L\\sin\\theta \\;\\Rightarrow\\; ${kl(KF, 'F')} = m\\,\\omega^2 L \\quad (\\sin\\theta \\neq 0)`)}
       <div class="kader">${v(`\\frac{mg}{\\cos\\theta} = m\\,\\omega^2 L \\;\\Rightarrow\\; \\cos\\theta = \\frac{g}{L\\,\\omega^2}`)}</div>
       <p class="noot">Met de illustratiewaarden (<i>L</i> = 1.00 m, <i>ω</i> = 3.50 rad/s): cos <i>θ</i> = 10.0/(1.00 · 3.50²) = 0.816, dus <i>θ</i> = 35.3° en <i>F</i><sub>kabel</sub> = 1.22 <i>mg</i>.</p>`;
   else {

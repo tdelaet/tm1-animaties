@@ -304,12 +304,13 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om de container vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (container)</h4>${v(`${S_} + ${G_} = m${A_}`)}
-      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      ${v(`${COMP}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
       <p class="noot">De versnelling komt uit stap 2: de container beweegt mee met de loopkat, enkel volgens <i>x</i>, met <i>a</i> = 0.800 m/s².</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KS, 'S')} \\ge 0`)}
-      <p class="noot">Twee vergelijkingen, (x) en (y), voor twee onbekenden: de kabelkracht ${tx(kl(KS, 'S'))} en de hoek <i>ϕ</i>; en één voorwaarde, ${tx(`${kl(KS, 'S')} \\ge 0`)}, om achteraf te controleren.</p>`;
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (twee): de kabelkracht ${tx(kl(KS, 'S'))} en de hoek <i>ϕ</i>.<br><b>Vergelijkingen</b> (twee): (<i>T<sub>x</sub></i>) en (<i>T<sub>y</sub></i>).<br>De voorwaarde ${tx(`${kl(KS, 'S')} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      ${v(`\\tan\\phi = \\frac{ma}{mg} = \\frac{0.800\\ \\text{m/s}^2}{10.0\\ \\text{m/s}^2} = 0.0800`)}
+      <h4>(<i>T<sub>x</sub></i>) gedeeld door (<i>T<sub>y</sub></i>)</h4>${v(`\\tan\\phi = \\frac{ma}{mg} = \\frac{0.800\\ \\text{m/s}^2}{10.0\\ \\text{m/s}^2} = 0.0800`)}
       <div class="kader">${v(`\\phi = \\operatorname{atan}\\frac{a}{g} = 0.0798\\ \\text{rad} = 4.57^\\circ`)}${v(`${kl(KS, 'S')} = m\\sqrt{a^2 + g^2} = 30.1\\ \\text{kN}, \\qquad ${S_} = 2.40\\ \\text{kN}\\,\\vec e_x + 30.0\\ \\text{kN}\\,\\vec e_y`)}</div>`;
   else h = `<p>Merk op dat, in tegenstelling tot de statica, de kracht in de kabel niet gelijk is aan het gewicht van de container: de kabel moet de container ook versnellen.</p>
       <div class="kader">${v(`\\phi = \\operatorname{atan}\\frac{a}{g}, \\qquad ${kl(KS, 'S')} = m\\sqrt{a^2 + g^2}`)}</div>

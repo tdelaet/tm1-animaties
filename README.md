@@ -125,9 +125,14 @@ grafieken, denkvragen).
   componenten, met de versnelling zoals besloten in stap 2 (met een korte noot "de versnelling komt uit stap 2: …");
   de krachten nog niet ingevuld (bv. *W*, niet *μN*). Dan de overige bijkomende vergelijkingen (wrijving, veerwet,
   traagheidsmoment, kinematische verbanden die stap 2 nog niet gaf, bv. *a*<sub>Cy</sub> = −(*l*/2)*α*) en de
-  voorwaarde(n) uit de verbinding. Enkel als er daarna nog iets in te vullen valt: onder een streep de ingevulde
-  componenten. Tot slot tellen: hoeveel vergelijkingen, voor welke onbekenden, en welke voorwaarden achteraf te
-  controleren zijn. Dit geldt voor de dynamica van een puntmassa en van een star lichaam.
+  voorwaarde(n) uit de verbinding. Dan, **vóór** er iets ingevuld wordt, een kopje **Boekhouding**:
+  "**Onbekenden** (*n*): … / **Vergelijkingen** (*n*): …" (en welke voorwaarden achteraf te controleren zijn; een
+  vergelijking die identiek nul is, vermelden). Stap 3 eindigt met de boekhouding: invullen (bv. "Met (*K*) en het
+  traagheidsmoment ingevuld: …") hoort bij het begin van stap 4 (oplossen). Dit geldt voor de dynamica van een puntmassa en van een star lichaam.
+  **Namen van de vergelijkingen** (overal, ook als kopje in stap 4): translatie (*T<sub>x</sub>*), (*T<sub>y</sub>*),
+  (*T<sub>z</sub>*); rotatie (*R<sub>x</sub>*), (*R<sub>y</sub>*), (*R<sub>z</sub>*); wrijving (*W<sub>r</sub>*);
+  kinematisch verband (*K*) als er één is, of per coördinaat (*K<sub>x</sub>*), (*K<sub>y</sub>*); veerwet (*V*).
+  In KaTeX: `\quad (T_x)` of `\begin{matrix}(T_x)\\ (T_y)\end{matrix}`; in de tekst `(<i>T<sub>x</sub></i>)`.
 - **Denkvragen** onderaan: een paar vragen die studenten met de animatie zelf kunnen beantwoorden.
 
 ## Lokaal bekijken

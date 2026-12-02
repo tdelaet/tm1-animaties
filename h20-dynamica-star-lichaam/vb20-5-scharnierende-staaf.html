@@ -327,7 +327,8 @@ function stapInhoud() {
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const R_ = kl(KR, '\\vec R_O'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
-  const Rx = kl(KR, 'R_{Ox}'), Ry = kl(KR, 'R_{Oy}'), XY = '\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}';
+  const Rx = kl(KR, 'R_{Ox}'), Ry = kl(KR, 'R_{Oy}'), XY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}';
+  const L_ = (a, i) => `(<i>${a}${i ? `<sub>${i}</sub>` : ''}</i>)`;   // label van een vergelijking in de tekst, bv. (T_x)
   const RV = kl(KR, '\\begin{Bmatrix}R_{Ox}\\\\ R_{Oy}\\end{Bmatrix}');
   let h = '';
   // uitbreiding (v0 ≠ 0): x-component van a_C uit stap 2 en de bijbehorende teksten
@@ -340,20 +341,20 @@ function stapInhoud() {
       ${v(`${RV} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, `\\begin{Bmatrix}${AX}\\\\ a_{Cy}\\end{Bmatrix}`)}${XY}`)}
       <p class="noot">${u ? 'De versnelling komt uit stap 2: C beweegt met snelheid <i>v</i><sub>0</sub> op een cirkel met straal <i>l</i>/2, dus heeft C een normaalversnelling <i>v</i><sub>0</sub>²/(<i>l</i>/2) = 2<i>v</i><sub>0</sub>²/<i>l</i>, horizontaal naar O (in −<i>x</i>); de tangentiële versnelling is verticaal.' : 'De versnelling komt uit stap 2: vlak na het loslaten is <i>ω</i> = 0, dus heeft C geen normaalversnelling (horizontaal); de tangentiële versnelling is verticaal.'}</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`\\vec r_{O/C}\\times ${R_} = I_C\\,${AL}`)}
-      ${v(`-${Ry}\\,\\frac{l}{2} = -I_C\\,${al}\\quad (z)`)}
+      ${v(`-${Ry}\\,\\frac{l}{2} = -I_C\\,${al}\\quad (R_z)`)}
       <p class="noot">Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = -${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} een hoekversnelling in wijzerzin.</p>
       <h4>Bijkomende vergelijkingen</h4>
-      <p><b>Kinematica.</b> C beschrijft een cirkel met straal <i>l</i>/2 rond O: ${tx(`${kl(KA, 'a_{Cy}')} = -\\frac{l}{2}\\,${al}`)}.</p>
+      <p><b>Kinematisch verband.</b> C beschrijft een cirkel met straal <i>l</i>/2 rond O:</p>${v(`${kl(KA, 'a_{Cy}')} = -\\frac{l}{2}\\,${al}\\quad (K)`)}
       <p><b>Traagheidsmoment</b> van een dunne staaf (Tabel 20.1): ${tx('I_C = \\frac{ml^2}{12}')}.</p>
       <p><b>Voorwaarde uit de verbinding:</b> geen; een scharnier kan een kracht in elke richting uitoefenen.</p>
-      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
-      <p class="noot">Met de kinematica en het traagheidsmoment ingevuld:</p>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (vier): ${tx(Rx)}, ${tx(Ry)}, ${tx(al)} en ${tx(kl(KA, 'a_{Cy}'))}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')} en ${L_('K')}.</p>`;
+  else if (stap === 4) h = `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'z')}:</p>
       ${v(`${RV} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, `\\begin{Bmatrix}${AX}\\\\ -\\frac{l}{2}\\,\\alpha\\end{Bmatrix}`)}${XY}`)}
-      ${v(`-${Ry}\\,\\frac{l}{2} = -\\frac{ml^2}{12}\\,${al}\\quad (z)`)}
-      <p class="noot">Drie vergelijkingen, (x), (y) en (z), voor drie onbekenden: ${tx(Rx)}, ${tx(Ry)} en ${tx(al)}.</p>`;
-  else if (stap === 4) h = `<h4>(x)</h4>${v(u ? `${Rx} = -\\frac{2m\\,v_0^2}{l}` : `${Rx} = 0`)}
-      <h4>(z)</h4>${v(`${Ry} = \\frac{ml}{6}\\,${al}`)}
-      <h4>(y), met (z) ingevuld</h4>${v(`\\frac{ml}{6}\\,${al} - mg = -\\frac{ml}{2}\\,${al}`)}
+      ${v(`-${Ry}\\,\\frac{l}{2} = -\\frac{ml^2}{12}\\,${al}\\quad (R_z)`)}
+      <h4>${L_('T', 'x')}</h4>${v(u ? `${Rx} = -\\frac{2m\\,v_0^2}{l}` : `${Rx} = 0`)}
+      <h4>${L_('R', 'z')}</h4>${v(`${Ry} = \\frac{ml}{6}\\,${al}`)}
+      <h4>${L_('T', 'y')}, met ${L_('R', 'z')} ingevuld</h4>${v(`\\frac{ml}{6}\\,${al} - mg = -\\frac{ml}{2}\\,${al}`)}
       <div class="kader">${v(`\\begin{aligned} ${AL} &= -\\frac{3}{2}\\,\\frac{g}{l}\\,\\vec e_z = -${TM1.drie(1.5 * g / L0)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${Rx} &= ${u ? `-\\frac{2m\\,v_0^2}{l} = ${TM1.drie(-2 * M * V0U * V0U / L0).replace('−', '-')}\\ \\mathrm{N}` : '0'} \\\\ ${Ry} &= \\frac{1}{4}\\,mg = ${TM1.drie(M * g / 4)}\\ \\mathrm{N} \\end{aligned}`)}</div>
       <p class="noot">De versnelling van het massacentrum is dan ${tx(`${kl(KA, 'a_{Cy}')} = -\\frac{l}{2}\\,${al} = -\\frac{3}{4}\\,g = ${TM1.drie(-0.75 * g).replace('−', '-')}\\ \\mathrm{m/s^2}`)}.</p>`;
   else h = `<div class="kader">${v(`\\begin{aligned} ${AL} &= -\\frac{3}{2}\\,\\frac{g}{l}\\,\\vec e_z \\\\ ${Rx} &= ${u ? '-\\frac{2m\\,v_0^2}{l}' : '0'}, \\quad ${Ry} = \\frac{1}{4}\\,mg \\end{aligned}`)}</div>

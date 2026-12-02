@@ -291,12 +291,13 @@ function stapInhoud() {
       <p class="noot">Ga daarna naar stap 2 om het blok vrij te maken.</p>`;
   else if (stap === 2) h = '';   // de loep en de proeftabel volstaan
   else if (stap === 3) h = `<h4>Bewegingsvergelijking (blok)</h4>${v(`${R_} + ${G_} = m${A_}`)}
-      ${v(`${COMP}\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}`)}
+      ${v(`${COMP}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
       <p class="noot">De versnelling komt uit stap 2: het blok beweegt mee met het platform, enkel volgens <i>y</i>.</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
-      <p class="noot">De (x)-vergelijking is identiek nul (0 = 0). Er blijft één vergelijking, (y), voor één onbekende: ${tx(kl(KR, 'R'))}; en één voorwaarde, ${tx(`${kl(KR, 'R')} \\ge 0`)}, om achteraf te controleren.</p>`;
+      <h4>Boekhouding</h4>
+      <p>(<i>T<sub>x</sub></i>) is identiek nul (0 = 0).<br><b>Onbekenden</b> (één): ${tx(kl(KR, 'R'))}.<br><b>Vergelijkingen</b> (één): (<i>T<sub>y</sub></i>).<br>De voorwaarde ${tx(`${kl(KR, 'R')} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      <h4>(y)</h4>${v(`${kl(KR, 'R')} - mg = ma`)}
+      <h4>(<i>T<sub>y</sub></i>)</h4>${v(`${kl(KR, 'R')} - mg = ma`)}
       <div class="kader">${v(`${kl(KR, 'R')} = m\\,(g + a)`)}</div>
       <p class="noot">Met de illustratiewaarde <i>a</i> = 0.500 <i>g</i> (naar boven) is <i>R</i> = 1.50 <i>mg</i>.</p>`;
   else h = `<div class="kader">${v(`${kl(KR, 'R')} = m\\,(g + a)`)}</div>
