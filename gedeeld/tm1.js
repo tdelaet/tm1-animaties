@@ -360,13 +360,16 @@
         }
       } else if (cfg.soort === 'cirkel') {
         // helft 'onder': enkel de onderste helft van de cirkel (als de bestudeerde stand onder het middelpunt ligt)
-        const onder = cfg.helft === 'onder', Rp = LB ? Math.min(W * 0.3, (H - 64) / 2) : onder ? Math.min(W * 0.3, H - 74) : Math.min(W * 0.2, (H - 56) / 2), o = { x: W * (LB ? 0.2 : 0.42), y: onder ? (LB && cfg.grootte !== 'rust' ? 30 + 0.75 * Rp : 52) : 34 + Rp + 6 }, zin = cfg.zin || 1;   // star lichaam met snelheid: plaats boven O voor de snelheidspijl
+        const onder = cfg.helft === 'onder';
+        let Rp = LB ? Math.min(W * 0.3, (H - 64) / 2) : onder ? Math.min(W * 0.3, H - 74) : Math.min(W * 0.2, (H - 56) / 2), o = { x: W * (LB ? 0.2 : 0.42), y: onder ? (LB && cfg.grootte !== 'rust' ? 30 + 0.75 * Rp : 52) : 34 + Rp + 6 };   // star lichaam met snelheid: plaats boven O voor de snelheidspijl
+        if (cfg.plaats) ({ o, Rp } = cfg.plaats(W, H));   // eigen plaats en straal van de cirkel: cfg.plaats(W, H) → { o, Rp }
+        const zin = cfg.zin || 1;
         const P = f => ({ x: o.x + Rp * Math.sin(f), y: o.y - Rp * Math.cos(f) }), T = f => ({ x: zin * Math.cos(f), y: zin * Math.sin(f) });
         ctx.save(); ctx.strokeStyle = '#9fb7cc'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(o.x, o.y, Rp, 0, onder ? Math.PI : 2 * Math.PI); ctx.stroke(); ctx.restore();
         if (onder) { ctx.save(); ctx.strokeStyle = '#d0d6dc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(o.x - Rp - 8, o.y); ctx.lineTo(o.x + Rp + 8, o.y); ctx.stroke(); ctx.restore(); }
         ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(o.x, o.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
         if (cfg.midden) label(ctx, cfg.midden, '', o.x + 7, o.y + (onder ? -6 : 16), '#4f5862', { vec: false, size: 13 });
-        const f0 = cfg.fase || 0, d = 0.55 * zin, Lv = 0.7 * Rp;
+        const f0 = cfg.fase || 0, d = (cfg.stapHoek ?? 0.55) * zin, Lv = 0.7 * Rp;   // stapHoek: hoek tussen de spookstanden
         // snelheid langs de baan: na = later (bij 'rust' bewegen we vanuit rust), voor = vroeger
         const vRel = k => cfg.vooruit ? 0.4 + 0.3 * k : gr === 'toe' ? 1 + 0.35 * k : gr === 'af' ? 1 - 0.25 * k : gr === 'rust' ? 0.45 * k : 1;   // k < 0: vroeger, k > 0: later
         const ks = gr === 'rust' || cfg.vooruit ? [1, 2] : [-2, -1];   // vooruit: zoals bij 'rust' de latere standen, maar met een beginsnelheid
@@ -374,7 +377,8 @@
         const staaf = (f, alfa) => { const q = P(f); ctx.save(); ctx.globalAlpha = alfa; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 8; ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(2 * q.x - o.x, 2 * q.y - o.y); ctx.stroke(); ctx.strokeStyle = '#c9ddf0'; ctx.lineWidth = 5; ctx.stroke();
           ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(q.x, q.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); };
-        const lichaam = LB ? (c, x, y, f, alfa) => staaf(f, alfa) : blokje;
+        // LB.teken(ctx, q, f, alfa, o, Rp): eigen tekening van het lichaam (bv. een ladder), met q het punt op de cirkel
+        const lichaam = LB ? (LB.teken ? (c, x, y, f, alfa) => LB.teken(ctx, P(f), f, alfa, o, Rp) : (c, x, y, f, alfa) => staaf(f, alfa)) : blokje;
         if (cfg.spoor !== false) for (const k of ks) { const f = f0 + k * d, q = P(f), t = T(f); lichaam(ctx, q.x, q.y, f, 0.25); snel(ctx, q.x, q.y, t.x, t.y, Lv * vRel(k) * (gr === 'rust' ? 1 : 1), 0.35, false); }
         const fNu = gr === 'rust' || cfg.vooruit ? f0 : f0 - (1 - u) * d, q = P(fNu), t = T(fNu);
         const vn = cfg.vNaast ? { x: (q.x - o.x) / Rp * cfg.vNaast, y: (q.y - o.y) / Rp * cfg.vNaast } : { x: 0, y: 0 };   // vNaast: v iets naar buiten, naast a_t vanuit het punt
@@ -382,9 +386,10 @@
         if (LB) label(ctx, LB.punt, '', q.x - 4, q.y - 10, C.ink, { vec: false, size: 13 });
         if (LB && (id === 'rotatie' || gezien.rotatie)) {   // hoekversnelling van het lichaam rond het middelpunt
           const za = LB.alfaZin || zin;   // α kan tegengesteld aan de beweging zijn (vertragende rotatie)
-          const a0 = LB.alfaA0 ?? Math.PI * 0.08, e = boogPijl(ctx, o.x, o.y, 0.42 * Rp, za > 0 ? a0 : a0 + 0.9, za > 0 ? a0 + 0.9 : a0, KA, { dubbel: true, w: 1.8 });
+          const m = LB.alfaRond === 'punt' ? q : o, ra = LB.alfaRond === 'punt' ? 0.3 * Rp : 0.42 * Rp;   // alfaRond 'punt': boog rond het punt zelf (het lichaam draait niet rond het middelpunt)
+          const a0 = LB.alfaA0 ?? Math.PI * 0.08, e = boogPijl(ctx, m.x, m.y, ra, za > 0 ? a0 : a0 + 0.9, za > 0 ? a0 + 0.9 : a0, KA, { dubbel: true, w: 1.8 });
           if (e) label(ctx, 'α', '', e.x - 18, e.y + 6, KA, { size: 14 });
-          if (gr === 'rust') formule(ctx, '$\\omega = 0$', o.x - 10, o.y - 14, { align: 'right', color: C.ink, size: 12 });
+          if (gr === 'rust') formule(ctx, '$\\omega = 0$', LB.alfaRond === 'punt' ? m.x - 22 : o.x - 10, LB.alfaRond === 'punt' ? m.y - 10 : o.y - 14, { align: 'right', color: C.ink, size: 12 });
         }
         const links = q.x < o.x;
         if (gr === 'rust') formule(ctx, '$v = 0$', q.x + (links ? -14 : 14), q.y - 22, { align: links ? 'right' : 'left', color: C.ink, size: 12 });

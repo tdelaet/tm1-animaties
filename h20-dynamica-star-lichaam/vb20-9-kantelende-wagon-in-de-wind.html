@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.9 – Kantelende wagon in de wind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/140;max-height:920px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:240px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:2px 14px 6px;font-size:16px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.9 — Kantelende wagon in de wind</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Op 4 december 2015 ontspoorden bij Rawlinna (West-Australië) 39 wagons van een goederentrein tijdens een onweer met een zogenaamde <i>microburst</i>, een plotse, zeer krachtige windstoot. Volgens het onderzoek kantelden eerst de <b>lege</b> hoge wagons (21.65 m lang, 5.59 m hoog, zijoppervlak 105 m²); zij trokken via de koppelingen ook volle wagons mee.</p>
+    <p>We bekijken een dwarsdoorsnede van één wagon die op het spoor staat, met de wielen op de rails in A (aan de kant waar de wind naartoe waait) en B (aan de windkant), op een afstand <i>b</i> van elkaar. De wind oefent een horizontale kracht <i>F</i> = ½<i>ρ C A v</i>² uit, die aangrijpt op een hoogte <i>h<sub>F</sub></i> boven de rails. De flenzen van de wielen beletten dat de wagon dwars over de rails schuift.</p>
+    <p><b>Gegevens:</b> <i>b</i> = 1.50 m, <i>h<sub>F</sub></i> = 3.20 m, <i>A</i> = 105 m², <i>ρ</i> = 1.20 kg/m³, <i>C</i> = 1.20, <i>g</i> = 10.0 m/s².
+      Lege wagon: <i>m</i> = 20.0 t, zwaartepunt C op hoogte <i>h<sub>C</sub></i> = 1.60 m, <i>I<sub>C</sub></i> = 4.50·10⁴ kg·m².
+      Volle wagon: <i>m</i> = 80.0 t, <i>h<sub>C</sub></i> = 2.20 m, <i>I<sub>C</sub></i> = 1.60·10⁵ kg·m² (traagheidsmomenten rond de lengteas door het zwaartepunt C).</p>
+    <p><b>Gevraagd: vanaf welke windsnelheid <i>v</i> begint de lege wagon te kantelen? En de volle wagon?</b> Stel de bewegingsvergelijking van rotatie op rond het zwaartepunt C. Neem de <i>x</i>-as horizontaal in de zin van de wind en de <i>y</i>-as verticaal naar boven.</p>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Dwarsdoorsnede van een wagon op het spoor in een zijwind; eronder het vrijlichaamsdiagram van de wagon bij het begin van het kantelen"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label>
+          <span style="display:inline-flex;gap:0" role="group" aria-label="wagon"><button id="kLeeg" style="border-radius:6px 0 0 6px">lege wagon</button><button id="kVol" style="border-radius:0 6px 6px 0;margin-left:-1px">volle wagon</button></span></div>
+        <div class="note">Windstoot van 30.0 m/s (108 km/h); de animatie loopt op ware tijd. In stap 5 kun je de windsnelheid <i>v</i> veranderen.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren(), D = TM1.drie;
+const KG = '#2f8f46', KR = C.F, KA = C.a, KW = '#0b8f99';   // kleuren: gewicht, reacties van de rails, versnellingen, wind
+const GLOED = 'rgba(255,196,0,';
+// ---------- gegevens (SI) ----------
+const g = 10.0, BB = 1.50, HF = 3.20, AZ = 105, RHO = 1.20, CW = 1.20, V0 = 30.0, VMAX = 60, RUST = 1.5;
+const BW = 3.00, HBOT = 1.10, HTOP = 5.59;   // bak van de wagon (enkel voor de tekening): breedte, onder- en bovenkant [m]
+const WAG = { leeg: { m: 20000, hG: 1.60, IG: 4.50e4, naam: 'lege wagon' }, vol: { m: 80000, hG: 2.20, IG: 1.60e5, naam: 'volle wagon' } };
+let soort = 'leeg', v = V0, stap = 1, anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1;
+const W_ = () => WAG[soort];
+const Fw = vv => 0.5 * RHO * CW * AZ * vv * vv;                          // windkracht [N]
+const IA = w => w.IG + w.m * (BB * BB / 4 + w.hG * w.hG);                // traagheidsmoment rond A (Steiner)
+const alfaK = (w, vv) => (Fw(vv) * HF - w.m * g * BB / 2) / IA(w);       // α uit de hypothese "kantelen rond A"
+const Fkr = w => w.m * g * BB / (2 * HF), vkr = w => Math.sqrt(2 * Fkr(w) / (RHO * CW * AZ));
+
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+function assenXY(ctx, x, y, Lp = 26) {   // x naar rechts (zin van de wind), y naar boven
+  arrow(ctx, x, y, x + Lp, y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + Lp + 4, y + 5, '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, x, y, x, y - Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x - 13, y - Lp + 4, '#6b737d', { vec: false, size: 13 });
+}
+// spoor (vast): ballast, dwarsligger en de twee rails; O = scherm-oorsprong (midden van het spoor, hoogte van de railkop), S = px/m
+function spoor(ctx, O, S, breed = 4.2) {
+  ctx.save();
+  ctx.fillStyle = '#e3ddd2'; ctx.beginPath(); ctx.moveTo(O.x - breed / 2 * S, O.y + 0.62 * S); ctx.lineTo(O.x - 1.7 * S, O.y + 0.2 * S); ctx.lineTo(O.x + 1.7 * S, O.y + 0.2 * S); ctx.lineTo(O.x + breed / 2 * S, O.y + 0.62 * S); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#9b8f80'; ctx.fillRect(O.x - 1.35 * S, O.y + 0.17 * S, 2.7 * S, 0.12 * S);
+  for (const s of [-1, 1]) { const x = O.x + s * 0.75 * S; ctx.fillStyle = '#4a5260'; ctx.fillRect(x - 0.04 * S, O.y, 0.08 * S, 0.05 * S); ctx.fillRect(x - 0.012 * S, O.y, 0.024 * S, 0.15 * S); ctx.fillRect(x - 0.07 * S, O.y + 0.13 * S, 0.14 * S, 0.035 * S); }
+  ctx.restore();
+}
+// wagon (beweegt mee): in assen met oorsprong in het midden van het spoor; draaiing th rond A (wijzerzin op het scherm)
+function wagon(ctx, O, S, th, vol, alfa = 1) {
+  const A = { x: O.x + 0.75 * S, y: O.y };
+  ctx.save(); ctx.globalAlpha = alfa; ctx.translate(A.x, A.y); ctx.rotate(th); ctx.translate(-0.75 * S, 0);
+  const R = (x0, y0, x1, y1) => [x0 * S, -y1 * S, (x1 - x0) * S, (y1 - y0) * S];
+  ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.3;
+  // wielstel: as en twee wielen met flens aan de binnenkant
+  ctx.fillStyle = '#6b737d'; ctx.fillRect(...R(-0.75, 0.42, 0.75, 0.5));
+  for (const s of [-1, 1]) { ctx.fillStyle = '#5d6672'; ctx.fillRect(...R(s * 0.75 - 0.07, 0.0, s * 0.75 + 0.07, 0.92)); ctx.strokeRect(...R(s * 0.75 - 0.07, 0.0, s * 0.75 + 0.07, 0.92));
+    const xf = s * 0.75 - s * 0.07; ctx.fillStyle = '#4a5260'; ctx.fillRect(...R(Math.min(xf, xf - s * 0.035), -0.035, Math.max(xf, xf - s * 0.035), 0.95)); }
+  // draaistel en onderstel
+  ctx.fillStyle = '#8f98a3'; ctx.fillRect(...R(-1.05, 0.62, 1.05, 0.88)); ctx.strokeRect(...R(-1.05, 0.62, 1.05, 0.88));
+  ctx.fillStyle = '#4f5862'; ctx.fillRect(...R(-1.45, 0.88, 1.45, HBOT));
+  // bak: wanden; vol = lading in de bak
+  ctx.fillStyle = '#d3dce6'; ctx.fillRect(...R(-BW / 2, HBOT, BW / 2, HTOP)); ctx.strokeRect(...R(-BW / 2, HBOT, BW / 2, HTOP));
+  ctx.fillStyle = '#f4f7fa'; ctx.fillRect(...R(-BW / 2 + 0.08, HBOT + 0.08, BW / 2 - 0.08, HTOP - 0.08));
+  if (vol) { ctx.fillStyle = '#d8b48a'; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { ctx.fillRect(...R(-BW / 2 + 0.14 + i * 0.92, HBOT + 0.12 + j * 1.0, -BW / 2 + 0.14 + i * 0.92 + 0.86, HBOT + 0.12 + j * 1.0 + 0.94)); }
+    ctx.strokeStyle = '#a5835e'; ctx.lineWidth = 0.8; for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) ctx.strokeRect(...R(-BW / 2 + 0.14 + i * 0.92, HBOT + 0.12 + j * 1.0, -BW / 2 + 0.14 + i * 0.92 + 0.86, HBOT + 0.12 + j * 1.0 + 0.94)); }
+  ctx.restore();
+}
+// een punt van de wagon (wagonassen, oorsprong midden spoor) op het scherm, na draaiing th rond A
+function pt(O, S, th, x, y) { const rx = (x - 0.75) * S, ry = -y * S, c = Math.cos(th), s = Math.sin(th); return { x: O.x + 0.75 * S + rx * c - ry * s, y: O.y + rx * s + ry * c }; }
+
+// ---------- beweging: kantelen rond A, θ in wijzerzin; d²θ/dt² = (F·y_P + mg·x_G)/I_A (posities t.o.v. A, na draaiing) ----------
+let val = null;
+function maakVal() {
+  const w = W_(), F = Fw(v), I = IA(w), M = th => F * (2.25 * Math.sin(th) + HF * Math.cos(th)) + w.m * g * (-0.75 * Math.cos(th) + w.hG * Math.sin(th));
+  const stop = th => -0.75 * Math.sin(th) + HBOT * Math.cos(th) <= -0.28;   // de onderhoek van de bak raakt de ballast
+  if (M(0) <= 0) { val = { pts: [{ p: 0, w: 0 }], h: 1, T: 0, kantelt: false }; return; }
+  const h = 0.002, f = (p, ww) => [ww, M(p) / I]; let p = 0, ww = 0; const pts = [{ p, w: ww }];
+  while (!stop(p) && pts.length < 20000) {
+    const k1 = f(p, ww), k2 = f(p + h / 2 * k1[0], ww + h / 2 * k1[1]), k3 = f(p + h / 2 * k2[0], ww + h / 2 * k2[1]), k4 = f(p + h * k3[0], ww + h * k3[1]);
+    p += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); ww += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]); pts.push({ p, w: ww });
+  }
+  val = { pts, h, T: (pts.length - 1) * h, kantelt: true, M, I };
+}
+const Tanim = () => Math.max(val.T, 2.5);   // ook als de wagon niet kantelt: de wind blijft waaien
+const Tcyc = () => Tanim() + RUST;
+function stand(tt) {   // θ, ω en α (wijzerzin) van de wagon
+  if (!val.kantelt) return { p: 0, w: 0, al: 0 };
+  if (tt >= val.T) return { p: val.pts[val.pts.length - 1].p, w: 0, al: 0, rust: true };
+  const i = Math.min(Math.floor(tt / val.h), val.pts.length - 2), u = tt / val.h - i, A = val.pts[i], B = val.pts[i + 1];
+  const p = A.p + u * (B.p - A.p); return { p, w: A.w + u * (B.w - A.w), al: val.M(p) / val.I };
+}
+let klok = 0;   // voor de bewegende windstrepen
+
+// ---------- verbinding: wielen op de rails in A en B; proefbewegingen van de wagon ----------
+const BEW = [
+  { id: 'y', tekst: 'translatie ∥ <i>y</i>', verh: true, kr: 'R_Ay, R_By', zin: '✕ naar beneden verhinderd · ✓ naar boven mogelijk', noot: 'naar boven mogelijk: <i>R<sub>Ay</sub></i> ≥ 0 en <i>R<sub>By</sub></i> ≥ 0' },
+  { id: 'x', tekst: 'translatie ∥ <i>x</i> (dwars op het spoor)', verh: true, kr: 'R_Ax', zin: '✕ verhinderd door de flenzen (in beide zinnen)', noot: 'de dwarskracht van beide flenzen samen nemen we in A' },
+  { id: 'rA', rot: 'A', tekst: 'rotatie rond A (wiel B komt los)', verh: false, zin: '✓ mogelijk: de wagon kantelt rond A', uit: 'mogelijk: de wagon <b>kantelt</b> rond A → dan is <i>R<sub>By</sub></i> = 0' },
+  { id: 'rB', rot: 'B', tekst: 'rotatie rond B (wiel A komt los)', verh: false, zin: '✓ mogelijk: de wagon kantelt rond B', uit: 'mogelijk: kantelen naar de wind toe → dan is <i>R<sub>Ay</sub></i> = 0' }
+];
+
+// ---------- figuur: situatie (boven) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['v', 'a', 'w', 'al'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C, a_C, ω en α
+let raak = null;
+function loepCirkel(ctx, q, r) {
+  ctx.save(); ctx.fillStyle = 'rgba(29,92,150,0.10)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak = { x: q.x, y: q.y, r };
+}
+// windstrepen links van de wagon: pijlen die met de wind meebewegen; lengte evenredig met v
+function wind(ctx, O, S, xLinks, xRechts) {
+  const L = Math.max(10, 0.9 * S * v / V0), hs = [1.3, 2.2, 3.1, 4.0, 4.9];
+  for (const [i, hh] of hs.entries()) {
+    const span = xRechts - xLinks - L, off = ((klok * v * 0.25 * S / 6 + i * 37) % Math.max(span, 1));
+    const x0 = xLinks + off, y = O.y - hh * S;
+    arrow(ctx, x0, y, x0 + L, y, 'rgba(11,143,153,0.75)', { w: 2, head: 9 });
+  }
+  label(ctx, 'v', '', xLinks + 2, O.y - 5.55 * S, KW, { size: 15 });
+  ctx.save(); ctx.font = '13px Inter, sans-serif'; ctx.fillStyle = KW; ctx.fillText(`= ${D(v)} m/s (${D(v * 3.6)} km/h)`, xLinks + 18, O.y - 5.55 * S); ctx.restore();
+}
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let H = (Hall - BALK) * 0.42; const st = stand(t), w = W_(), vol = soort === 'vol';
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  // ----- boven: situatie -----
+  titel('Situatie', 18);
+  ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText(w.naam, W - 12, 18); ctx.restore();
+  const S = Math.min((W - 40) / 9.5, (H - 44) / 6.4), O = { x: W * 0.62, y: H - 0.75 * S - 6 };
+  ctx.save(); ctx.fillStyle = '#efe9df'; ctx.fillRect(0, O.y + 0.6 * S, W, H - O.y - 0.6 * S); ctx.restore();
+  spoor(ctx, O, S, 5.4);
+  wind(ctx, O, S, 12, O.x - (BW / 2 + 0.25) * S);
+  wagon(ctx, O, S, st.p, vol);
+  const Gp = pt(O, S, st.p, 0, w.hG), Ap = pt(O, S, 0, 0.75, 0), Bp = pt(O, S, st.p, -0.75, 0);
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(Gp.x, Gp.y, 4, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', Gp.x + 7, Gp.y - 6, C.ink, { vec: false, size: 14 });
+  label(ctx, 'A', '', Ap.x + 8, Ap.y + 16, C.ink, { vec: false, size: 14 }); label(ctx, 'B', '', Bp.x - 18, Bp.y + 16, C.ink, { vec: false, size: 14 });
+  if (stap === 2) loepCirkel(ctx, { x: O.x, y: O.y - 0.35 * S }, 1.25 * S); else raak = null;
+  // snelheid en versnelling van C (cirkel rond A), ω en α (wijzerzin: s < 0)
+  { const r = { x: Gp.x - Ap.x, y: Gp.y - Ap.y }, Lr = Math.hypot(r.x, r.y) || 1, rm = Lr / S, e = { x: r.x / Lr, y: r.y / Lr }, tt = { x: -e.y, y: e.x };   // tt: tangentieel in wijzerzin (scherm)
+    const kv = 0.5 * S, ka = 0.35 * S, vG = rm * st.w, at = rm * st.al, an = rm * st.w * st.w;
+    TM1.vaPijlen(ctx, Gp.x, Gp.y, { sub: 'C', v: { x: tt.x * vG * kv, y: tt.y * vG * kv }, a: { x: (tt.x * at - e.x * an) * ka, y: (tt.y * at - e.y * an) * ka },
+      w: { x: Gp.x, y: Gp.y, r: 22, s: -Math.min(2.6, 1.2 * st.w) }, al: { x: Gp.x, y: Gp.y, r: 34, s: -Math.min(2.6, 1.2 * st.al) } }, TOON); }
+  if (!val.kantelt && t > 0.3) { ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'right'; ctx.fillText('de wagon blijft staan', W - 12, 36); ctx.restore(); }
+
+  H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
+  // ----- onder: vrijlichaamsdiagram van de wagon, bij het begin van het kantelen -----
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
+  titel('Vrijgemaakte wagon, bij het begin van het kantelen', H + 18);
+  const hV = Hall - H, S2 = Math.min((W - 80) / 7.2, (hV - 64) / 6.3), O2 = { x: W * 0.5, y: Hall - 30 };
+  wagon(ctx, O2, S2, 0, vol, 0.22);   // licht: de krachten moeten opvallen
+  const P = (x, y) => ({ x: O2.x + x * S2, y: O2.y - y * S2 });
+  const A2 = P(0.75, 0), B2 = P(-0.75, 0), G2 = P(0, w.hG), P2 = P(-BW / 2, HF);
+  // de snede: contact met de rails verbroken in A en B
+  for (const q of [A2, B2]) { ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+  for (const [q, n, dx] of [[A2, 'A', 10], [B2, 'B', -22]]) { ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); label(ctx, n, '', q.x + dx, q.y + 20, C.ink, { vec: false, size: 14 }); }
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(G2.x, G2.y, 4, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); label(ctx, 'C', '', G2.x + 6, G2.y + 16, C.ink, { vec: false, size: 14 });
+  // maatlijnen: b, h_C en h_F (rechts van de wagon)
+  { const yb = O2.y + 14; lijn(ctx, { x: B2.x, y: yb }, { x: A2.x, y: yb }, '#9aa1aa', 1); for (const q of [A2, B2]) lijn(ctx, { x: q.x, y: yb - 4 }, { x: q.x, y: yb + 4 }, '#9aa1aa', 1);
+    label(ctx, 'b', '', (A2.x + B2.x) / 2 - 3, yb + 14, '#6b737d', { vec: false, size: 13 });
+    const xh = P(BW / 2, 0).x + 18; for (const [hh, n, dx] of [[w.hG, 'C', 6], [HF, 'F', 30]]) { const x = xh + dx; lijn(ctx, { x, y: O2.y }, { x, y: O2.y - hh * S2 }, '#9aa1aa', 1); lijn(ctx, { x: x - 4, y: O2.y - hh * S2 }, { x: x + 4, y: O2.y - hh * S2 }, '#9aa1aa', 1);
+      label(ctx, 'h', n, x + 4, O2.y - hh * S2 / 2, '#6b737d', { vec: false, size: 13 }); }
+    lijn(ctx, { x: G2.x, y: G2.y }, { x: xh + 10, y: G2.y }, '#c4c9cf', 1, [2, 3]); lijn(ctx, { x: P2.x, y: P2.y }, { x: xh + 34, y: P2.y }, '#c4c9cf', 1, [2, 3]);
+    lijn(ctx, { x: B2.x, y: O2.y }, { x: xh + 34, y: O2.y }, '#c4c9cf', 1, [2, 3]); }
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0);
+  const k = 1.35 * S2;   // lengte per eenheid (niet op schaal)
+  // reactie in A: één vector met ontbinding in stippellijntjes (de stippellijn van de bestudeerde component licht op); in B: verticaal
+  { const T = { x: A2.x - 0.4 * k, y: A2.y - 1.0 * k }, Tx = { x: T.x, y: A2.y }, Ty = { x: A2.x, y: T.y };
+    for (const [id, q] of [['x', Tx], ['y', Ty]]) if (gl(id)) lijn(ctx, A2, q, GLOED + (0.35 + 0.5 * gl(id)) + ')', 9);
+    for (const [p, q, id] of [[A2, Tx, 'x'], [A2, Ty, 'y'], [Tx, T], [Ty, T]]) lijn(ctx, p, q, KR, id && gl(id) ? 2.4 : 1.2, [4, 3]);
+    arrow(ctx, A2.x, A2.y, T.x, T.y, KR, { w: 2.8, head: 12 }); label(ctx, 'R', 'A', A2.x + 8, T.y + 10, KR, { size: 15 }); }
+  { const T = { x: B2.x, y: B2.y - 0.8 * k }; if (gl('y')) arrow(ctx, B2.x, B2.y, T.x, T.y, GLOED + (0.35 + 0.5 * gl('y')) + ')', { w: 12, head: 22 });
+    arrow(ctx, B2.x, B2.y, T.x, T.y, KR, { w: gl('y') ? 3.4 : 2.8, head: 12 }); label(ctx, 'R', 'B', T.x - 32, T.y + 6, KR, { size: 15 }); }
+  // windkracht in P (op de zijwand, hoogte h_F) en het gewicht in C
+  arrow(ctx, P2.x - 1.1 * k, P2.y, P2.x, P2.y, KW, { w: 2.8, head: 12 }); label(ctx, 'F', '', P2.x - 1.1 * k, P2.y - 8, KW, { size: 15 });
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(P2.x, P2.y, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); label(ctx, 'P', '', P2.x + 5, P2.y - 6, C.ink, { vec: false, size: 13 });
+  arrow(ctx, G2.x, G2.y, G2.x, G2.y + 0.85 * k, KG, { w: 2.8, head: 12 }); label(ctx, 'G', '', G2.x - 24, G2.y + 0.85 * k, KG, { size: 15 });
+  // versnellingen bij het begin van het kantelen: a_C loodrecht op AC (in C), α = −α e_z (wijzerzin, rond C)
+  const glA = stap === 2 ? Math.max(VB.gloed('grootte'), VB.gloed('richting')) : 0, glAl = stap === 2 ? VB.gloed('rotatie') : 0;
+  { const d = { x: w.hG, y: BB / 2 }, Ld = Math.hypot(d.x, d.y), q = { x: G2.x + d.x / Ld * 0.9 * k, y: G2.y - d.y / Ld * 0.9 * k };
+    if (glA) arrow(ctx, G2.x, G2.y, q.x, q.y, GLOED + (0.35 + 0.5 * glA) + ')', { w: 14, head: 22 });
+    TM1.dubbelPijl(ctx, G2.x, G2.y, q.x, q.y, KA, 2); label(ctx, 'a', 'C', q.x + 4, q.y - 6, KA, { size: 15 }); }
+  { const rA = 0.55 * k, a0 = Math.PI * 0.7, a1 = a0 + 1.4;
+    if (glAl) { ctx.save(); ctx.strokeStyle = GLOED + (0.35 + 0.5 * glAl) + ')'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(G2.x, G2.y, rA, a0, a1); ctx.stroke(); ctx.restore(); }
+    const e = TM1.boogPijl(ctx, G2.x, G2.y, rA, a0, a1, KA, { dubbel: true, w: 1.8 }); if (e) label(ctx, 'α', '', e.x - 16, e.y - 6, KA, { size: 16 }); }
+  TM1.formule(ctx, 'krachten niet op schaal', W - 10, H + 36, { align: 'right', color: C.muted, size: 11.5 });
+  if (stap === 2 && licht) {
+    const b = BEW.find(x => x.id === licht.b);
+    if (b && !b.verh) { const s = b.uit.replace(/<[^>]+>/g, ''); ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'center'; ctx.fillText(s, W / 2, H + 54); ctx.restore(); }
+  }
+  assenXY(ctx, 28, Hall - 34);
+}
+
+// ---------- loep op het wielstel en de rails (stap 2) ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
+  if (stap !== 2) return;
+  const s = Math.min(W / 2.6, H / 1.5), O = { x: W * 0.5, y: H * 0.7 };
+  let off = { x: 0, y: 0 }, rot = 0, pivot = null;
+  const b = anim ? anim.b : null, u = anim ? Math.min(anim.t / anim.T, 1) : 0, sn = Math.sin(2 * Math.PI * u);
+  if (b) {
+    if (b.rot) { rot = 0.12 * Math.abs(sn) * (b.rot === 'A' ? 1 : -1); pivot = b.rot; }
+    else if (b.id === 'x') off = { x: (Math.sin(anim.t * 40) * 0.012 + 0.008 * sn) * s, y: 0 };
+    else off = { x: 0, y: sn > 0 ? -0.06 * sn * s : (Math.sin(anim.t * 40) * 0.008 - 0.006 * sn) * s };   // omhoog mogelijk, omlaag verhinderd (schudt)
+  }
+  spoor(ctx, O, s, 2.6);
+  // wielstel (as, wielen met flens, stukje draaistel), verplaatst of gedraaid rond A of B
+  ctx.save();
+  if (pivot) { const px = O.x + (pivot === 'A' ? 0.75 : -0.75) * s; ctx.translate(px, O.y); ctx.rotate(rot); ctx.translate(-px, -O.y); }
+  ctx.translate(off.x, off.y);
+  ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.3;
+  const R = (x0, y0, x1, y1) => [O.x + x0 * s, O.y - y1 * s, (x1 - x0) * s, (y1 - y0) * s];
+  ctx.fillStyle = '#6b737d'; ctx.fillRect(...R(-0.75, 0.42, 0.75, 0.5));
+  for (const k of [-1, 1]) { ctx.fillStyle = '#5d6672'; ctx.fillRect(...R(k * 0.75 - 0.07, 0, k * 0.75 + 0.07, 0.92)); ctx.strokeRect(...R(k * 0.75 - 0.07, 0, k * 0.75 + 0.07, 0.92));
+    const xf = k * 0.75 - k * 0.07; ctx.fillStyle = '#4a5260'; ctx.fillRect(...R(Math.min(xf, xf - k * 0.035), -0.035, Math.max(xf, xf - k * 0.035), 0.95)); }
+  ctx.fillStyle = '#8f98a3'; ctx.fillRect(...R(-1.05, 0.62, 1.05, 0.88)); ctx.strokeRect(...R(-1.05, 0.62, 1.05, 0.88));
+  ctx.restore();
+  for (const [n, x] of [['A', 0.75], ['B', -0.75]]) { ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(O.x + x * s, O.y, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); label(ctx, n, '', O.x + x * s + (x > 0 ? 8 : -20), O.y + 18, C.ink, { vec: false, size: 14 }); }
+  assenXY(ctx, W - 56, H - 16, 22);
+  if (b) {
+    const kl = b.verh ? '#c0392b' : '#2f7d3a';
+    if (b.rot) { const px = O.x + (b.rot === 'A' ? 0.75 : -0.75) * s; TM1.boogPijl(ctx, px, O.y, 0.9 * s, b.rot === 'A' ? -2.0 : -1.14, b.rot === 'A' ? -1.6 : -1.54, kl, { w: 2.2 }); }
+    else if (b.id === 'x') { for (const z of [-1, 1]) arrow(ctx, O.x, O.y - 0.46 * s, O.x + z * 0.35 * s, O.y - 0.46 * s, kl, { w: 2.2, dash: [5, 3], head: 10 }); }
+    else { arrow(ctx, O.x, O.y - 1.0 * s, O.x, O.y - 1.0 * s + 0.3 * s, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, O.x + 0.2 * s, O.y - 1.0 * s, O.x + 0.2 * s, O.y - 1.0 * s - 0.3 * s, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
+    ctx.save(); ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center'; ctx.fillText(b.zin, W / 2, 16); ctx.restore();
+  }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap === 1) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const delen = [`${kl(KR, '\\vec R_A')} = ${kl(KR, `\\begin{Bmatrix}${mk('x', 'R_{Ax}')}\\\\ ${mk('y', 'R_{Ay}')}\\end{Bmatrix}`)}`,
+    `${kl(KR, '\\vec R_B')} = ${kl(KR, `\\begin{Bmatrix}0\\\\ ${mk('y', 'R_{By}')}\\end{Bmatrix}`)}`,
+    `${kl(KW, '\\vec F')} = ${kl(KW, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')}`,
+    // uit stap 2 (kantelen rond A vanuit rust): a_n = 0, dus a_C loodrecht op AC
+    `${kl(KA, '\\vec a_C')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('grootte', 'a_{Cx}')}\\\\ ${VB.mk('grootte', 'a_{Cy}')}\\end{Bmatrix}`)}\\ ${VB.mk('richting', '\\perp\\ \\vec r_{C/A}')}`,
+    VB.mk('rotatie', `${kl(KA, '\\vec\\alpha')} = ${kl(KA, '-\\alpha\\,\\vec e_z')}`)];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- rechterkaart: inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+// ---------- blok "versnelling": hypothese, de wagon begint vanuit rust te kantelen rond A; C op een cirkel rond A ----------
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling, als de wagon begint te kantelen rond A (vanuit rust)', soort: 'cirkel', grootte: 'rust', zin: 1,
+  fase: -Math.atan2(0.75, WAG.leeg.hG), straal: 'r', midden: 'A', kleur: KA, hoogte: 230,
+  lichaam: { naam: 'wagon', punt: 'C', rij: { uit: `neemt toe vanuit <i>ω</i> = 0 → <span style="color:${KA}">hoekversnelling <i>α</i> ≠ 0, in wijzerzin</span>`, kop: 'de hoeksnelheid $\\omega$ neemt toe  →  $\\alpha$ ≠ 0' } },
+  rijen: { grootte: { uit: `neemt toe vanuit rust → <span style="color:${KA}"><i>a</i><sub>t</sub> ≠ 0, loodrecht op AC</span>`, kop: 'de grootte van $v_C$ neemt toe  →  $a_t$ ≠ 0' },
+           richting: { uit: `<i>v<sub>C</sub></i> = 0 → <span style="color:${KA}"><i>a</i><sub>n</sub> = <i>v<sub>C</sub></i>²/<i>r</i> = 0</span>`, kop: '$v_C = 0$  →  $a_n = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 2) { $('proef').innerHTML = ''; return; }
+  $('proef').innerHTML = BEW.map(b => {
+    const kr = b.kr ? b.kr.split(', ').map(s => `<span class="i">${s.replace(/_(\w+)/, '</span><sub>$1</sub><span>')}</span>`).join(', ') : '';
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${KR}">${kr}</span>${b.noot ? ` <span class="noot">(${b.noot})</span>` : ''}`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const b = BEW.find(x => x.id === k.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: 2.6 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+const kmh = vv => D(vv * 3.6);
+function res5() {
+  const r = w => { const a = alfaK(w, v); return a >= 0 ? `de ${w.naam} <b>kantelt</b> (<i>α</i> = ${D(a)} rad/s²)` : `de ${w.naam} kantelt niet (de hypothese geeft <i>α</i> = ${D(a)} rad/s² &lt; 0)`; };
+  return `Bij <i>v</i> = ${D(v)} m/s (${kmh(v)} km/h) is <i>F</i> = ${D(Fw(v) / 1000)} kN: ${r(WAG.leeg)}; ${r(WAG.vol)}.`;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
+  $('rtitel').textContent = stap === 2 ? 'Verbinding: wielen op de rails in A en B' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v_ = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const RA = kl(KR, '\\vec R_A'), RB = kl(KR, '\\vec R_B'), F_ = kl(KW, '\\vec F'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
+  const Rax = kl(KR, 'R_{Ax}'), Ray = kl(KR, 'R_{Ay}'), Rby = kl(KR, 'R_{By}'), Fs = kl(KW, 'F'), XY = '\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}';
+  const L = WAG.leeg, V = WAG.vol;
+  let h = '';
+  if (stap === 1) h = `<p>We maken de <b>wagon</b> (met zijn lading) vrij van het spoor, door het contact van de wielen met de rails in A en B te verbreken. Zo worden de krachten van de rails op de wagon externe krachten, die voorkomen in de bewegingsvergelijkingen.</p>
+      <p>Voor een star lichaam zijn er twee vectoriële bewegingsvergelijkingen: één voor de <b>translatie</b> van het zwaartepunt C en één voor de <b>rotatie</b> van de wagon. De beweging van de trein langs het spoor (loodrecht op de figuur) speelt hier geen rol.</p>
+      <p class="noot">Ga daarna naar stap 2 om de wagon vrij te maken.</p>`;
+  else if (stap === 2) h = `<p class="noot">De rails houden de wielen tegen naar beneden en (met de flenzen) dwars op het spoor, maar niet naar boven: een wiel kan loskomen. Daardoor kan de wagon <b>kantelen</b>. In het blok hieronder bekijken we de versnelling als de wagon begint te kantelen rond A.</p>`;
+  else if (stap === 3) h = `<h4>Kanteling onderzoeken: hypothese</h4>
+      <p>We veronderstellen dat de wagon <b>begint te kantelen rond A</b>. Dan komt het wiel in B los: ${tx(`${Rby} = 0`)}, en C beschrijft vanuit rust een cirkel rond A. Achteraf controleren we of de hypothese klopt.</p>
+      <h4>Bewegingsvergelijking van translatie (zwaartepunt C)</h4>${v_(`${RA} + ${RB} + ${F_} + ${G_} = m${A_}`)}
+      ${v_(`${kl(KR, '\\begin{Bmatrix}R_{Ax}\\\\ R_{Ay}\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}0\\\\ R_{By}\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}${XY}`)}
+      <p class="noot">De versnelling komt uit stap 2: vanuit rust is <i>a</i><sub>n</sub> = 0, dus staat ${tx(A_)} loodrecht op AC.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond het zwaartepunt C)</h4>${v_(`\\vec r_{A/C}\\times ${RA} + \\vec r_{B/C}\\times ${RB} + \\vec r_{P/C}\\times ${F_} = I_C\\,${AL}`)}
+      ${v_(`\\frac{b}{2}\\,${Ray} + h_C\\,${Rax} - \\frac{b}{2}\\,${Rby} - (h_F - h_C)\\,${Fs} = -I_C\\,${al}\\quad (z)`)}
+      <p class="noot">Met ${tx('\\vec r_{A/C} = \\{b/2,\\ -h_C\\}')}, ${tx('\\vec r_{B/C} = \\{-b/2,\\ -h_C\\}')} en ${tx('\\vec r_{P/C} = \\{\\ldots,\\ h_F - h_C\\}')}. Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = -${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} kantelen in wijzerzin, rond A.</p>
+      <h4>Bijkomende vergelijkingen</h4>
+      <p><b>Kinematica.</b> C beschrijft een cirkel rond A, met <i>ω</i> = 0: ${tx(`${A_} = ${AL}\\times\\vec r_{C/A}`)}, dus ${tx(`${kl(KA, 'a_{Cx}')} = h_C\\,${al}`)} en ${tx(`${kl(KA, 'a_{Cy}')} = \\frac{b}{2}\\,${al}`)}.</p>
+      <p><b>Hypothese kantelen:</b> ${tx(`${Rby} = 0`)}. <b>Windkracht:</b> ${tx(`${Fs} = \\tfrac{1}{2}\\rho C A v^2`)}.</p>
+      <p><b>Voorwaarden:</b> ${tx(`${al} \\ge 0`)} (anders kantelt de wagon niet en klopt de hypothese niet) en ${tx(`${Ray} \\ge 0`)} (wiel A blijft op de rail).</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
+      <p class="noot">Met de kinematica en ${tx(`${Rby} = 0`)} ingevuld:</p>
+      ${v_(`${Rax} + ${Fs} = m\\,h_C\\,${al}\\qquad ${Ray} - mg = m\\,\\frac{b}{2}\\,${al}${XY}`)}
+      ${v_(`\\frac{b}{2}\\,${Ray} + h_C\\,${Rax} - (h_F - h_C)\\,${Fs} = -I_C\\,${al}\\quad (z)`)}
+      <p class="noot">Drie vergelijkingen, (x), (y) en (z), voor drie onbekenden: ${tx(Rax)}, ${tx(Ray)} en ${tx(al)}; achteraf de voorwaarden ${tx(`${al} \\ge 0`)} en ${tx(`${Ray} \\ge 0`)}.</p>`;
+  else if (stap === 4) h = `<h4>(x) en (y)</h4>${v_(`${Rax} = m\\,h_C\\,${al} - ${Fs}, \\qquad ${Ray} = mg + m\\,\\frac{b}{2}\\,${al}`)}
+      <h4>(z), met (x) en (y) ingevuld</h4>${v_(`\\frac{b}{2}\\Big(mg + m\\,\\frac{b}{2}\\,${al}\\Big) + h_C\\big(m\\,h_C\\,${al} - ${Fs}\\big) - (h_F - h_C)\\,${Fs} = -I_C\\,${al}`)}
+      ${v_(`${al} = \\frac{${Fs}\\,h_F - mg\\,\\frac{b}{2}}{I_C + m\\Big(\\frac{b^2}{4} + h_C^2\\Big)}`)}
+      <p class="noot">De noemer is ${tx('I_A = I_C + m\\,r^2')}, het traagheidsmoment rond A (stelling van Steiner, ${tx('r^2 = b^2/4 + h_C^2')}).</p>
+      <h4>Voorwaarde: vanaf welke wind kantelt de wagon?</h4>
+      ${v_(`${al} \\ge 0 \\iff ${Fs}\\,h_F \\ge mg\\,\\frac{b}{2} \\iff ${Fs} \\ge F_{kr} = \\frac{mgb}{2h_F}`)}
+      ${v_(`\\tfrac{1}{2}\\rho C A v^2 \\ge \\frac{mgb}{2h_F} \\iff v \\ge v_{kr} = \\sqrt{\\frac{mgb}{\\rho C A\\,h_F}}`)}
+      <div class="kader">${v_(`\\text{leeg: } F_{kr} = ${D(Fkr(L) / 1000)}\\ \\mathrm{kN}, \\quad v_{kr} = ${D(vkr(L))}\\ \\mathrm{m/s} = ${kmh(vkr(L))}\\ \\mathrm{km/h}`)}
+        ${v_(`\\text{vol: } F_{kr} = ${D(Fkr(V) / 1000)}\\ \\mathrm{kN}, \\quad v_{kr} = ${D(vkr(V))}\\ \\mathrm{m/s} = ${kmh(vkr(V))}\\ \\mathrm{km/h}`)}</div>
+      <p class="noot">Voor ${tx(`${al} \\ge 0`)} is ${tx(`${Ray} = mg + m\\,\\frac{b}{2}\\,${al} > 0`)}: wiel A blijft op de rail, de tweede voorwaarde is voldaan. Voor <i>v</i> &lt; <i>v<sub>kr</sub></i> geeft de hypothese <i>α</i> &lt; 0: de wagon kantelt niet en blijft met beide wielen op de rails staan.</p>`;
+  else h = `<div class="kader">${v_(`v_{kr} = \\sqrt{\\frac{mgb}{\\rho C A\\,h_F}}`)}</div>
+      <p>De lege wagon kantelt vanaf <b>${kmh(vkr(L))} km/h</b>, de volle pas vanaf <b>${kmh(vkr(V))} km/h</b>. Een microburst kan windstoten van meer dan 100 km/h geven: genoeg om de lege wagons om te blazen, maar niet de volle. Dat is precies wat het onderzoek vond.</p>
+      <p>Opvallend: ${tx('I_C')} en ${tx('h_C')} komen <b>niet</b> voor in ${tx('v_{kr}')}. <i>Of</i> de wagon kantelt, volgt uit het moment rond A van de wind en van het gewicht. Het traagheidsmoment en de hoogte van het zwaartepunt bepalen enkel <i>hoe snel</i> hij kantelt (de hoekversnelling <i>α</i>).</p>
+      <p style="margin-top:10px"><b>Hoekversnelling <i>α</i> bij het begin van het kantelen, in functie van de windsnelheid <i>v</i></b> (<i>α</i> = 0: de wagon kantelt niet; het bolletje is de gekozen <i>v</i>)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Windsnelheid <span class="i">v</span></span><b id="vval">${D(v)} m/s</b></div><input type="range" id="vsl" min="0" max="${VMAX}" step="0.5" value="${v}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p><i>mgb</i>/(<i>ρCAh<sub>F</sub></i>) heeft de eenheid (kg · m/s² · m)/(kg/m³ · m² · m) = m²/s², dus <i>v<sub>kr</sub></i> is in m/s. In de uitdrukking van <i>α</i>: N·m/(kg·m²) = 1/s² = rad/s².</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <p>Kantelen rond A betekent een hoekversnelling in wijzerzin, <i>α</i> &gt; 0: dat kan enkel als het moment van de wind rond A groter is dan dat van het gewicht. Voor <i>v</i> &lt; <i>v<sub>kr</sub></i> geeft de hypothese <i>α</i> &lt; 0: de wagon zou tegen de wind in, door de rail heen moeten draaien, wat de rail in B belet. De hypothese is dan fout.</p></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <p>${kmh(vkr(L))} km/h is een zware storm; een windstoot uit een microburst kan dat halen. ${kmh(vkr(V))} km/h is meer dan een orkaan. De bijbehorende kantelkrachten ${D(Fkr(L) / 1000)} kN en ${D(Fkr(V) / 1000)} kN zijn ongeveer een kwart van het gewicht (${D(L.m * g / 1000)} kN en ${D(V.m * g / 1000)} kN), want <i>b</i>/(2<i>h<sub>F</sub></i>) = ${D(BB / (2 * HF))}.</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de windsnelheid met de schuifknop onder de grafiek.</p>
+        <ul class="fa">
+          <li><b><i>m</i> groter</b> (volle wagon): <i>v<sub>kr</sub></i> evenredig met √<i>m</i>; vier keer zwaarder geeft een twee keer grotere kritische windsnelheid.</li>
+          <li><b><i>A</i> of <i>h<sub>F</sub></i> groter</b> (hogere wagon): <i>v<sub>kr</sub></i> kleiner. Daarom zijn hoge, lichte wagons het gevoeligst.</li>
+          <li><b><i>b</i> groter</b> (breder spoor): <i>v<sub>kr</sub></i> groter.</li>
+          <li><b><i>I<sub>C</sub></i> of <i>h<sub>C</sub></i> groter:</b> geen invloed op <i>v<sub>kr</sub></i>, wel een kleinere <i>α</i> boven <i>v<sub>kr</sub></i>: de wagon kantelt trager.</li>
+        </ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <p><b><i>v</i> = 0</b>: de hypothese geeft <i>α</i> = −<i>mgb</i>/(2<i>I<sub>A</sub></i>) &lt; 0, dus de wagon kantelt niet; de statica geeft <i>R<sub>Ay</sub></i> = <i>R<sub>By</sub></i> = <i>mg</i>/2.</p>
+        <p><b><i>v</i> = <i>v<sub>kr</sub></i></b>: <i>α</i> = 0 en <i>R<sub>By</sub></i> = 0: het grensgeval waarin wiel B net niet meer drukt.</p></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((o, j) => { o.classList.toggle('open', j === openEval); o.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // schuifknop onder de grafiek: ook de animatie en het VLD volgen
+  const s = $('vsl'); if (s) s.oninput = e => { v = +e.target.value; maakVal(); t = 0; zetTijd(); $('vval').textContent = `${D(v)} m/s`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
+  tekenInt();
+}
+// grafiek in de interpretatie: α bij het begin van het kantelen in functie van v, voor de lege en de volle wagon
+function tekenInt() {
+  if (stap !== 5) return;
+  TM1.grafiekIn($('gint'), [0, VMAX], [0, 7], '$v$ [m/s]', '$\\alpha$ [rad/s²]', [
+    { f: x => Math.max(0, alfaK(WAG.leeg, x)), kleur: KA, naam: 'lege wagon' },
+    { f: x => Math.max(0, alfaK(WAG.vol, x)), kleur: '#1d5c96', naam: 'volle wagon' }], v);
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && v !== V0) { v = V0; maakVal(); t = 0; zetTijd(); } render(); });
+}
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand (het begin van het kantelen)
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { playing = !playing; if (playing && t >= Tanim()) t = 0; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; drawScene(); zetTijd(); };
+// keuze lege of volle wagon; de gekozen knop is donker
+function toonSoort() { for (const [id, aan] of [['kLeeg', soort === 'leeg'], ['kVol', soort === 'vol']]) { const b = $(id); b.style.background = aan ? 'var(--ink)' : ''; b.style.color = aan ? '#fff' : ''; } }
+const kiesSoort = s => { if (s === soort) return; soort = s; maakVal(); t = 0; zetTijd(); toonSoort(); render(); };
+$('kLeeg').onclick = () => kiesSoort('leeg'); $('kVol').onclick = () => kiesSoort('vol');
+// tijdslider (zet het afspelen stil)
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, Tanim()) / Tanim() * 1000); $('tijdval').textContent = `${D(Math.min(t, Tanim()))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * Tanim(); $('tijdval').textContent = `${D(t)} s`; drawScene(); };
+sc.c.addEventListener('click', e => {
+  if (!raak || stap === 2) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (Math.hypot(raak.x - x, raak.y - y) < raak.r * 1.3) { stap = 2; anim = null; licht = null; render(); }
+});
+
+maakVal(); toonSoort();
+TM1.bijGrootte([sc, LP], render);
+TM1.lus(dt => {
+  if (playing) { t += dt; klok += dt; if (t > Tcyc()) t = 0; zetTijd(); }
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>

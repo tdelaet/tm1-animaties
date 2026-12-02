@@ -139,7 +139,9 @@ TM1.catalogus = [
       { id: '20.5', titel: 'Scharnierende staaf', status: 'klaar' },
       { id: '20.6', titel: 'Cilinder op helling', status: 'klaar' },
       { id: '20.7', titel: 'Traagheidsmoment halter - bis', status: 'klaar', opmerking: 'uit les groep B' },
-      { id: '20.8', titel: 'Hoekversnelling van halter', status: 'klaar', opmerking: 'uit les groep B' }]},
+      { id: '20.8', titel: 'Hoekversnelling van halter', status: 'klaar', opmerking: 'uit les groep B' },
+      { id: '20.9', titel: 'Kantelende wagon in de wind', status: 'klaar', opmerking: 'feitje van de dag: ontsporing bij Rawlinna (2015)' },
+      { id: '20.10', titel: 'Wegglijdende ladder', status: 'klaar', opmerking: 'ingewikkeld kinematisch verband tussen a_C en α' }]},
     { nr: 21, titel: 'Dynamica van star lichaam in vlakke beweging: Steiner', map: 'h21-steiner', items: [
       { id: '21.1', titel: 'Scharnierende staaf rond een vaste as' }]}
   ]},
