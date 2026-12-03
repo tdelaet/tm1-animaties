@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 37 488 139" width="488" height="139" font-family="Cambria Math, Cambria, Times New Roman, serif"><rect x="16" y="37" width="488" height="139" fill="#fff"/>
+<line x1="40" y1="90" x2="480" y2="90" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+<circle cx="40" cy="90" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<circle cx="480" cy="90" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<text x="40" y="60" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="middle">m</text>
+<text x="480" y="60" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="middle">m</text>
+<circle cx="260" cy="90" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="260" cy="90" r="2.6" fill="#222"/>
+<text x="260" y="122" font-size="18" font-weight="bold" fill="#222" text-anchor="middle">O</text>
+<g stroke="#4a86e8" stroke-width="1.5"><line x1="40" y1="138" x2="480" y2="138"/><line x1="40" y1="132" x2="40" y2="144"/><line x1="260" y1="132" x2="260" y2="144"/><line x1="480" y1="132" x2="480" y2="144"/></g>
+<g font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle"><text x="150" y="166">L</text><text x="370" y="166">L</text></g>
+</svg>

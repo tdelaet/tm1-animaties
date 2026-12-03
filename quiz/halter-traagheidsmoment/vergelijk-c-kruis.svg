@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 642 384" width="642" height="384" font-family="Cambria Math, Cambria, Times New Roman, serif"><rect width="642" height="384" fill="#fff"/>
+<rect x="96" y="4" width="76" height="40" rx="8" fill="#f3f6fb" stroke="#1d4f9e" stroke-width="1.5"/><text x="131" y="33" font-size="28" font-style="italic" fill="#1d4f9e" text-anchor="middle">I<tspan dy="6" font-size="18" font-style="normal">1</tspan></text>
+<rect x="422" y="4" width="76" height="40" rx="8" fill="#f3f6fb" stroke="#1d4f9e" stroke-width="1.5"/><text x="457" y="33" font-size="28" font-style="italic" fill="#1d4f9e" text-anchor="middle">I<tspan dy="6" font-size="18" font-style="normal">2</tspan></text>
+<line x1="297" y1="8" x2="297" y2="376" stroke="#bbb" stroke-width="1.5" stroke-dasharray="6 6"/>
+<g transform="translate(-126 93)">
+<line x1="150" y1="90" x2="370" y2="90" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+<circle cx="150" cy="90" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<circle cx="370" cy="90" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<text x="150" y="60" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="middle">m</text>
+<text x="370" y="60" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="middle">m</text>
+<circle cx="260" cy="90" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="260" cy="90" r="2.6" fill="#222"/>
+<text x="260" y="122" font-size="18" font-weight="bold" fill="#222" text-anchor="middle">O</text>
+<g stroke="#4a86e8" stroke-width="1.5"><line x1="150" y1="138" x2="370" y2="138"/><line x1="150" y1="132" x2="150" y2="144"/><line x1="260" y1="132" x2="260" y2="144"/><line x1="370" y1="132" x2="370" y2="144"/></g>
+<text x="205" y="162" font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle">L</text><line x1="197" y1="168" x2="213" y2="168" stroke="#1d4f9e" stroke-width="1.3"/><text x="205" y="186" font-size="18" fill="#1d4f9e" text-anchor="middle">2</text>
+<text x="315" y="162" font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle">L</text><line x1="307" y1="168" x2="323" y2="168" stroke="#1d4f9e" stroke-width="1.3"/><text x="315" y="186" font-size="18" fill="#1d4f9e" text-anchor="middle">2</text>
+
+</g>
+<g transform="translate(200 3)">
+<line x1="150" y1="180" x2="370" y2="180" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+<line x1="260" y1="70" x2="260" y2="290" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+<circle cx="150" cy="180" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<circle cx="370" cy="180" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<circle cx="260" cy="70" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<circle cx="260" cy="290" r="18" fill="#4a86e8" stroke="#1d4f9e" stroke-width="2"/>
+<text x="150" y="150" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="middle">m</text>
+<text x="370" y="150" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="middle">m</text>
+<text x="286" y="66" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="start">m</text>
+<text x="286" y="310" font-size="22" font-style="italic" fill="#1d4f9e" text-anchor="start">m</text>
+<circle cx="260" cy="180" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="260" cy="180" r="2.6" fill="#222"/>
+<text x="276" y="206" font-size="18" font-weight="bold" fill="#222" text-anchor="start">O</text>
+<g stroke="#4a86e8" stroke-width="1.5"><line x1="150" y1="325" x2="370" y2="325"/><line x1="150" y1="319" x2="150" y2="331"/><line x1="260" y1="319" x2="260" y2="331"/><line x1="370" y1="319" x2="370" y2="331"/></g>
+<text x="205" y="347" font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle">L</text><line x1="197" y1="353" x2="213" y2="353" stroke="#1d4f9e" stroke-width="1.3"/><text x="205" y="371" font-size="18" fill="#1d4f9e" text-anchor="middle">2</text>
+<text x="315" y="347" font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle">L</text><line x1="307" y1="353" x2="323" y2="353" stroke="#1d4f9e" stroke-width="1.3"/><text x="315" y="371" font-size="18" fill="#1d4f9e" text-anchor="middle">2</text>
+<g stroke="#4a86e8" stroke-width="1.5"><line x1="404" y1="70" x2="404" y2="290"/><line x1="398" y1="70" x2="410" y2="70"/><line x1="398" y1="180" x2="410" y2="180"/><line x1="398" y1="290" x2="410" y2="290"/></g>
+<text x="428" y="121" font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle">L</text><line x1="420" y1="127" x2="436" y2="127" stroke="#1d4f9e" stroke-width="1.3"/><text x="428" y="145" font-size="18" fill="#1d4f9e" text-anchor="middle">2</text>
+<text x="428" y="231" font-size="18" font-style="italic" fill="#1d4f9e" text-anchor="middle">L</text><line x1="420" y1="237" x2="436" y2="237" stroke="#1d4f9e" stroke-width="1.3"/><text x="428" y="255" font-size="18" fill="#1d4f9e" text-anchor="middle">2</text>
+
+</g></svg>
