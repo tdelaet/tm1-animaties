@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.11 – Aangedreven fietswiel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/112;max-height:760px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:240px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .delen{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .delen button{padding:6px 13px;font-size:13.5px;font-weight:600}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:2px 14px 6px;font-size:16px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.11 — Aangedreven fietswiel</h1>
+  </header>
+
+  <div class="instructie card">
+    <div class="delen modus" id="delen"></div>
+    <div id="opgave"></div>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Een fietswiel wordt aan de as horizontaal voortgeduwd en rolt over de weg; eronder het vrijlichaamsdiagram van het wiel"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
+        <div class="note" id="noot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren();
+const KG = '#2f8f46', KN = '#3b5bdb', KW = '#0b8f99', KF = C.F, KA = C.a, KR = C.M;   // kleuren: gewicht, normaalkracht, wrijving, duwkracht F, versnellingen (a_C en α), rα in de grafiek
+const GLOED = 'rgba(255,196,0,';
+const g = 10.0, M = 1.20, RW = 0.335, F0 = 6.00, MU0 = 0.125, SMAAT = 1.20, VERTRAAG = 3;   // gegevens; RW: straal van het wiel [m]; MU0: μ in deel 2; SMAAT: weg die de schaal van de tekening bepaalt [m]
+let sEind = 1.60;   // afgelegde weg tot het wiel aan de rechterrand van de figuur staat [m] (volgt uit de breedte, zie drawScene)
+const D = TM1.drie;
+let deel = 1, stap = 1, anim = null, licht = null, proeven = {}, FG = F0, muG = MU0, t = 0, playing = false, openEval = -1;
+
+// ---------- beweging: rollen zonder slippen (a_C = F/2m, α = a_C/r) of rollen met slippen (W = μN) ----------
+const muMin = F => F / (2 * M * g);
+// deel 1: het wiel slipt niet (μ groot genoeg); deel 2: μ = muG
+function beweging(F = deel === 1 ? FG : F0, mu = deel === 1 ? Infinity : muG) {
+  if (mu >= muMin(F)) { const a = F / (2 * M); return { a, al: a / RW, slip: false }; }
+  return { a: F / M - mu * g, al: mu * g / RW, slip: true };
+}
+const Tval = () => { const a = beweging().a; return a < 1e-6 ? 1.5 : Math.sqrt(2 * sEind / a); };
+function stand(tt) { const u = Math.min(tt, Tval()), b = beweging();   // na het einde: de laatste stand, met de laatste waarden
+  return { s: 0.5 * b.a * u * u, v: b.a * u, a: b.a, w: b.al * u, al: b.al, f: 0.5 * b.al * u * u, slip: b.slip }; }
+
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+function assen(ctx, x, y, L = 26) {   // x naar rechts, y naar boven
+  arrow(ctx, x, y, x + L, y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + L + 4, y + 4, '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, x, y, x, y - L, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x - 4, y - L - 6, '#6b737d', { vec: false, size: 13 });
+}
+// fietswiel (zijaanzicht): band, velg, spaken, naaf en een merkstreep onder hoek f (scherm, wijzerzin positief)
+function wiel(ctx, x, y, R, f, alfa = 1) {
+  ctx.save(); ctx.globalAlpha = alfa;
+  ctx.strokeStyle = '#2b2f33'; ctx.lineWidth = Math.max(3, 0.1 * R); ctx.beginPath(); ctx.arc(x, y, R - 0.05 * R, 0, 2 * Math.PI); ctx.stroke();   // band
+  ctx.strokeStyle = '#8d96a0'; ctx.lineWidth = Math.max(1.4, 0.035 * R); ctx.beginPath(); ctx.arc(x, y, 0.86 * R, 0, 2 * Math.PI); ctx.stroke();   // velg
+  ctx.lineWidth = 0.8; ctx.strokeStyle = '#a7afb8';
+  for (let i = 0; i < 16; i++) { const h = f + i * Math.PI / 8; ctx.beginPath(); ctx.moveTo(x + 0.08 * R * Math.cos(h), y + 0.08 * R * Math.sin(h)); ctx.lineTo(x + 0.85 * R * Math.cos(h), y + 0.85 * R * Math.sin(h)); ctx.stroke(); }   // spaken
+  ctx.strokeStyle = '#1d3f5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.86 * R * Math.cos(f), y + 0.86 * R * Math.sin(f)); ctx.stroke();   // merkstreep (draait mee)
+  ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(x + 0.86 * R * Math.cos(f), y + 0.86 * R * Math.sin(f), Math.max(2.5, 0.05 * R), 0, 2 * Math.PI); ctx.fill();   // ventiel
+  ctx.fillStyle = '#6b737d'; ctx.beginPath(); ctx.arc(x, y, Math.max(4, 0.09 * R), 0, 2 * Math.PI); ctx.fill();   // naaf
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+}
+function grond(ctx, x0, x1, y) {
+  ctx.save(); ctx.fillStyle = '#e8ecf0'; ctx.fillRect(x0, y, x1 - x0, 12); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  ctx.strokeStyle = '#b8bec6'; ctx.lineWidth = 1; for (let x = x0 + 8; x < x1; x += 12) { ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 8, y + 12); ctx.stroke(); } ctx.restore();
+}
+
+// ---------- verbinding: contact wiel–weg in het contactpunt P; proefbewegingen ----------
+const BEW = () => [
+  { id: 'in', tekst: 'translatie volgens negatieve <i>y</i> (de weg in)', verh: true, kr: 'N' },
+  { id: 'uit', tekst: 'translatie volgens positieve <i>y</i> (van de weg weg)', verh: false, kort: '✓ het wiel kan loskomen: N ≥ 0', uit: 'mogelijk: het wiel komt los → <i>N</i> ≥ 0' },
+  deel === 1
+    ? { id: 'slip', twee: true, tekst: 'translatie van P langs de weg (∥ <i>x</i>, slippen)', verh: true, kr: 'W', noot: 'zolang de wrijving volstaat: |<i>W</i>| ≤ <i>μN</i>' }
+    : { id: 'slip', twee: true, tekst: 'translatie van P langs de weg (∥ <i>x</i>, slippen)', verh: false, kr: 'W', loep: '✓ mogelijk, maar de weg remt', kort: '✓ slippen kan, maar de weg remt: W = μN',
+        uit: `mogelijk, maar de ruwe weg remt: <span style="color:${KW}"><i>W</i></span> tegen de glijsnelheid van P in, met |<i>W</i>| = <i>μN</i>` },
+  { id: 'rol', twee: true, rot: true, tekst: 'rotatie rond de <i>z</i>-as door P (rollen)', verh: false, kort: '✓ rollen kan: geen verbindingsmoment', uit: 'mogelijk: het wiel rolt over de weg → geen verbindingsmoment (rolweerstand verwaarloosd)' }
+];
+
+// ---------- figuur: situatie (boven) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['v', 'a', 'w', 'al'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C, a_C, ω en α
+let raak = null;
+function loepCirkel(ctx, q, r) {
+  ctx.save(); ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak = { x: q.x, y: q.y, r };
+}
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let H = (Hall - BALK) * 0.5; const st = stand(t), F = deel === 1 ? FG : F0;
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  // ----- boven: situatie -----
+  titel('Situatie', 18);
+  const yG = H - 26, S = Math.min((W - 50) / (SMAAT + 2.9 * RW), (yG - 58) / (2 * RW)), Rp = RW * S, x0 = 22 + Rp;
+  { const sN = Math.max(0.5, (W - 26 - x0 - 1.1 * Rp) / S); if (Math.abs(sN - sEind) > 1e-3) { const fr = Math.min(t / Tval(), 1); sEind = sN; t = fr * Tval(); } }   // het wiel rijdt tot aan de rechterrand
+  grond(ctx, 8, W - 8, yG);
+  // slippen (deel 2): de band schuurt over de weg → een slipspoor over de afgelegde weg
+  if (st.slip && st.s > 1e-4) { ctx.save(); ctx.strokeStyle = 'rgba(90,50,25,0.75)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, yG - 2.5); ctx.lineTo(x0 + st.s * S, yG - 2.5); ctx.stroke();
+    ctx.font = '600 11.5px Inter, sans-serif'; ctx.fillStyle = 'rgba(60,40,30,0.8)'; ctx.fillText('slipspoor', x0 + 4, yG + 24); ctx.restore(); }
+  // "stroboscoop": de standen op gelijke tijdstappen die het wiel al voorbij is, telkens met de merkstreep
+  for (let kk = 0; kk < 6; kk++) {
+    const tk = kk * Tval() / 6; if (kk > 0 && tk > t - 1e-9) break; const sk = stand(tk);
+    wiel(ctx, x0 + sk.s * S, yG - Rp, Rp, -Math.PI / 2 + sk.f, 0.22);
+  }
+  const Cp = { x: x0 + st.s * S, y: yG - Rp }, P = { x: Cp.x, y: yG };
+  wiel(ctx, Cp.x, Cp.y, Rp, -Math.PI / 2 + st.f);
+  label(ctx, 'C', '', Cp.x - 16, Cp.y - 8, C.ink, { vec: false, size: 14 });
+  // duwkracht F in de as (C)
+  if (F > 1e-6) { const L = Math.min(1.1 * Rp, 1.1 * Rp * F / F0); arrow(ctx, Cp.x, Cp.y, Cp.x + L, Cp.y, KF, { w: 2.8, head: 12 }); label(ctx, 'F', '', Cp.x + L - 4, Cp.y - 12, KF, { size: 15 }); }
+  assen(ctx, W - 46, 46);
+  if (stap === 2) loepCirkel(ctx, P, Math.max(14, 0.5 * Rp)); else raak = null;
+  { const kv = 0.12 * S, ka = 0.1 * S;
+    TM1.vaPijlen(ctx, Cp.x, Cp.y, { sub: 'C', v: { x: st.v * kv, y: 0 }, a: { x: st.a * ka, y: 0 },
+      w: { x: Cp.x, y: Cp.y, r: Rp + 10, s: -Math.min(2.4, 0.25 * st.w) }, al: { x: Cp.x, y: Cp.y, r: Rp + 22, s: -Math.min(2.4, 0.25 * st.al) } }, TOON); }
+
+  H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
+  // ----- onder: vrijlichaamsdiagram van het wiel -----
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
+  titel('Vrijgemaakt wiel: contact met de weg verbroken', H + 18);
+  const hV = Hall - H, R2 = Math.min(0.2 * W, (hV - 84) / 2), C2 = { x: W * 0.42, y: H + 46 + R2 + 8 }, P2 = { x: C2.x, y: C2.y + R2 };
+  wiel(ctx, C2.x, C2.y, R2, -Math.PI / 2, 0.45);
+  lijn(ctx, { x: P2.x - 1.3 * R2, y: P2.y }, { x: P2.x + 1.3 * R2, y: P2.y }, C.accent, 1.5, [6, 4]);   // de snede met de weg
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(P2.x, P2.y, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'P', '', P2.x + 6, P2.y + 16, C.ink, { vec: false, size: 13 });
+  label(ctx, 'C', '', C2.x - 18, C2.y - 6, C.ink, { vec: false, size: 14 });
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0);
+  const pijl = (id, p, d, L, kleur, naam, dx, dy) => { const q = { x: p.x + d.x * L, y: p.y + d.y * L };
+    if (gl(id)) arrow(ctx, p.x, p.y, q.x, q.y, GLOED + (0.35 + 0.5 * gl(id)) + ')', { w: 12, head: 22 });
+    arrow(ctx, p.x, p.y, q.x, q.y, kleur, { w: gl(id) ? 3.6 : 2.8, head: 12 }); label(ctx, naam, '', q.x + dx, q.y + dy, kleur, { size: 15 }); };
+  // N en G liggen op één lijn (N = G): elk de helft van de straal, zodat ze elkaar niet bedekken
+  pijl('in', P2, { x: 0, y: -1 }, 0.42 * R2, KN, 'N', 8, 16);
+  pijl('', C2, { x: 0, y: 1 }, 0.42 * R2, KG, 'G', 8, -2);
+  pijl('slip', P2, { x: -1, y: 0 }, (deel === 1 ? 0.55 : 0.32) * R2, KW, 'W', -10, 22);   // W = F/2 (deel 1) of F/4 (deel 2)
+  pijl('', C2, { x: 1, y: 0 }, 1.35 * R2, KF, 'F', 4, -8);
+  // versnellingen: a_C horizontaal (aangrijpend in C, over F heen) en α = −α e_z (wijzerzin, rond C)
+  const glA = stap === 2 ? VB.gloed('grootte') : 0, glAl = stap === 2 ? VB.gloed('rotatie') : 0;
+  { const L = 0.85 * R2, q = { x: C2.x + L, y: C2.y };
+    if (glA) arrow(ctx, C2.x, C2.y, q.x, q.y, GLOED + (0.35 + 0.5 * glA) + ')', { w: 14, head: 22 });
+    TM1.dubbelPijl(ctx, C2.x, C2.y, q.x, q.y, KA, 2); label(ctx, 'a', 'C', q.x - 10, q.y + 22, KA, { size: 15 }); }
+  { const r0 = R2 + 14, a0 = -Math.PI / 2 - 0.5, a1 = a0 + 1.3;
+    if (glAl) { ctx.save(); ctx.strokeStyle = GLOED + (0.35 + 0.5 * glAl) + ')'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(C2.x, C2.y, r0, a0, a1); ctx.stroke(); ctx.restore(); }
+    const e = TM1.boogPijl(ctx, C2.x, C2.y, r0, a0, a1, KA, { dubbel: true, w: 1.8 }); if (e) label(ctx, 'α', '', e.x + 6, e.y - 4, KA, { size: 16 }); }
+  if (stap === 2 && licht) {
+    const b = BEW().find(x => x.id === licht.b);
+    if (b && !b.verh) { ctx.save(); ctx.font = '600 12px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'right'; ctx.fillText(b.kort, W - 10, Hall - 10); ctx.restore(); }
+  }
+  assen(ctx, 30, Hall - 34);
+}
+
+// ---------- loep op het contactpunt P (stap 2) ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
+  if (stap !== 2) return;
+  const R = Math.min(W * 0.2, H * 0.36), P0 = { x: W * 0.45, y: H * 0.74 };
+  let off = { x: 0, y: 0 }, rot = 0;
+  if (anim) {
+    const b = anim.b, u = Math.min(anim.t / anim.T, 1), sn = b.twee ? Math.sin(2 * Math.PI * u) : Math.sin(Math.PI * u), schud = Math.sin(anim.t * 40) * 0.02 * Math.abs(sn) + 0.012 * sn;
+    if (b.rot) rot = 0.5 * sn;
+    else if (b.id === 'uit') off = { x: 0, y: -0.35 * R * sn };
+    else if (b.id === 'in') off = { x: 0, y: schud * R };
+    else if (b.verh) off = { x: schud * R, y: 0 };
+    else off = { x: 0.3 * R * sn, y: 0 };   // deel 2: slippen kan, maar de weg remt
+  }
+  ctx.save(); ctx.translate(P0.x, P0.y);
+  ctx.fillStyle = '#e8ecf0'; ctx.fillRect(-W, 0, 2 * W, H); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-W, 0); ctx.lineTo(W, 0); ctx.stroke();
+  ctx.strokeStyle = '#b8bec6'; ctx.lineWidth = 1; for (let x = -W; x < W; x += 12) { ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x - 8, 14); ctx.stroke(); }
+  // wiel: rollen = draaien rond P (verplaatsing van C = R·hoek), slippen = verschuiven langs de weg
+  const cx = off.x + (anim && anim.b.rot ? R * rot : 0), cy = -R + off.y;
+  wiel(ctx, cx, cy, R, Math.PI / 2 + rot);
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, 2 * Math.PI); ctx.fill();
+  if (anim) {
+    const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a', u = Math.min(anim.t / anim.T, 1), zin = Math.sin(2 * Math.PI * u) < 0 ? -1 : 1;
+    if (b.rot) TM1.boogPijl(ctx, 0, 0, 0.55 * R, zin > 0 ? -2.3 : -0.9, zin > 0 ? -0.9 : -2.3, kl, { w: 2.2 });
+    else { const d = b.id === 'in' ? { x: 0, y: 1 } : b.id === 'uit' ? { x: 0, y: -1 } : { x: zin, y: 0 };
+      arrow(ctx, 0, 0, d.x * 0.5 * R, d.y * 0.5 * R, kl, { w: 2.4, dash: [5, 3], head: 11 });
+      if (b.id === 'slip' && !b.verh) arrow(ctx, off.x, -6, off.x - zin * 0.45 * R, -6, KW, { w: 2.8, head: 11 }); }   // de wrijving werkt tegen het slippen in
+  }
+  ctx.restore();
+  label(ctx, 'P', '', P0.x - 18, P0.y + 4, C.ink, { vec: false, size: 14 });
+  assen(ctx, W - 60, 40, 22);
+  if (anim) { const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a'; ctx.save(); ctx.font = '600 14px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center';
+    ctx.fillText(b.loep || ((b.verh ? '✕ verhinderd' : '✓ mogelijk') + (b.twee ? ' (in beide zinnen)' : '')), W / 2, H - 6); ctx.restore(); }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap === 1) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const delen = [`${kl(KF, '\\vec F')} = ${kl(KF, 'F\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')}`,
+    `${kl(KN, '\\vec N')} = ${mk('in', kl(KN, 'N'))}${kl(KN, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`, mk('uit', `${kl(KN, 'N')} \\ge 0`),
+    `${kl(KW, '\\vec W')} = ${mk('slip', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\end{Bmatrix}')}`,
+    mk('slip', deel === 1 ? `|${kl(KW, 'W')}| \\le \\mu ${kl(KN, 'N')}` : `|${kl(KW, 'W')}| = \\mu ${kl(KN, 'N')}\\ \\text{(slippen)}`),
+    `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ -1\\end{Bmatrix}')}`,
+    // uit stap 2, per component oplichtend: "grootte" → a_C en de x-component; "richting" → de y-component (a_n = 0); "rotatie" → α
+    `${kl(KA, '\\vec a_C')} = ${kl(KA, `${VB.mk('grootte', 'a_C')}\\begin{Bmatrix}${VB.mk('grootte', '1')}\\\\ ${VB.mk('richting', '0')}\\end{Bmatrix}`)}`,
+    `${kl(KA, '\\vec\\alpha')} = ${kl(KA, `-${VB.mk('rotatie', '\\alpha')}\\,\\vec e_z`)}`];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- opgave en inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+const DELEN = ['Deel 1: rollen zonder slippen', 'Deel 2: rollen met slippen'];
+function opgave() {
+  const alg = `<p>Een fietswiel met massa <i>m</i> en straal <i>r</i> staat rechtop op een horizontale weg. Iemand duwt met een horizontale kracht <i>F</i> op de as, in het massacentrum C. Het wiel vertrekt vanuit rust. We modelleren het wiel als een dunne ring (de massa zit vooral in de velg en de band): <i>I<sub>C</sub></i> = <i>mr</i>².</p>
+    <p><b>Gegevens:</b> <i>m</i> = ${D(M)} kg, <i>r</i> = ${D(RW)} m (een wiel van 700C met band), <i>F</i> = ${D(F0)} N, <i>g</i> = ${D(g)} m/s²${deel === 2 ? `, <i>μ</i> = ${D(MU0)}` : ''}.</p>`;
+  const vraag = deel === 1
+    ? `<p><b>Gevraagd: de versnelling <i>a<sub>C</sub></i> van het massacentrum, de hoekversnelling <i>α</i> en de minimale wrijvingscoëfficiënt <i>μ</i><sub>min</sub> opdat het wiel rolt zonder te slippen.</b> Neem de <i>x</i>-as horizontaal naar rechts en de <i>y</i>-as verticaal naar boven.</p>`
+    : `<p>Nu ligt er ijzel op de weg: de wrijvingscoëfficiënt is <i>μ</i> = ${D(MU0)}, de helft van <i>μ</i><sub>min</sub> uit deel 1. Het wiel slipt.</p>
+       <p><b>Gevraagd: de versnelling <i>a<sub>C</sub></i> van het massacentrum en de hoekversnelling <i>α</i>.</b> Neem de <i>x</i>-as horizontaal naar rechts en de <i>y</i>-as verticaal naar boven.</p>`;
+  $('opgave').innerHTML = alg + vraag;
+  $('noot').innerHTML = `De animatie is 3 keer vertraagd. In stap 5 kun je ${deel === 1 ? '<i>F</i>' : '<i>μ</i>'} veranderen.`;
+}
+// ---------- blok "versnelling" (stap 2): C beweegt rechtlijnig, horizontaal, vanuit rust; het wiel draait steeds sneller ----------
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: het wiel vertrekt vanuit rust', soort: 'recht', grootte: 'toe', hoek: 0, zin: 1, kleur: KA,
+  lichaam: { naam: 'wiel', punt: 'C', rij: { uit: `neemt toe vanuit <i>ω</i> = 0 → <span style="color:${KA}">hoekversnelling <i>α</i> ≠ 0, in wijzerzin</span>`, kop: 'de hoeksnelheid $\\omega$ neemt toe  →  $\\alpha$ ≠ 0' } },
+  rijen: { grootte: { uit: `neemt toe vanuit rust → <span style="color:${KA}"><i>a<sub>C</sub></i> ≠ 0, horizontaal</span>`, kop: 'de grootte van $v_C$ neemt toe  →  $a_C$ horizontaal' },
+           richting: { uit: `blijft horizontaal (een rechte baan) → <span style="color:${KA}"><i>a<sub>n</sub></i> = 0</span>`, kop: 'de richting van $v_C$ blijft gelijk  →  $a_n = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 2) { $('proef').innerHTML = ''; return; }
+  const lijst = BEW();
+  $('proef').innerHTML = lijst.map(b => {
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span>${b.noot ? ' (' + b.noot + ')' : ''} → <span style="color:${b.kr === 'N' ? KN : KW}"><span class="i">${b.kr}</span></span>`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(kn => kn.onclick = () => {
+    const b = BEW().find(x => x.id === kn.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: b.twee ? 2.6 : 1.5 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+function res5() {
+  if (deel === 1) {
+    if (FG < 1e-6) return '<b><i>F</i> = 0</b>: <i>μ</i><sub>min</sub> = 0. Er werkt geen kracht langs de weg: het wiel blijft in rust, zonder wrijving.';
+    const b = beweging(FG, Infinity);
+    return `Bij <i>F</i> = ${D(FG)} N: <i>μ</i><sub>min</sub> = <i>F</i>/(2<i>mg</i>) = ${D(muMin(FG))}, <i>a<sub>C</sub></i> = ${D(b.a)} m/s² en <i>α</i> = ${D(b.al)} rad/s².`;
+  }
+  const b = beweging(F0, muG);
+  if (!b.slip) return `Bij <i>μ</i> = ${D(muG)} ≥ <i>μ</i><sub>min</sub> = ${D(muMin(F0))}: het wiel slipt niet meer en rolt zoals in deel 1: <i>a<sub>C</sub></i> = <i>rα</i> = ${D(b.a)} m/s², <i>α</i> = ${D(b.al)} rad/s².`;
+  if (muG < 1e-6) return '<b><i>μ</i> = 0</b> (volledig glad): er is geen wrijving. Het wiel glijdt over de weg zonder te draaien: <i>a<sub>C</sub></i> = <i>F</i>/<i>m</i> = ' + D(F0 / M) + ' m/s², <i>α</i> = 0.';
+  return `Bij <i>μ</i> = ${D(muG)}: <i>a<sub>C</sub></i> = <i>F</i>/<i>m</i> − <i>μg</i> = ${D(b.a)} m/s², <i>α</i> = <i>μg</i>/<i>r</i> = ${D(b.al)} rad/s² en <i>rα</i> = ${D(b.al * RW)} m/s² &lt; <i>a<sub>C</sub></i>: het wiel slipt.`;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
+  $('rtitel').textContent = stap === 2 ? 'Verbinding: contact met de weg in P' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const F_ = kl(KF, '\\vec F'), N_ = kl(KN, '\\vec N'), W_ = kl(KW, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha'), a = kl(KA, 'a_C');
+  const Fn = kl(KF, 'F'), Nn = kl(KN, 'N'), Wn = kl(KW, 'W'), XY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}';
+  const L_ = (a, i) => `(<i>${a}${i ? `<sub>${i}</sub>` : ''}</i>)`;   // label van een vergelijking in de tekst, bv. (T_x)
+  const KR_ = `${kl(KF, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')}`;
+  const b1 = beweging(F0, Infinity), b2 = beweging(F0, MU0), mu1 = muMin(F0);
+  const trans = `<h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v(`${F_} + ${N_} + ${W_} + ${G_} = m${A_}`)}
+      ${v(`${KR_} = m${kl(KA, '\\begin{Bmatrix}a_C\\\\ 0\\end{Bmatrix}')}${XY}`)}
+      <p class="noot">De versnelling komt uit stap 2: C beweegt horizontaal (een rechte baan), dus enkel volgens <i>x</i>.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`\\vec r_{P/C}\\times ${W_} = I_C\\,${AL_}`)}
+      ${v(`-r\\,${Wn} = -I_C\\,${al}\\quad (R_z)`)}
+      <p class="noot">Uit stap 2: ${tx(`${AL_} = -${al}\\,\\vec e_z`)}, met ${tx(`${al} > 0`)} in wijzerzin (het wiel rolt naar rechts). De kracht <i>F</i> en het gewicht grijpen aan in C, de normaalkracht werkt langs de lijn PC: ze leveren geen moment rond C. Verder is ${tx(`\\vec r_{P/C} = -r\\,\\vec e_y`)}.</p>`;
+  let h = '';
+  if (stap === 1) h = `<p>We maken het <b>wiel</b> vrij van de weg, door het contact in het contactpunt P te verbreken. Zo worden de normaalkracht en de wrijvingskracht van de weg op het wiel externe krachten, die voorkomen in de bewegingsvergelijkingen. De duwkracht <i>F</i> op de as is een gegeven externe kracht.</p>
+      <p>Voor een star lichaam zijn er twee vectoriële bewegingsvergelijkingen: één voor de <b>translatie</b> van het massacentrum C en één voor de <b>rotatie</b> van het lichaam.</p>
+      ${deel === 2 ? '<p>In deel 2 slipt het wiel. Het vrij te maken lichaam en de werkwijze blijven dezelfde als in deel 1; enkel de verbinding met de weg gedraagt zich anders.</p>' : ''}
+      <p class="noot">Ga daarna naar stap 2 om het wiel vrij te maken.</p>`;
+  else if (stap === 2) h = '';   // de loep, de proeftabel en het blok "versnelling" volstaan
+  else if (stap === 3 && deel === 1) h = `${trans}
+      <h4>Bijkomende vergelijkingen</h4>
+      <p><b>Kinematisch verband: rollen zonder slippen.</b></p>${v(`${a} = r\\,${al}\\quad (K)`)}
+      <p><b>Wrijving in het grensgeval</b>: bij de minimale wrijvingscoëfficiënt slipt het wiel net niet, de wrijving is dan maximaal.</p>${v(`${Wn} = \\mu_\\text{min}\\,${Nn}\\quad (W_r)`)}
+      <p><b>Traagheidsmoment</b> van een dunne ring (Tabel 20.1): ${tx('I_C = m r^2')}.</p>
+      <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad |${Wn}| \\le \\mu\\,${Nn}\\quad\\text{(niet slippen)}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (vijf): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)}, ${tx(a)} en ${tx('\\mu_\\text{min}')}.<br><b>Vergelijkingen</b> (vijf): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')}, ${L_('K')} en ${L_('W', 'r')}.<br>De voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
+  else if (stap === 3) h = `${trans}
+      <h4>Bijkomende vergelijkingen</h4>
+      <p><b>Wrijving bij slippen</b>: het contactpunt P glijdt over de weg, de wrijving is dan <i>μN</i>, tegen de glijsnelheid van P in. We nemen aan dat P naar voren (volgens +<i>x</i>) glijdt, zodat <i>W</i> naar achteren werkt.</p>${v(`${Wn} = \\mu\\,${Nn}\\quad (W_r)`)}
+      <p><b>Traagheidsmoment</b> van een dunne ring (Tabel 20.1): ${tx('I_C = m r^2')}.</p>
+      <p class="noot">Er is <b>geen</b> kinematisch verband tussen ${tx(a)} en ${tx(al)}: het wiel slipt, dus ${tx(`${a} \\ne r\\,${al}`)}.</p>
+      <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad \\text{P glijdt naar voren (de zin van } ${Wn}\\text{)}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (vier): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)} en ${tx(a)}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')} en ${L_('W', 'r')}.<br>De voorwaarden (${tx(`${Nn} \\ge 0`)} en de glijzin van P) controleren we achteraf.</p>`;
+  else if (stap === 4 && deel === 1) h = `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'z')}:</p>
+      ${v(`${KR_} = m${kl(KA, '\\begin{Bmatrix}r\\,\\alpha\\\\ 0\\end{Bmatrix}')}${XY}`)}
+      ${v(`-r\\,${Wn} = -m r^2\\,${al}\\quad (R_z)`)}
+      <h4>${L_('R', 'z')}</h4>${v(`${Wn} = m r\\,${al}`)}
+      <h4>${L_('T', 'x')}, met <i>W</i> uit ${L_('R', 'z')}</h4>${v(`${Fn} - m r\\,${al} = m r\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{${Fn}}{2 m r}`)}
+      <h4>${L_('T', 'y')}</h4>${v(`${Nn} = mg`)}
+      <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{F}{2 m r}\\,\\vec e_z = -${D(b1.al)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= r\\,${al} = \\frac{F}{2m} = ${D(b1.a)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg = ${D(M * g)}\\ \\mathrm{N} \\\\ ${Wn} &= \\frac{F}{2} = ${D(F0 / 2)}\\ \\mathrm{N} \\end{aligned}`)}</div>
+      <h4>${L_('W', 'r')}</h4>${v(`\\mu_\\text{min} = \\frac{${Wn}}{${Nn}} = \\frac{F}{2mg}`)}
+      <div class="kader">${v(`\\mu \\ge \\mu_\\text{min} = \\frac{F}{2mg} = ${D(mu1)}`)}</div>
+      <p class="noot">Voor elke grotere <i>μ</i> is ook |<i>W</i>| ≤ <i>μN</i> voldaan. De voorwaarde ${tx(`${Nn} \\ge 0`)} is voldaan: <i>N</i> = <i>mg</i> &gt; 0.</p>`;
+  else if (stap === 4) h = `<p class="noot">Met het traagheidsmoment ingevuld in ${L_('R', 'z')}:</p>
+      ${v(`-r\\,${Wn} = -m r^2\\,${al}\\quad (R_z)`)}
+      <h4>${L_('T', 'y')}</h4>${v(`${Nn} = mg`)}
+      <h4>${L_('W', 'r')}, met <i>N</i> uit ${L_('T', 'y')}</h4>${v(`${Wn} = \\mu\\,mg`)}
+      <h4>${L_('T', 'x')}</h4>${v(`${Fn} - \\mu\\,mg = m\\,${a} \\;\\Rightarrow\\; ${a} = \\frac{${Fn}}{m} - \\mu g`)}
+      <h4>${L_('R', 'z')}</h4>${v(`${al} = \\frac{${Wn}}{m r} = \\frac{\\mu g}{r}`)}
+      <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{\\mu g}{r}\\,\\vec e_z = -${D(b2.al)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= \\frac{F}{m} - \\mu g = ${D(b2.a)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg = ${D(M * g)}\\ \\mathrm{N} \\\\ ${Wn} &= \\mu\\,mg = ${D(MU0 * M * g)}\\ \\mathrm{N} \\end{aligned}`)}</div>
+      <h4>Voorwaarde: glijzin van P</h4>
+      <p>P vertrekt uit rust. De versnelling van P langs de weg is ${tx(`${a} - r\\,${al}`)} (de bovenste rand van het wiel gaat sneller, de onderste trager dan C):</p>
+      ${v(`${a} - r\\,${al} = \\frac{F}{m} - 2\\mu g = ${D(b2.a - b2.al * RW)}\\ \\mathrm{m/s^2} > 0`)}
+      <p>P glijdt dus inderdaad naar voren, zoals aangenomen voor de zin van <i>W</i>. Dat geldt zolang ${tx('\\mu < \\frac{F}{2mg} = \\mu_\\text{min}')}: precies de voorwaarde uit deel 1.</p>
+      <p class="noot">De voorwaarde ${tx(`${Nn} \\ge 0`)} is voldaan: <i>N</i> = <i>mg</i> &gt; 0.</p>`;
+  else if (deel === 1) h = `<div class="kader">${v(`${a} = \\frac{F}{2m}, \\qquad ${al} = \\frac{F}{2mr}, \\qquad \\mu_\\text{min} = \\frac{F}{2mg}`)}</div>
+      <p>De helft van de duwkracht versnelt het massacentrum; via de wrijving <i>W</i> = <i>F</i>/2 doet de weg het wiel draaien. Is de wrijvingscoëfficiënt kleiner dan <i>F</i>/(2<i>mg</i>), dan kan de weg die wrijving niet leveren en slipt het wiel (deel 2).</p>
+      <p style="margin-top:10px"><b>Minimale wrijvingscoëfficiënt in functie van de duwkracht <i>F</i></b> (het bolletje is de gekozen <i>F</i>)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Duwkracht <span class="i">F</span> <button id="sreset" title="terug naar de waarde uit de opgave" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ ${D(F0)} N</button></span><b id="sval">${D(FG)} N</b></div><input type="range" id="ssl" min="0" max="20" step="0.5" value="${FG}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p><i>F</i>/<i>m</i> heeft de eenheid N/kg = m/s². <i>F</i>/(<i>mr</i>) heeft de eenheid (m/s²)/m = rad/s², die van een hoekversnelling. <i>μ</i><sub>min</sub> = <i>F</i>/(2<i>mg</i>) is een verhouding van twee krachten en heeft geen eenheid.</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <p><i>W</i> = <i>F</i>/2 &gt; 0: de wrijving werkt naar achteren, zoals aangenomen. Ze remt de translatie en geeft het moment dat het wiel in wijzerzin doet draaien. <i>a<sub>C</sub></i> &gt; 0 en <i>α</i> &gt; 0: het wiel rolt versneld naar rechts.</p></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <p><i>a<sub>C</sub></i> = ${D(b1.a)} m/s²: de helft van <i>F</i>/<i>m</i> = ${D(F0 / M)} m/s², de versnelling als het wiel zonder wrijving zou glijden. Een deel van de duwkracht dient om het wiel te laten draaien. <i>μ</i><sub>min</sub> = ${D(mu1)}: een fietsband op droog asfalt heeft <i>μ</i> ≈ 0.7 à 0.8, dus het wiel rolt er zonder te slippen. Op ijzel (<i>μ</i> ≈ 0.1) slipt het wel: dat is deel 2.</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de duwkracht met de schuifknop onder de grafiek.</p>
+        <ul class="fa">
+          <li><b><i>F</i> groter:</b> <i>a<sub>C</sub></i>, <i>α</i> en <i>μ</i><sub>min</sub> nemen evenredig toe: wie harder duwt, heeft meer wrijving nodig om niet te slippen.</li>
+          <li><b><i>m</i> groter:</b> <i>a<sub>C</sub></i>, <i>α</i> en <i>μ</i><sub>min</sub> nemen af, omgekeerd evenredig met <i>m</i>.</li>
+          <li><b><i>r</i> groter:</b> <i>a<sub>C</sub></i> en <i>μ</i><sub>min</sub> veranderen niet, want <i>I<sub>C</sub></i> = <i>mr</i>² groeit mee met <i>r</i>². Enkel <i>α</i> = <i>a<sub>C</sub></i>/<i>r</i> wordt kleiner.</li>
+        </ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <p><b><i>F</i> = 0</b>: <i>a<sub>C</sub></i> = 0, <i>α</i> = 0 en <i>μ</i><sub>min</sub> = 0. Het wiel blijft in rust en er is geen wrijving nodig.</p></div>`;
+  else h = `<div class="kader">${v(`${a} = \\frac{F}{m} - \\mu g, \\qquad ${al} = \\frac{\\mu g}{r} \\qquad (\\mu < \\mu_\\text{min})`)}</div>
+      <p>De wrijving is nu begrensd tot <i>μN</i>: ze remt het massacentrum minder af dan bij rollen, maar doet het wiel ook minder snel draaien. Het massacentrum versnelt dus sneller (${D(b2.a)} m/s² tegenover ${D(b1.a)} m/s² in deel 1), het wiel draait trager bij (${D(b2.al)} rad/s² tegenover ${D(b1.al)} rad/s²).</p>
+      <p style="margin-top:10px"><b><i>a<sub>C</sub></i> en <i>rα</i> in functie van de wrijvingscoëfficiënt <i>μ</i></b> (het bolletje is de gekozen <i>μ</i>)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Wrijvingscoëfficiënt <span class="i">μ</span> <button id="sreset" title="terug naar de waarde uit de opgave" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ ${D(MU0)}</button></span><b id="sval">${D(muG)}</b></div><input type="range" id="ssl" min="0" max="0.4" step="0.005" value="${muG}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p><i>F</i>/<i>m</i> en <i>μg</i> hebben de eenheid m/s². <i>μg</i>/<i>r</i> heeft de eenheid (m/s²)/m = rad/s².</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <p><i>W</i> = <i>μmg</i> &gt; 0 werkt naar achteren, en P glijdt naar voren (<i>a<sub>C</sub></i> − <i>rα</i> &gt; 0): de wrijving werkt tegen het glijden in, zoals het hoort. <i>α</i> &gt; 0: de wrijving doet het wiel in wijzerzin draaien.</p></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <p><i>a<sub>C</sub></i> = ${D(b2.a)} m/s² ligt tussen ${D(b1.a)} m/s² (rollen, deel 1) en ${D(F0 / M)} m/s² (glijden zonder wrijving). Dat klopt: er is wrijving, maar minder dan bij rollen.</p></div>
+      <div class="eval"><span class="evaltag">deelvragen vergelijken</span>
+        <p>Bij <i>μ</i> = <i>μ</i><sub>min</sub> = <i>F</i>/(2<i>mg</i>) moeten deel 1 en deel 2 hetzelfde geven: <i>a<sub>C</sub></i> = <i>F</i>/<i>m</i> − <i>F</i>/(2<i>m</i>) = <i>F</i>/(2<i>m</i>) en <i>rα</i> = <i>μ</i><sub>min</sub><i>g</i> = <i>F</i>/(2<i>m</i>). Beide zijn gelijk aan de waarden uit deel 1, en <i>a<sub>C</sub></i> = <i>rα</i>: het wiel rolt net zonder te slippen. In de grafiek raken de twee krommen elkaar bij <i>μ</i><sub>min</sub>.</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de wrijvingscoëfficiënt met de schuifknop onder de grafiek.</p>
+        <ul class="fa">
+          <li><b><i>μ</i> groter:</b> <i>a<sub>C</sub></i> neemt lineair af en <i>α</i> lineair toe, tot <i>μ</i> = <i>μ</i><sub>min</sub>. Vanaf dan slipt het wiel niet meer en blijven beide constant (deel 1).</li>
+          <li><b><i>F</i> groter:</b> <i>a<sub>C</sub></i> neemt toe, maar <i>α</i> verandert niet: enkel de wrijving <i>W</i> = <i>μmg</i> doet het wiel draaien, en die hangt niet van <i>F</i> af.</li>
+          <li><b><i>m</i> groter:</b> <i>a<sub>C</sub></i> neemt af; <i>α</i> = <i>μg</i>/<i>r</i> hangt niet van <i>m</i> af.</li>
+          <li><b><i>r</i> groter:</b> <i>a<sub>C</sub></i> verandert niet; <i>α</i> wordt kleiner, omgekeerd evenredig met <i>r</i>.</li>
+        </ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <p><b><i>μ</i> = 0</b> (volledig glad): <i>W</i> = 0, dus <i>a<sub>C</sub></i> = <i>F</i>/<i>m</i> = ${D(F0 / M)} m/s² en <i>α</i> = 0. Het wiel glijdt over de weg zonder te draaien.</p>
+        <p><b><i>μ</i> = <i>μ</i><sub>min</sub></b>: het wiel rolt net zonder te slippen (zie deelvragen vergelijken).</p></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((o, j) => { o.classList.toggle('open', j === openEval); o.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // schuifknop onder de grafiek: ook de animatie en het vrijlichaamsdiagram volgen
+  const s = $('ssl');
+  if (s) s.oninput = e => { const x = +e.target.value; if (deel === 1) FG = x; else muG = x; t = 0; zetTijd();
+    $('sval').textContent = deel === 1 ? `${D(FG)} N` : D(muG); $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
+  if ($('sreset')) $('sreset').onclick = () => { s.value = deel === 1 ? F0 : MU0; s.oninput({ target: s }); };   // terug naar de waarde uit de opgave
+  tekenInt();
+}
+// grafiek in de interpretatie: deel 1 μ_min(F); deel 2 a_C(μ) en rα(μ), met μ_min aangeduid
+function tekenInt() {
+  if (stap !== 5 || !$('gint')) return;
+  if (deel === 1) { TM1.grafiekIn($('gint'), [0, 20], [0, 1], '$F$ [N]', '$\\mu_{min}$', [{ f: muMin, kleur: KW }], FG); return; }
+  const gr = TM1.grafiekIn($('gint'), [0, 0.4], [0, 6], '$\\mu$', '[m/s²]', [{ f: mu => beweging(F0, mu).a, kleur: KA }, { f: mu => beweging(F0, mu).al * RW, kleur: KR }], muG);
+  if (gr) { const { F, ctx } = gr, m0 = muMin(F0); ctx.save(); ctx.strokeStyle = '#9aa1aa'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(F.X(m0), F.Y(0)); ctx.lineTo(F.X(m0), F.Y(6)); ctx.stroke(); ctx.restore();
+    TM1.formule(ctx, '$\\mu_{min}$', F.X(m0) + 4, F.Y(5.4), { color: '#6b737d', size: 11.5 });
+    TM1.formule(ctx, '$a_C$', F.X(0.02), F.Y(F0 / M - 0.02 * g) - 8, { color: KA, size: 12.5 });
+    TM1.formule(ctx, '$r\\alpha$', F.X(0.06), F.Y(0.06 * g) - 10, { color: KR, size: 12.5 });
+    TM1.formule(ctx, 'rollen', F.X(0.33), F.Y(F0 / (2 * M)) - 8, { color: '#6b737d', size: 11.5, align: 'center' }); }
+}
+function deelKnoppen() {
+  $('delen').innerHTML = DELEN.map((s, i) => `<button data-d="${i + 1}" class="${deel === i + 1 ? 'actief' : ''}">${s}</button>`).join('');
+  $('delen').querySelectorAll('button').forEach(b => b.onclick = () => { if (deel === +b.dataset.d) return; deel = +b.dataset.d; stap = 1; proeven = {}; anim = null; licht = null; VB.reset(); openEval = -1; FG = F0; muG = MU0; t = 0; zetTijd(); render(); });
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && (FG !== F0 || muG !== MU0)) { FG = F0; muG = MU0; t = 0; zetTijd(); } render(); });
+}
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand (de start, vanuit rust)
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc); opgave(); deelKnoppen(); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { if (!playing && t >= Tval() - 1e-9) { t = 0; zetTijd(); } playing = !playing;   // aan het einde: opnieuw vanaf de start
+  playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; drawScene(); zetTijd(); };
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, Tval()) / Tval() * 1000); $('tijdval').textContent = `${D(Math.min(t, Tval()))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * Tval(); $('tijdval').textContent = `${D(t)} s`; drawScene(); };
+sc.c.addEventListener('click', e => {
+  if (!raak || stap === 2) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (Math.hypot(raak.x - x, raak.y - y) < raak.r * 1.3) { stap = 2; anim = null; licht = null; render(); }
+});
+
+TM1.bijGrootte([sc, LP], render);
+TM1.lus(dt => {
+  if (playing) { t += dt / VERTRAAG; if (t >= Tval()) { t = Tval(); playBtn.click(); } zetTijd(); }   // aan het einde: pauze in de laatste stand
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>
