@@ -4,11 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voorbeeld 20.11 – Aangedreven fietswiel</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/fonts/fonts.css">
+<link rel="stylesheet" href="../gedeeld/katex/katex.min.css">
+<script defer src="../gedeeld/katex/katex.min.js"></script>
 <link rel="stylesheet" href="../gedeeld/tm1.css">
 <style>
   .scene canvas{height:auto;aspect-ratio:98/112;max-height:760px;cursor:pointer;touch-action:pan-y}
@@ -261,7 +259,8 @@ function vldFormules() {
   if (stap === 1) { el.innerHTML = ''; return; }
   const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
   const delen = [`${kl(KF, '\\vec F')} = ${kl(KF, 'F\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')}`,
-    `${kl(KN, '\\vec N')} = ${mk('in', kl(KN, 'N'))}${kl(KN, '\\begin{Bmatrix}0\\\\ 1\\end{Bmatrix}')}`, mk('uit', `${kl(KN, 'N')} \\ge 0`),
+    // de y-component licht op bij beide verticale proefbewegingen (de weg in en van de weg weg)
+    `${kl(KN, '\\vec N')} = ${kl(KN, `\\begin{Bmatrix}0\\\\ ${stap === 2 && licht && (licht.b === 'in' || licht.b === 'uit') ? `\\colorbox{#ffe08a}{$${kl(KN, 'N')}$}` : 'N'}\\end{Bmatrix}`)}`, mk('uit', `${kl(KN, 'N')} \\ge 0`),
     `${kl(KW, '\\vec W')} = ${mk('slip', kl(KW, 'W'))}${kl(KW, '\\begin{Bmatrix}-1\\\\ 0\\end{Bmatrix}')}`,
     mk('slip', deel === 1 ? `|${kl(KW, 'W')}| \\le \\mu ${kl(KN, 'N')}` : `|${kl(KW, 'W')}| = \\mu ${kl(KN, 'N')}\\ \\text{(slippen)}`),
     `${kl(KG, '\\vec G')} = ${kl(KG, 'mg\\begin{Bmatrix}0\\\\ -1\\end{Bmatrix}')}`,

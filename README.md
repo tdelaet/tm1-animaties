@@ -138,5 +138,10 @@ grafieken, denkvragen).
 ## Lokaal bekijken
 
 Dubbelklik op `index.html`. Alles werkt rechtstreeks vanuit de map; een webserver is niet nodig.
-Alleen de lettertypes (Google Fonts) en KaTeX voor de formules (jsDelivr) komen van het internet; zonder
-internet vallen de lettertypes terug op standaardlettertypes en blijven de formules als TeX-code staan.
+De lettertypes (Inter, JetBrains Mono, Source Serif 4) staan lokaal in `gedeeld/fonts/` (stylesheet `fonts.css`,
+licentie `OFL.txt`); er gaan dus geen verzoeken naar Google Fonts. Een nieuwe pagina laadt ze met
+`<link rel="stylesheet" href="../gedeeld/fonts/fonts.css">`.
+Ook KaTeX 0.16.11 voor de formules staat lokaal, in `gedeeld/katex/` (`katex.min.css`, `katex.min.js`, de
+KaTeX-lettertypes in `fonts/` als woff2, licentie `LICENSE`); een nieuwe pagina laadt het met
+`<link rel="stylesheet" href="../gedeeld/katex/katex.min.css">` en `<script defer src="../gedeeld/katex/katex.min.js"></script>`.
+De site haalt dus niets meer van andere servers en werkt ook zonder internet.
