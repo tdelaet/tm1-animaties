@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 20.13 – Wasmachine</title>
+<link rel="stylesheet" href="../gedeeld/fonts/fonts.css">
+<link rel="stylesheet" href="../gedeeld/katex/katex.min.css">
+<script defer src="../gedeeld/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/124;max-height:760px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:250px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .instructie ol{margin:0 0 8px;padding-left:22px;font-size:14px}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding:2px 14px 6px;font-size:15px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  .stap ul.voorw{margin:4px 0 8px;padding-left:20px} .stap ul.voorw li{margin:3px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 20.13 — Wasmachine</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een wasmachine heeft een trommel met een diameter van 480 mm en een diepte van 260 mm. De mantel van de trommel heeft een constante dikte en is regelmatig geperforeerd; de achterwand is een volle cirkelvormige plaat. De trommel is star verbonden met een dunne as, die met twee steunpunten A en B in de machine bevestigd is. De steunpunten verhinderen de rotatie van de trommel rond de <i>y</i>-as niet. De motor drijft de as aan met een koppel <span class="v">M</span> = <i>M</i> <span class="v">e</span><sub>y</sub>. Het natte wasgoed is uniform verspreid over de binnenmantel van de trommel, op een diameter van 400 mm.</p>
+    <p><b>Gegevens:</b> straal van de trommel <i>R</i><sub>t</sub> = 0.240 m, massa van de mantel <i>m</i><sub>t</sub> = 4.50 kg, massa van de achterwand <i>m</i><sub>a</sub> = 3.50 kg, nat wasgoed <i>m</i><sub>w</sub> = 7.00 kg op straal <i>R</i><sub>w</sub> = 0.200 m (droog: 5.00 kg, zelfde volume), koppel <i>M</i> = 3.50 N·m, maximaal toerental <i>n</i> = 1400 omw/min, <i>g</i> = 10.0 m/s². Traagheidsmomenten rond de eigen symmetrie-as: dunwandige cilinder <i>mR</i>², volle schijf ½<i>mR</i>²; de massa van de as verwaarlozen we.</p>
+    <p><b>Gevraagd</b>, als de motor de trommel met het natte wasgoed vanuit stilstand doet versnellen: <b>(a)</b> een vrijlichaamsdiagram om de hoekversnelling te berekenen; <b>(b)</b> de hoekversnelling van de trommel; <b>(c)</b> de tijd die nodig is om vanuit stilstand 1400 omw/min te bereiken.</p>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Wasmachine: links een lengtedoorsnede van de trommel met het wasgoed, de as en de steunpunten A en B, rechts een vooraanzicht van de draaiende trommel; eronder het vrijlichaamsdiagram van trommel, as en wasgoed"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
+        <div class="note" id="noot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren();
+const KG = '#2f8f46', KR = C.F, KA = C.a, KM = C.M;   // kleuren: gewicht, steunpunten (kracht en moment), versnellingen, motorkoppel
+const GLOED = 'rgba(255,196,0,';
+const D = TM1.drie;
+// gegevens: trommel (mantel + achterwand), wasgoed, koppel, toerental
+const g = 10.0, RT = 0.240, RW = 0.200, DIEP = 0.260, MT = 4.50, MA = 3.50, MW0 = 7.00, MDROOG = 5.00, MK = 3.50, N1 = 1400, SNEL = 2, HOEKDEEL = 40;
+const W1 = N1 * 2 * Math.PI / 60;                       // 1400 omw/min → 146.6 rad/s
+const IT = MT * RT * RT, IA = 0.5 * MA * RT * RT;       // mantel (dunwandige cilinder) en achterwand (volle schijf), rond de y-as
+let stap = 1, anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1, mW = MW0;   // mW: massa van het wasgoed (schuifknop in stap 5)
+const IW = () => mW * RW * RW, IC = () => IT + IA + IW(), AL = () => MK / IC(), T1 = () => W1 / AL();
+const omega = tt => AL() * Math.min(tt, T1());
+const hoek = tt => { const u = Math.min(tt, T1()); return 0.5 * AL() * u * u; };
+
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+function kruis(ctx, x, y, r, kleur) {   // ⊗: as die van de kijker weg wijst
+  ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke();
+  const d = r * Math.SQRT1_2; ctx.beginPath(); ctx.moveTo(x - d, y - d); ctx.lineTo(x + d, y + d); ctx.moveTo(x + d, y - d); ctx.lineTo(x - d, y + d); ctx.stroke(); ctx.restore();
+}
+function punt(ctx, x, y, r, kleur) {   // ⊙: as die naar de kijker wijst
+  ctx.save(); ctx.strokeStyle = kleur; ctx.fillStyle = kleur; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+}
+function steun(ctx, x, y, s, kleur = '#3d454f') {   // scharnierend steunpunt: driehoek met arcering, top in (x, y)
+  ctx.save(); ctx.fillStyle = '#c3c9d0'; ctx.strokeStyle = kleur; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - s, y + 1.5 * s); ctx.lineTo(x + s, y + 1.5 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 1.4 * s, y + 1.5 * s); ctx.lineTo(x + 1.4 * s, y + 1.5 * s); ctx.stroke();
+  ctx.strokeStyle = '#9aa1aa'; ctx.lineWidth = 1; for (let k = -1.2; k <= 1.2; k += 0.6) { ctx.beginPath(); ctx.moveTo(x + k * s + 0.3 * s, y + 1.5 * s); ctx.lineTo(x + k * s - 0.2 * s, y + 2.1 * s); ctx.stroke(); } ctx.restore();
+}
+// momentvector: rechte pijl met dubbele pijlpunt
+function momPijl(ctx, a, b, kleur, w = 2.8, head = 12) {
+  const L = Math.hypot(b.x - a.x, b.y - a.y); if (L < 2) return;
+  const hl = Math.min(head, L * 0.4), ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+  arrow(ctx, a.x, a.y, b.x, b.y, kleur, { w, head });
+  arrow(ctx, a.x, a.y, b.x - ux * hl * 0.85, b.y - uy * hl * 0.85, kleur, { w, head });
+}
+
+// ---------- schuine projectie (cavalier): x naar rechts, z naar boven, y van de kijker weg (schuin naar rechtsboven) ----------
+const maakP = (ox, oy, S, kz = 0.5) => { const cz = kz * Math.cos(35 * Math.PI / 180), sz = kz * Math.sin(35 * Math.PI / 180);
+  const P = (x, y, z) => ({ x: ox + S * (x + cz * y), y: oy - S * (z + sz * y) }); P.S = S; return P; };
+// gebogen pijl rond een as ('x', 'y' of 'z') door het punt c, straal r, van hoek a0 over span (span > 0: rechterhandregel rond de as)
+// dubbel: dubbele lijn (hoekversnelling); dubbeleKop: twee pijlpunten (moment)
+function asBoog(ctx, P, c, as_, r, a0, span, kleur, dubbel = false, w = 2.2, dubbeleKop = false) {
+  const [u, v] = as_ === 'x' ? [[0, 1, 0], [0, 0, 1]] : as_ === 'y' ? [[0, 0, 1], [1, 0, 0]] : [[1, 0, 0], [0, 1, 0]];
+  const pt = (s, rr = r) => P(c.x + rr * (Math.cos(s) * u[0] + Math.sin(s) * v[0]), c.y + rr * (Math.cos(s) * u[1] + Math.sin(s) * v[1]), c.z + rr * (Math.cos(s) * u[2] + Math.sin(s) * v[2]));
+  // open kop (dubbel): 12 px lang, halve breedte 7.5 px; de twee lijnen (±3.5 px) raken de kopzijden 5.6 px achter de punt
+  const n = 48, sg_ = Math.sign(span) || 1, kopH = 11 / P.S / r, eind = a0 + span - sg_ * (dubbel ? 5.6 / P.S / r : kopH * 0.2);
+  ctx.save(); ctx.strokeStyle = kleur; ctx.fillStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const d = 3.5 / P.S;
+  for (const rr of (dubbel ? [r - d, r + d] : [r])) { ctx.beginPath(); for (let i = 0; i <= n; i++) { const q = pt(a0 + (eind - a0) * i / n, rr); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
+  const kop = (sE, open) => {   // richting = raaklijn in de punt
+    const e = pt(sE), a = pt(sE - sg_ * 0.01), ux = e.x - a.x, uy = e.y - a.y, L = Math.hypot(ux, uy) || 1, nx = -uy / L, ny = ux / L;
+    const kl_ = open ? 12 : 11, hb = open ? 7.5 : 5, bx = e.x - ux / L * kl_, by = e.y - uy / L * kl_;
+    ctx.beginPath(); ctx.moveTo(bx + nx * hb, by + ny * hb); ctx.lineTo(e.x, e.y); ctx.lineTo(bx - nx * hb, by - ny * hb);
+    if (open) { ctx.lineWidth = Math.min(w, 2); ctx.stroke(); } else { ctx.closePath(); ctx.fill(); }
+    return e;
+  };
+  let e = null;
+  if (w < 6) { e = kop(a0 + span, dubbel); if (dubbeleKop) kop(a0 + span - sg_ * kopH * 0.85, false); }
+  ctx.restore(); return e || pt(a0 + span);
+}
+
+// ---------- verbinding: de as in de steunpunten A en B (samen); proefbewegingen van trommel + as ----------
+const BEW = [
+  { id: 'tx', d: [1, 0, 0], tekst: "translatie ∥ <i>x</i>", verh: true, kr: "R_x" },
+  { id: 'tz', d: [0, 0, 1], tekst: "translatie ∥ <i>z</i>", verh: true, kr: "R_z" },
+  { id: 'ry', rot: 'y', tekst: "rotatie rond de as (<i>y</i>)", verh: false, loep: '✓ mogelijk (in beide zinnen)',
+    uit: 'mogelijk: de steunpunten verhinderen de rotatie rond de as niet → geen verbindingsmoment' }
+];
+
+// ---------- figuur: situatie (boven: lengtedoorsnede en vooraanzicht) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['w', 'al'], () => drawScene(), { sub: 'C' });
+let raak = null;
+function loepCirkel(ctx, q, r) {
+  ctx.save(); ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak = { x: q.x, y: q.y, r };
+}
+const WASK = ['#c2255c', '#e69a00', '#1d6fd6', '#159a8c', '#8b3fb0', '#d9480f'];   // kleuren van de stukken wasgoed (vooraanzicht)
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let H = (Hall - BALK) * FS; const th = hoek(t), w = omega(t);
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  titel('Situatie', 18);
+  // ----- links: lengtedoorsnede (y naar rechts, z naar boven, x naar de kijker) -----
+  const xs = Math.round(W * 0.52) + 0.5;   // grijze scheidingslijn tussen de twee aanzichten
+  ctx.save(); ctx.strokeStyle = "#c9ced4"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(xs, 28); ctx.lineTo(xs, H - 4); ctx.stroke(); ctx.restore();
+  const k = Math.max(60, Math.min((xs - 104) / 0.72, (H - 64) / 0.56)), oy0 = 30 + 0.29 * k, ox0 = 80 + 0.27 * k;   // ox0: achterwand (y = 0), oy0: as (z = 0)
+  const Y = y => ox0 + k * y, Z = z => oy0 - k * z;
+  ctx.save();
+  // wasgoed (grijs) tegen de binnenmantel, mantel (dunne lijn), achterwand en as (dik)
+  ctx.fillStyle = '#b9c0c8'; ctx.fillRect(Y(-DIEP), Z(RT), k * DIEP, k * (RT - RW)); ctx.fillRect(Y(-DIEP), Z(-RW), k * DIEP, k * (RT - RW));
+  ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(Y(-DIEP), Z(RT)); ctx.lineTo(Y(0), Z(RT)); ctx.moveTo(Y(-DIEP), Z(-RT)); ctx.lineTo(Y(0), Z(-RT)); ctx.stroke();
+  ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(Y(0), Z(RT)); ctx.lineTo(Y(0), Z(-RT)); ctx.stroke();
+  ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(Y(0), Z(0)); ctx.lineTo(Y(0.3), Z(0)); ctx.stroke();
+  ctx.restore();
+  // symmetrie-as (streeppunt) en de steunpunten A en B
+  lijn(ctx, { x: Y(-DIEP - 0.03), y: Z(0) }, { x: Y(-0.005), y: Z(0) }, '#6b737d', 1, [8, 3, 2, 3]);
+  const yA = 0.07, yB = 0.24;
+  steun(ctx, Y(yA), Z(0) + 4, 0.022 * k); steun(ctx, Y(yB), Z(0) + 4, 0.022 * k);
+  label(ctx, 'A', '', Y(yA) - 5, Z(0) + 0.09 * k, C.ink, { vec: false, size: 13 }); label(ctx, 'B', '', Y(yB) - 5, Z(0) + 0.09 * k, C.ink, { vec: false, size: 13 });
+  // motorkoppel M e_y: dubbele pijlpunt volgens +y
+  momPijl(ctx, { x: Y(0.3), y: Z(0) }, { x: Y(0.4), y: Z(0) }, KM, 2.4, 10); label(ctx, 'M', '', Y(0.36), Z(0) - 10, KM, { size: 15 });
+  // maten
+  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'center';
+  ctx.fillText('260 mm', Y(-DIEP / 2), Z(-RT) + 16); ctx.fillText('wasgoed', Y(-DIEP / 2), Z(RT) - 6); ctx.restore();
+  TM1.formule(ctx, 'Ø 480 mm', Y(-DIEP) - 6, Z(0.1), { align: 'right', color: C.muted, size: 11 });
+  TM1.formule(ctx, 'Ø 400 mm', Y(-DIEP) - 6, Z(-0.04), { align: 'right', color: C.muted, size: 11 });
+  TM1.formule(ctx, 'lengtedoorsnede', Y(0.05), H - 6, { align: 'center', color: C.muted, size: 11.5 });
+  { const o = { x: xs - 52, y: H - 30 }, L = 24;   // assen (rechtsonder in het eigen aanzicht): y naar rechts, z naar boven, x naar de kijker (⊙)
+    arrow(ctx, o.x, o.y, o.x + L, o.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', o.x + L + 4, o.y + 4, '#6b737d', { vec: false, size: 13 });
+    arrow(ctx, o.x, o.y, o.x, o.y - L, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'z', '', o.x + 4, o.y - L + 2, '#6b737d', { vec: false, size: 13 });
+    punt(ctx, o.x, o.y, 5, '#6b737d'); label(ctx, 'x', '', o.x - 16, o.y + 14, '#6b737d', { vec: false, size: 13 }); }
+  if (stap === 2) loepCirkel(ctx, { x: Y((yA + yB) / 2), y: Z(0) + 0.02 * k }, Math.max(16, 0.13 * k)); else raak = null;
+  // ----- rechts: vooraanzicht (van aan de deur: x naar rechts, z naar boven, y van de kijker weg ⊗); de trommel draait in wijzerzin -----
+  const Rf = Math.max(24, Math.min((W - xs) / 2 - 46, (H - 80) / 2)), c = { x: (xs + W) / 2 - 8, y: 40 + Rf * 1.12 };
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(th / HOEKDEEL);
+  ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.fill();   // achterwand
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.arc(0, 0, Rf * RW / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');   // wasgoed
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; ctx.fillStyle = WASK[i]; ctx.beginPath(); ctx.arc(0, 0, 0.955 * Rf, a, a + 0.38); ctx.arc(0, 0, 0.865 * Rf, a + 0.38, a, true); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#b8bec6'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.beginPath(); ctx.arc(0.45 * Rf * Math.cos(a), 0.45 * Rf * Math.sin(a), 1.6, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(c.x, c.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', c.x + 7, c.y + 16, C.ink, { vec: false, size: 13 });
+  TM1.formule(ctx, 'vooraanzicht', c.x, H - 6, { align: 'center', color: C.muted, size: 11.5 });
+  { const o = { x: W - 24, y: H - 26 }, L = 22;   // assen (rechtsonder in het eigen aanzicht)
+    arrow(ctx, o.x - L, o.y, o.x, o.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', o.x + 3, o.y + 14, '#6b737d', { vec: false, size: 13 });
+    arrow(ctx, o.x - L, o.y, o.x - L, o.y - L, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'z', '', o.x - L + 4, o.y - L + 2, '#6b737d', { vec: false, size: 13 });
+    kruis(ctx, o.x - L, o.y, 5, '#6b737d'); label(ctx, 'y', '', o.x - L - 16, o.y + 14, '#6b737d', { vec: false, size: 13 }); }
+  // ω en α rond de trommel (in wijzerzin, positief rond y); v_C = a_C = 0
+  TM1.vaPijlen(ctx, 4, 58, { sub: 'C', w: { x: c.x, y: c.y, r: Rf + 10, s: -2.2 * w / W1 }, al: { x: c.x, y: c.y, r: Rf + 22, s: t < T1() ? -1.2 : 0 } }, TOON);
+  ctx.save(); ctx.font = '500 12px "JetBrains Mono", monospace'; ctx.fillStyle = C.ink; ctx.textAlign = 'right';
+  ctx.fillText(`ω = ${D(w)} rad/s`, W - 12, 18); ctx.fillText(`n = ${D(w * 60 / (2 * Math.PI))} omw/min`, W - 12, 34); ctx.restore();
+
+  H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
+  // ----- onder: vrijlichaamsdiagram van trommel + as + wasgoed (schuine projectie) -----
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
+  titel('Vrijgemaakt: trommel + as + wasgoed', H + 18);
+  // 2D, in vooraanzicht: x naar rechts, z naar boven, y van de kijker weg (⊗); positief rond y = in wijzerzin
+  const hV = Hall - H, rd = Math.max(28, Math.min(W * 0.2, (hV - 70) / 2.9)), O2 = { x: W * 0.46, y: H + 36 + 1.42 * rd + Math.max(0, (hV - 40 - 2.9 * rd) / 2) };
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0), gloed = id => GLOED + (0.35 + 0.5 * gl(id)) + ')';
+  // trommel (achterwand + wasgoed tegen de mantel), doorschijnend; de as is in C doorgesneden (steunpunten A en B weggenomen)
+  ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.arc(O2.x, O2.y, rd * RW / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');
+  ctx.globalAlpha = 1; ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#5d6672'; ctx.beginPath(); ctx.arc(O2.x, O2.y, 6, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(O2.x, O2.y, 11, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  // assen (vast, rechtsonder): x naar rechts, z naar boven, y van de kijker weg
+  { const o = { x: W - 52, y: Hall - 30 }, L = 26;
+    arrow(ctx, o.x, o.y, o.x + L, o.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', o.x + L + 3, o.y + 5, '#6b737d', { vec: false, size: 13 });
+    arrow(ctx, o.x, o.y, o.x, o.y - L, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'z', '', o.x + 5, o.y - L + 4, '#6b737d', { vec: false, size: 13 });
+    kruis(ctx, o.x, o.y, 5, '#6b737d'); label(ctx, 'y', '', o.x - 16, o.y + 14, '#6b737d', { vec: false, size: 13 }); }
+  // proef "rotatie rond y": geen verbindingsmoment (de ring rond de as gloeit)
+  if (gl('ry')) { ctx.save(); ctx.strokeStyle = gloed('ry'); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(O2.x, O2.y, 17, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+  // gewicht in C
+  { const q = { x: O2.x, y: O2.y + 1.3 * rd }; arrow(ctx, O2.x, O2.y, q.x, q.y, KG, { w: 2.8, head: 12 }); label(ctx, 'G', '', q.x + 8, q.y + 2, KG, { size: 15 }); }
+  // kracht van de steunpunten, herleid naar C: R_L als totale vector, met de gestippelde ontbinding volgens x en z
+  const T = { x: O2.x - 0.6 * rd, y: O2.y - 1.35 * rd };
+  if (gl('tx')) lijn(ctx, O2, { x: T.x, y: O2.y }, gloed('tx'), 10);
+  if (gl('tz')) lijn(ctx, O2, { x: O2.x, y: T.y }, gloed('tz'), 10);
+  lijn(ctx, T, { x: T.x, y: O2.y }, '#b58a52', 1, [4, 3]); lijn(ctx, T, { x: O2.x, y: T.y }, '#b58a52', 1, [4, 3]);
+  arrow(ctx, O2.x, O2.y, T.x, T.y, KR, { w: 2.8, head: 12 }); label(ctx, 'R', 'L', T.x - 32, T.y + 4, KR, { size: 15 });
+  // motorkoppel M = M e_y: een apart extern moment, in wijzerzin rond C
+  { const e = TM1.boogPijl(ctx, O2.x, O2.y, 0.55 * rd, -1.05, 0.55, KM, { w: 2.6 }); if (e) label(ctx, 'M', '', O2.x + 0.5 * rd, O2.y - 0.62 * rd, KM, { size: 15 }); }
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(O2.x, O2.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', O2.x - 20, O2.y + 18, C.ink, { vec: false, size: 13 });
+  // versnellingen: a_C = 0 en α = α e_y (in wijzerzin)
+  const glA = stap === 2 ? VB.gloed('grootte') : 0, glAl = stap === 2 ? VB.gloed('rotatie') : 0;
+  { const q = { x: 14, y: H + 42 }; if (glA) { ctx.save(); ctx.fillStyle = GLOED + (0.35 + 0.5 * glA) + ')'; ctx.fillRect(q.x - 4, q.y - 15, 58, 22); ctx.restore(); }
+    TM1.formule(ctx, '$\\vec{a}_C = \\vec{0}$', q.x, q.y, { color: KA, size: 13 }); }
+  { const r0 = rd + 16, a0 = 0.15, a1 = 1.15;
+    if (glAl) { ctx.save(); ctx.strokeStyle = GLOED + (0.35 + 0.5 * glAl) + ')'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(O2.x, O2.y, r0, a0, a1); ctx.stroke(); ctx.restore(); }
+    const e = TM1.boogPijl(ctx, O2.x, O2.y, r0, a0, a1, KA, { dubbel: true, w: 1.8 }); if (e) label(ctx, 'α', '', e.x - 4, e.y + 20, KA, { size: 16 }); }
+  TM1.formule(ctx, 'steunpunten A en B herleid naar C', W - 12, H + 38, { align: 'right', color: C.muted, size: 11.5 });
+  if (stap === 2 && licht) {
+    const b = BEW.find(x => x.id === licht.b);
+    if (b && !b.verh) { ctx.save(); ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = '#2f7d3a'; ctx.textAlign = 'center'; ctx.fillText('✓ draaien rond y kan: geen verbindingsmoment', W / 2, Hall - 10); ctx.restore(); }
+  }
+}
+
+// ---------- loep op de verbinding: de as in de steunpunten A en B (stap 2) ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
+  if (stap !== 2) return;
+  // 2D, in vooraanzicht (x naar rechts, z naar boven, y van de kijker weg): trommel + as bewegen samen, het lager zit vast aan de machine
+  const R = Math.max(30, Math.min(W * 0.3, (H - 44) * 0.44)), c = { x: W * 0.42, y: (H - 22) / 2 + 2 };
+  let dx = 0, dz = 0, ry = 0;
+  if (anim) {
+    const b = anim.b, u = Math.min(anim.t / anim.T, 1), sn = Math.sin(2 * Math.PI * u), schud = Math.sin(anim.t * 40) * 0.02 * Math.abs(sn) + 0.012 * sn;
+    if (b.rot === 'y') ry = 0.9 * sn;   // positief rond y = in wijzerzin in dit aanzicht
+    else { dx = b.d[0] * schud * R; dz = b.d[2] * schud * R; }
+  }
+  const m = { x: c.x + dx, y: c.y - dz };   // middelpunt van trommel + as (verschoven tijdens een proef)
+  // trommel: achterwand, wasgoed tegen de mantel, en de ster die de achterwand star met de as verbindt (draaien mee)
+  ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(ry);
+  ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.arc(0, 0, R * RW / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; ctx.fillStyle = WASK[i]; ctx.beginPath(); ctx.arc(0, 0, 0.955 * R, a, a + 0.38); ctx.arc(0, 0, 0.865 * R, a + 0.38, a, true); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = '#5d6672'; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 3; ctx.lineWidth = Math.max(5, 0.1 * R); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.8 * R * Math.cos(a), 0.8 * R * Math.sin(a)); ctx.stroke(); }
+  ctx.fillStyle = '#5d6672'; ctx.beginPath(); ctx.arc(0, 0, 0.22 * R, 0, 2 * Math.PI); ctx.fill();   // naaf van de ster
+  ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.stroke();
+  ctx.restore();
+  // lager (vast aan de machine): lagerhuis rond de as, met een steun naar het machinekader onderaan
+  const rl = 0.15 * R, voet = Math.min(H - 30, c.y + 1.12 * R);
+  ctx.save(); ctx.globalAlpha = 0.93; ctx.fillStyle = '#8a929c'; ctx.strokeStyle = '#2b3a4a'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(c.x - 0.6 * rl, c.y); ctx.lineTo(c.x - 1.3 * rl, voet); ctx.lineTo(c.x + 1.3 * rl, voet); ctx.lineTo(c.x + 0.6 * rl, c.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(c.x, c.y, rl, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+  { ctx.save(); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(c.x - 2.6 * rl, voet); ctx.lineTo(c.x + 2.6 * rl, voet); ctx.stroke();
+    ctx.strokeStyle = '#9aa1aa'; ctx.lineWidth = 1; for (let s = -2.4; s <= 2.4; s += 0.6) { ctx.beginPath(); ctx.moveTo(c.x + s * rl + 4, voet); ctx.lineTo(c.x + s * rl - 3, voet + 8); ctx.stroke(); } ctx.restore(); }
+  // as (vast aan de trommel, draait mee): een spie toont de draaiing
+  ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(ry);
+  ctx.fillStyle = '#3d454f'; ctx.beginPath(); ctx.arc(0, 0, 0.62 * rl, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = '#e9ecef'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -0.55 * rl); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.fillStyle = '#c2255c'; ctx.beginPath(); ctx.arc(m.x, m.y, 2.6, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  label(ctx, 'C', '', m.x + rl + 4, m.y - rl - 2, C.ink, { vec: false, size: 14 });
+  // benoemingen
+  ctx.save(); ctx.font = '11.5px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'left';
+  ctx.fillText('trommel + as + nat wasgoed', c.x + R + 8, c.y - 0.75 * R); ctx.fillText('(samen star)', c.x + R + 8, c.y - 0.75 * R + 14);
+  ctx.fillText('lager A, B', c.x + 2.8 * rl, voet - 6); ctx.fillText('(machine)', c.x + 2.8 * rl, voet + 8); ctx.restore();
+  // assen (vast)
+  { const o = { x: W - 44, y: H - 40 }, L = 24;
+    arrow(ctx, o.x, o.y, o.x + L, o.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', o.x + L + 3, o.y + 5, '#6b737d', { vec: false, size: 13 });
+    arrow(ctx, o.x, o.y, o.x, o.y - L, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'z', '', o.x + 5, o.y - L + 4, '#6b737d', { vec: false, size: 13 });
+    kruis(ctx, o.x, o.y, 5, '#6b737d'); label(ctx, 'y', '', o.x - 16, o.y + 14, '#6b737d', { vec: false, size: 13 }); }
+  if (anim) {
+    const b = anim.b, kl = b.verh ? '#c0392b' : '#2f7d3a', u = Math.min(anim.t / anim.T, 1), zin = Math.sin(2 * Math.PI * u) < 0 ? -1 : 1;
+    if (b.rot === 'y') TM1.boogPijl(ctx, c.x, c.y, 0.5 * R, zin > 0 ? -2.3 : -0.9, zin > 0 ? -0.9 : -2.3, kl, { w: 2.4 });
+    else { const L = 0.6 * R; arrow(ctx, c.x, c.y, c.x + zin * b.d[0] * L, c.y - zin * b.d[2] * L, kl, { w: 2.4, dash: [5, 3], head: 11 }); }
+    ctx.save(); ctx.font = '600 14px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center';
+    ctx.fillText(b.loep || '✕ verhinderd (in beide zinnen)', W / 2, H - 6); ctx.restore();
+  }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap === 1) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const delen = [`${kl(KR, '\\vec R_L')} = ${kl(KR, `${mk('tx', 'R_x')}\\,\\vec e_x + ${mk('tz', 'R_z')}\\,\\vec e_z`)}`,
+    mk('ry', `${kl(KR, '\\vec M_L')} = \\vec 0`),
+    `${kl(KM, '\\vec M')} = ${kl(KM, 'M\\,\\vec e_y')}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '-mg\\,\\vec e_z')}`,
+    VB.mk('grootte', `${kl(KA, '\\vec a_C')} = \\vec 0`),
+    `${kl(KA, '\\vec\\alpha')} = ${kl(KA, `${VB.mk('rotatie', '\\alpha')}\\,\\vec e_y`)}`];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- rechterkaart: inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+// ---------- blok "versnelling" (stap 2): C ligt op de vaste as; de trommel versnelt vanuit stilstand ----------
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: de trommel draait vanuit stilstand rond de vaste as', soort: 'stil', asNamen: ['y', 'x', 'z'], zin: 1, kleur: KA, hoogte: 210,
+  lichaam: { naam: 'trommel', lidwoord: 'de', punt: 'C', aanzicht: 'vooraanzicht', vraag: 'hoeksnelheid van de trommel rond <i>y</i>',
+    rij: { uit: `neemt toe vanuit <i>ω<sub>y</sub></i> = 0 → <span style="color:${KA}"><i>α<sub>y</sub></i> = <i>α</i> ≠ 0</span>`, kop: 'de hoeksnelheid $\\omega_y$ neemt toe  →  $\\alpha_y$ ≠ 0' } },
+  rijen: { grootte: { uit: `C ligt op de vaste as: <i>v<sub>C</sub></i> = 0, altijd → <span style="color:${KA}"><span class="v">a</span><sub>C</sub> = <span class="v">0</span></span>`, kop: '$v_C = 0$ blijft nul  →  $a_C = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 2) { $('proef').innerHTML = ''; return; }
+  $('proef').innerHTML = BEW.map(b => {
+    const naam = !b.kr ? '' : `<span class="i">${b.kr.replace(/_(.+)/, '</span><sub>$1</sub><span>')}</span>`;
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${KR}">${naam}</span>`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const b = BEW.find(x => x.id === k.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: 2.6 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+function res5() {
+  return `Met <i>m</i><sub>w</sub> = ${D(mW)} kg: <i>I</i><sub>Cy</sub> = ${D(IC())} kg·m², <i>α</i> = <i>M</i>/<i>I</i><sub>Cy</sub> = ${D(AL())} rad/s² en Δ<i>t</i> = <i>ω</i><sub>1</sub>/<i>α</i> = ${D(T1())} s.`;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
+  $('rtitel').textContent = stap === 2 ? 'Verbinding: de as in de steunpunten A en B' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const R_ = kl(KR, '\\vec R_L'), ML = kl(KR, '\\vec M_L'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha'), M_ = kl(KM, '\\vec M'), Mk = kl(KM, 'M');
+  const TXZ = "\\quad \\begin{matrix}(T_x)\\\\ (T_z)\\end{matrix}";
+  const L_ = (a, i) => `(<i>${a}</i>${i ? `<sub><i>${i}</i></sub>` : ''})`;   // label van een vergelijking in de tekst, bv. (T_x)
+  const RV = kl(KR, '\\begin{Bmatrix}R_x\\\\ R_z\\end{Bmatrix}'), GV = kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}');
+  const Rx = kl(KR, 'R_x'), Rz = kl(KR, 'R_z');
+  const I = 'I_{Cy}', mtot = MT + MA + MW0, Inat = IT + IA + MW0 * RW * RW, alnat = MK / Inat, tnat = W1 / alnat;
+  let h = '';
+  if (stap === 1) h = `<p>We maken <b>trommel, as en nat wasgoed samen</b> vrij. De drie bewegen als één star lichaam: de trommel is star verbonden met de as, en het natte wasgoed ligt tegen de mantel en draait mee. De as steunt in de machine in twee steunpunten A en B. We snijden ze los: hun krachten en momenten op de as worden externe belastingen, die we samen in rekening brengen en herleiden naar C, het massacentrum. Door de symmetrie ligt C op de as.</p>
+      <p>Alle krachten werken in het vlak van de trommel en de trommel draait rond een as loodrecht op dat vlak. We werken daarom <b>in 2D</b>, in het vooraanzicht: <i>x</i> naar rechts, <i>z</i> naar boven en <i>y</i> volgens de as, van de kijker weg.</p>
+      <p>De motor werkt op de as met een <b>koppel</b> <span class="v">M</span> = <i>M</i> <span class="v">e</span><sub>y</sub>. Dat koppel voeren we in als een <b>apart extern moment</b>; het hoort niet bij de verbinding.</p>
+      <p>Voor een star lichaam zijn er twee vectoriële bewegingsvergelijkingen: één voor de <b>translatie</b> van het massacentrum C en één voor de <b>rotatie</b> van het lichaam. In de rotatievergelijking komt het traagheidsmoment van het hele lichaam rond de <i>y</i>-as voor: dat van de mantel, de achterwand en het wasgoed samen.</p>
+      <p class="noot">Ga daarna naar stap 2 om het lichaam vrij te maken.</p>`;
+  else if (stap === 2) h = '';   // de loep, de proeftabel en het blok "versnelling" volstaan
+  else if (stap === 3) h = `<h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v(`${R_} + ${G_} = m\\,${A_}`)}
+      ${v(`${RV} + ${GV} = m${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\end{Bmatrix}')}${TXZ}`)}
+      <p class="noot">De vectoren staan in componenten volgens <i>x</i> en <i>z</i>. ${tx('m = m_t + m_a + m_w')} is de totale massa. Uit stap 2: C ligt op de vaste as, dus ${tx(`${A_} = \\vec 0`)}.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`${M_} = ${I}\\,${AL_}`)}
+      ${v(`${Mk} = ${I}\\,${al}\\quad (R_y)`)}
+      <p class="noot">Uit stap 2: de steunpunten leveren geen moment (${tx(`${ML} = \\vec 0`)}). De kracht van de steunpunten en het gewicht grijpen aan in C en leveren geen moment rond C. Enkel het motorkoppel ${tx(`${M_} = ${Mk}\\,\\vec e_y`)} brengt de trommel in draaiing: ${tx(`${AL_} = ${al}\\,\\vec e_y`)}.</p>
+      <h4>Bijkomende vergelijkingen</h4>
+      <p><b>Traagheidsmoment van het hele lichaam.</b> We mogen de traagheidsmomenten van de onderdelen <b>optellen</b>, omdat aan twee voorwaarden voldaan is:</p>
+      <ul class="voorw"><li>de onderdelen bewegen samen als <b>één star lichaam</b>: ze hebben dezelfde ${tx('\\omega')} en dezelfde ${tx(al)};</li>
+        <li>alle traagheidsmomenten zijn uitgedrukt rond <b>dezelfde as</b>: de <i>y</i>-as door C. De symmetrie-as van de mantel, van de achterwand en van het wasgoed valt telkens samen met die <i>y</i>-as.</li></ul>
+      ${v(`${I} = I_{Cy}^\\text{mantel} + I_{Cy}^\\text{achterwand} + I_{Cy}^\\text{wasgoed} = m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2`)}
+      <p class="noot">De mantel is een dunwandige cilinder op straal ${tx('R_t')}; de achterwand is een volle schijf met straal ${tx('R_t')}; het natte wasgoed ligt als een dunne laag tegen de binnenmantel, op straal ${tx('R_w')}. De diepte van de trommel (260 mm) en de plaats van elk onderdeel langs de as spelen geen rol: voor het traagheidsmoment rond de <i>y</i>-as telt enkel de afstand tot die as.</p>
+      <p><b>Kinematisch verband: eenparig versneld vanuit stilstand.</b> ${tx(al)} is constant (<i>M</i> en ${tx(I)} zijn constant). Na Δ<i>t</i> bereikt de trommel ${tx('\\omega_1 = 2\\pi n/60')}:</p>${v(`\\omega_1 = 0 + ${al}\\,\\Delta t\\quad (K)`)}
+      <p><b>Voorwaarde uit de verbinding:</b> geen.</p>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (vier): ${tx(Rx)}, ${tx(Rz)}, ${tx(al)} en ${tx('\\Delta t')}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'z')}, ${L_('R', 'y')} en ${L_('K')}.</p>`;
+  else if (stap === 4) h = `<h4>Traagheidsmoment rond de <i>y</i>-as</h4>
+      ${v(`\\begin{aligned} ${I} &= m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2 \\\\ &= 4.50\\cdot 0.240^2 + \\tfrac12\\cdot 3.50\\cdot 0.240^2 + 7.00\\cdot 0.200^2 \\\\ &= ${D(IT)} + ${D(IA)} + ${D(MW0 * RW * RW)} = ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\end{aligned}`)}
+      <h4>${L_('R', 'y')}</h4>${v(`${Mk} = ${I}\\,${al} \\qquad\\Rightarrow\\qquad ${al} = \\frac{${Mk}}{${I}} = \\frac{3.50}{${D(Inat)}} = ${D(alnat)}\\ \\mathrm{rad/s^2}`)}
+      <h4>${L_('K')}</h4>${v(`\\Delta t = \\frac{\\omega_1}{${al}} = \\frac{2\\pi\\cdot 1400/60}{${D(alnat)}} = \\frac{${D(W1)}}{${D(alnat)}} = ${D(tnat)}\\ \\mathrm s`)}
+      <h4>${L_('T', 'x')} en ${L_('T', 'z')}</h4>${v(`${Rx} = 0, \\qquad ${Rz} = mg = (4.50 + 3.50 + 7.00)\\cdot 10.0 = ${D(mtot * g)}\\ \\mathrm N`)}
+      <div class="kader">${v(`\\begin{aligned} ${I} &= ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\\\ ${AL_} &= \\frac{M}{${I}}\\,\\vec e_y = ${D(alnat)}\\,\\vec e_y\\ \\mathrm{rad/s^2} \\\\ \\Delta t &= \\frac{\\omega_1\\, ${I}}{M} = ${D(tnat)}\\ \\mathrm s \\\\ ${R_} &= mg\\,\\vec e_z = ${D(mtot * g)}\\,\\vec e_z\\ \\mathrm N \\end{aligned}`)}</div>
+      <p class="noot">Reken met de niet-afgeronde tussenwaarden (${tx(`\\omega_1 = ${(W1).toFixed(2)}\\ \\mathrm{rad/s}`)}) en rond pas af in het eindresultaat.</p>`;
+  else h = `<div class="kader">${v(`${al} = \\frac{M}{m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2}, \\qquad \\Delta t = \\frac{\\omega_1\\,(m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2)}{M}`)}</div>
+      <p>Het traagheidsmoment van het geheel is de som van dat van de mantel (${D(IT)} kg·m²), de achterwand (${D(IA)} kg·m²) en het natte wasgoed (${D(MW0 * RW * RW)} kg·m²). Het wasgoed levert het grootste deel (${D(100 * MW0 * RW * RW / Inat)} %), hoewel het dichter bij de as ligt dan de mantel: het is ook het zwaarste onderdeel. De steunpunten dragen enkel het gewicht.</p>
+      <p style="margin-top:10px"><b>Opstarttijd in functie van de massa van het wasgoed</b> (het bolletje is de gekozen massa)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Massa wasgoed <span class="i">m</span><sub>w</sub> <button id="sreset" title="terug naar het natte wasgoed" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ nat ${D(MW0)} kg</button> <button id="sdroog" title="droog wasgoed" style="padding:1px 8px;font-size:12px">droog ${D(MDROOG)} kg</button></span><b id="sval">${D(mW)} kg</b></div><input type="range" id="ssl" min="0" max="10" step="0.1" value="${mW}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p><i>M</i>/<i>I</i><sub>Cy</sub> heeft de eenheid N·m/(kg·m²) = (kg·m²/s²)/(kg·m²) = 1/s², die van een hoekversnelling (rad/s²). <i>ω</i><sub>1</sub>/<i>α</i> heeft de eenheid (rad/s)/(rad/s²) = s.</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <p><i>α</i> &gt; 0: de trommel versnelt in de zin van het motorkoppel (volgens +<i>y</i>), het enige moment rond de <i>y</i>-as. <i>R<sub>z</sub></i> &gt; 0: de steunpunten duwen de as omhoog en dragen het gewicht.</p></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <p>Een wasmachine heeft ongeveer een halve minuut nodig om op zwiersnelheid te komen; in Vb. 14.3 versnelt de trommel in 30.0 s tot 1400 omw/min. Δ<i>t</i> = ${D(tnat)} s ligt in dezelfde grootteorde. Het traagheidsmoment ${D(Inat)} kg·m² komt overeen met de volledige massa van ${D(mtot)} kg op ongeveer ${D(Math.sqrt(Inat / mtot))} m van de as: tussen de as en de mantel (0.240 m), zoals verwacht.</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de massa van het wasgoed met de schuifknop onder de grafiek; de animatie volgt.</p>
+        <ul class="fa">
+          <li><b><i>m</i><sub>w</sub> groter:</b> <i>I</i><sub>Cy</sub> neemt toe, <i>α</i> neemt af en Δ<i>t</i> neemt lineair toe (de grafiek is een rechte). Droog wasgoed (${D(MDROOG)} kg): <i>I</i><sub>Cy</sub> = ${D(IT + IA + MDROOG * RW * RW)} kg·m², Δ<i>t</i> = ${D(W1 * (IT + IA + MDROOG * RW * RW) / MK)} s.</li>
+          <li><b><i>M</i> groter:</b> <i>α</i> neemt evenredig toe, Δ<i>t</i> neemt omgekeerd evenredig af.</li>
+          <li><b><i>R</i><sub>t</sub> of <i>R</i><sub>w</sub> groter:</b> het traagheidsmoment neemt kwadratisch toe: massa verder van de as is moeilijker in draaiing te brengen.</li>
+          <li><b><i>n</i> groter:</b> Δ<i>t</i> neemt evenredig toe; <i>α</i> verandert niet.</li>
+        </ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <p><b><i>m</i><sub>w</sub> = 0</b> (lege trommel): <i>I</i><sub>Cy</sub> = ${D(IT + IA)} kg·m², <i>α</i> = ${D(MK / (IT + IA))} rad/s² en Δ<i>t</i> = ${D(W1 * (IT + IA) / MK)} s.</p>
+        <p><b><i>M</i> → 0</b>: <i>α</i> → 0 en Δ<i>t</i> → ∞: zonder koppel komt de trommel niet op toeren.</p></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((o, j) => { o.classList.toggle('open', j === openEval); o.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // schuifknop onder de grafiek: ook de animatie volgt (andere massa van het wasgoed)
+  const s = $('ssl');
+  if (s) s.oninput = e => { mW = +e.target.value; t = 0; zetTijd(); $('sval').textContent = `${D(mW)} kg`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
+  if ($('sreset')) $('sreset').onclick = () => { s.value = MW0; s.oninput({ target: s }); };
+  if ($('sdroog')) $('sdroog').onclick = () => { s.value = MDROOG; s.oninput({ target: s }); };
+  tekenInt();
+}
+// grafiek in de interpretatie: Δt(m_w)
+function tekenInt() {
+  if (stap !== 5 || !$('gint')) return;
+  TM1.grafiekIn($('gint'), [0, 10], [0, 40], '$m_w$ [kg]', '$\\Delta t$ [s]', [{ f: m => W1 * (IT + IA + m * RW * RW) / MK, kleur: KA }], mW);
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && mW !== MW0) { mW = MW0; t = 0; zetTijd(); } render(); });
+}
+const FS = 0.42;   // deel van de hoogte (zonder balk) voor de situatie
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand (het begin van het versnellen)
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0; zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc, FS); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2);
+  $('noot').innerHTML = `De animatie loopt ${SNEL} keer versneld, tot de trommel 1400 omw/min haalt. De trommel is op het scherm ${HOEKDEEL} keer trager getekend dan ze werkelijk draait. In stap 5 kun je de massa van het wasgoed veranderen.`; }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { if (!playing && t >= T1() - 1e-9) { t = 0; zetTijd(); } playing = !playing;   // aan het einde: opnieuw vanaf de start
+  playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; zetTijd(); drawScene(); };
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, T1()) / T1() * 1000); $('tijdval').textContent = `${D(Math.min(t, T1()))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * T1(); $('tijdval').textContent = `${D(t)} s`; drawScene(); };
+sc.c.addEventListener('click', e => {
+  if (!raak || stap === 2) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (Math.hypot(raak.x - x, raak.y - y) < raak.r * 1.3) { stap = 2; anim = null; licht = null; render(); }
+});
+
+TM1.bijGrootte([sc, LP], render);
+TM1.lus(dt => {
+  if (playing) { t += dt * SNEL; if (t >= T1()) { t = T1(); playBtn.click(); } zetTijd(); }   // aan het einde: pauze in de laatste stand
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>

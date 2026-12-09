@@ -288,6 +288,8 @@
     // soort 'stil': het punt (massacentrum) ligt op een vaste as en blijft stil; enkel de vraag naar de snelheid van het punt
     // (→ a_C = 0) en die naar de hoeksnelheid (→ α); getekend in bovenaanzicht (ring rond de as; zin -1 = tegen de wijzers in)
     // cfg.as3d (bij 'stil'): een derde vraag naar de richting van de draaias (vast → α_x = α_y = 0), in cfg.rijen.richting
+    // optioneel bij 'stil': LB.afremmen (het lichaam draait al en remt af: α tegen de draaizin in), LB.wieken (aantal wieken
+    // in plaats van een ring), cfg.priem (accent bij de asnamen, bv. "'" voor x', y', z'), cfg.alfaZin (−1: α_z naar −z in het zijaanzicht)
     const VRAGEN = (cfg.soort === 'stil' ? [['grootte', 'snelheid' + vVan]] : [['grootte', 'grootte van de snelheid' + vVan], ['richting', 'richting van de snelheid' + vVan]])
       .concat(LB ? [['rotatie', LB.vraag || `hoeksnelheid van ${LB.lidwoord || 'de'} ${LB.naam}`]] : [])
       .concat(cfg.soort === 'stil' && cfg.as3d ? [['richting', cfg.as3dVraag || 'richting van de draaias']] : []);
@@ -321,9 +323,13 @@
       if (cfg.soort === 'stil') {
         const Rp = Math.min(W * 0.22, (H - 84) / 2), o = { x: W * 0.4, y: 48 + Rp + 4 }, zin = cfg.zin || -1;
         // de hoek van het lichaam: tijdens de vraag naar de hoeksnelheid draait het steeds sneller vanuit rust
-        const th = id === 'rotatie' && anim ? zin * 2.4 * u * u : 0;
+        const rem = !!(LB && LB.afremmen), th = id === 'rotatie' && anim ? zin * 2.4 * (rem ? u * (2 - u) : u * u) : 0, zA = rem ? -zin : zin, pr = cfg.priem || '', [aN, bN, cN] = cfg.asNamen || ['z', 'x', 'y'];   // cfg.asNamen: naam van de draaias en van de twee andere assen
         ctx.save(); ctx.fillStyle = '#c9ddf0'; ctx.strokeStyle = '#2f5d80'; ctx.lineWidth = 1.5;
-        if (LB && LB.halter) {   // halter: staaf met twee bolletjes op afstanden LB.halter = [r1, r2] (fracties van de straal), draait rond o
+        if (LB && LB.wieken) {   // rotor: LB.wieken wieken (smalle ellipsen) rond o, met een naaf
+          ctx.fillStyle = '#5b86c9'; ctx.strokeStyle = '#1d3f5c'; ctx.lineWidth = 1.2;
+          for (let i = 0; i < LB.wieken; i++) { const h = th - Math.PI / 2 + i * 2 * Math.PI / LB.wieken; ctx.beginPath(); ctx.ellipse(o.x + 0.5 * Rp * Math.cos(h), o.y + 0.5 * Rp * Math.sin(h), 0.5 * Rp, 0.07 * Rp, h, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+          ctx.fillStyle = '#c9cfd6'; ctx.beginPath(); ctx.arc(o.x, o.y, 0.12 * Rp, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        } else if (LB && LB.halter) {   // halter: staaf met twee bolletjes op afstanden LB.halter = [r1, r2] (fracties van de straal), draait rond o
           const [r1, r2] = LB.halter, p1 = { x: o.x - r1 * Rp * Math.cos(th), y: o.y - r1 * Rp * Math.sin(th) }, p2 = { x: o.x + r2 * Rp * Math.cos(th), y: o.y + r2 * Rp * Math.sin(th) };
           ctx.strokeStyle = '#5d6672'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
           for (const [p, kl, r] of [[p1, LB.kleuren ? LB.kleuren[0] : '#1d6fd6', 9], [p2, LB.kleuren ? LB.kleuren[1] : '#2b8a3e', 12]]) { ctx.fillStyle = kl; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill(); ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.2; ctx.stroke(); }
@@ -340,23 +346,24 @@
         formule(ctx, (LB && LB.aanzicht) || 'bovenaanzicht', 12, H - 10, { color: C.muted, size: 11 });
         if (toonT) { formule(ctx, `$v_${LB ? LB.punt : ''} = 0$`, o.x + Rp + 16, o.y - 4, { color: C.ink, size: 12 }); formule(ctx, `$a_${LB ? LB.punt : ''} = 0$`, o.x + Rp + 16, o.y + 12, { color: KA, size: 12 }); }
         if (LB && (id === 'rotatie' || gezien.rotatie)) {
-          const a0 = -0.3, a1 = a0 + zin * 1.5, e = boogPijl(ctx, o.x, o.y, 1.18 * Rp, a0, a1, KA, { dubbel: true, w: 1.8 });
+          const a0 = -0.3, a1 = a0 + zA * 1.5, e = boogPijl(ctx, o.x, o.y, 1.18 * Rp, a0, a1, KA, { dubbel: true, w: 1.8 });
           if (e) label(ctx, 'α', '', e.x + 6, e.y - 4, KA, { size: 14 });
-          if (!anim || id !== 'rotatie' || u < 0.05) formule(ctx, '$\\omega = 0$', o.x - Rp - 12, o.y - Rp, { align: 'right', color: C.ink, size: 12 });
+          if (!rem && (!anim || id !== 'rotatie' || u < 0.05)) formule(ctx, '$\\omega = 0$', o.x - Rp - 12, o.y - Rp, { align: 'right', color: C.ink, size: 12 });
         }
         if (cfg.as3d && toonN) {   // zijaanzicht van de draaias: ze ligt vast en kantelt niet → α enkel volgens z
           const ax = W * 0.8, y0 = 40, y1 = H - 24, ym = (y0 + y1) / 2;
           formule(ctx, 'zijaanzicht', ax, H - 8, { align: 'center', color: C.muted, size: 11 });
           ctx.save(); ctx.strokeStyle = '#6b737d'; ctx.lineWidth = 1.3; ctx.setLineDash([8, 3, 2, 3]); ctx.beginPath(); ctx.moveTo(ax, y0); ctx.lineTo(ax, y1); ctx.stroke(); ctx.restore();
-          label(ctx, 'z', '', ax + 6, y0 + 8, '#6b737d', { vec: false, size: 13 });
+          label(ctx, aN + pr, '', ax + 6, y0 + 8, '#6b737d', { vec: false, size: 13 });
           // poging tot kantelen (rond x of y): verhinderd door de lagering
           const kant = id === 'richting' && anim ? 0.35 * Math.sin(2 * Math.PI * u) : 0.3;
           ctx.save(); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.globalAlpha = 0.8;
           ctx.beginPath(); ctx.moveTo(ax - Math.sin(kant) * (ym - y0), ym - Math.cos(kant) * (ym - y0)); ctx.lineTo(ax + Math.sin(kant) * (ym - y0), ym + Math.cos(kant) * (ym - y0)); ctx.stroke(); ctx.restore();
           formule(ctx, '✕ kantelt niet', ax + 10, y1 - 4, { color: '#c0392b', size: 11 });
-          if (dubbel(ctx, ax, ym + 6, ax, ym - 0.32 * (y1 - y0))) label(ctx, 'α', 'z', ax + 8, ym - 0.2 * (y1 - y0), KA, { vec: false, size: 14 });
-          formule(ctx, '$\\alpha_x = 0$', ax - 14, ym + 30, { align: 'right', color: KA, size: 12 });
-          formule(ctx, '$\\alpha_y = 0$', ax - 14, ym + 46, { align: 'right', color: KA, size: 12 });
+          const az = cfg.alfaZin === -1 ? -1 : 1;   // zin van α_z in het zijaanzicht (−1: volgens −z, bv. afremmen in vooraanzicht)
+          if (dubbel(ctx, ax, ym + 6 * az, ax, ym - az * 0.32 * (y1 - y0))) label(ctx, 'α', aN + pr, ax + 8, ym - az * 0.2 * (y1 - y0), KA, { vec: false, size: 14 });
+          formule(ctx, `$\\alpha_{${bN}${pr}} = 0$`, ax - 14, ym + 30, { align: 'right', color: KA, size: 12 });
+          formule(ctx, `$\\alpha_{${cN}${pr}} = 0$`, ax - 14, ym + 46, { align: 'right', color: KA, size: 12 });
         }
       } else if (cfg.soort === 'cirkel') {
         // helft 'onder': enkel de onderste helft van de cirkel (als de bestudeerde stand onder het middelpunt ligt)

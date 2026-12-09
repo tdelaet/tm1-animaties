@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voorbeeld 14.3 – Wasmachine</title>
+<link rel="stylesheet" href="../gedeeld/fonts/fonts.css">
+<link rel="stylesheet" href="../gedeeld/katex/katex.min.css">
+<script defer src="../gedeeld/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:5/4;max-height:560px}
+  .opgave{padding:10px 16px;margin:0 0 14px}
+  .opgave p{margin:0 0 8px;font-size:14px}
+  .opgave ol{margin:0 0 8px;padding-left:22px;font-size:14px} .opgave li{margin:2px 0}
+  .opgave .label{font:600 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .deelkop{font:600 15px/1.3 Inter,sans-serif;margin:16px 0 6px}
+  .k-w{color:var(--cm)}
+  .bottom{grid-template-columns:1fr}   /* uitwerking over de volle breedte, denkvragen eronder */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Voorbeeld 14.3 — Wasmachine</h1>
+    <span class="kicker">Kinematica van een lichaam · rotatie rond een vaste as in drie fasen: eenparig versneld, eenparig, eenparig vertraagd</span>
+  </header>
+
+  <div class="opgave card">
+    <span class="label">Opgave</span>
+    <p>Een wasmachine voert een droogzwierbewerking uit in drie fasen:</p>
+    <ol>
+      <li>vanuit stilstand versnelt de trommel in 30.0 s tot 1400 omw/min (constante hoekversnelling);</li>
+      <li>de trommel draait 1.00 minuut aan een constant toerental;</li>
+      <li>de trommel vertraagt in 1.00 minuut tot stilstand (constante hoekversnelling).</li>
+    </ol>
+    <p style="margin:0">Hoeveel omwentelingen maakt de trommel in de 2.50 minuten van de bewerking?</p>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Wasmachine in vooraanzicht: de trommel draait rond een vaste as, met de hoeksnelheid, de hoekversnelling, een teller van het aantal omwentelingen en een tijdlijn met de drie fasen"></canvas>
+      <div class="hint">Klik of sleep in een grafiek om naar dat tijdstip te springen</div>
+      <div class="readout" id="readout"></div>
+    </div>
+
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow">
+          <button class="primary" id="play">⏸ Pauze</button>
+          <button id="stepb" title="5 s terug">◂ Stap</button>
+          <button id="stepf" title="5 s vooruit">Stap ▸</button>
+          <button id="reset">↺ t = 0</button>
+        </div>
+        <div class="slider">
+          <div class="lab"><span>Tijd <span class="i">t</span></span><b id="tval"></b></div>
+          <input type="range" id="tslider" min="0" max="1500" value="0">
+        </div>
+        <div class="note">De tijd loopt 10× sneller dan in werkelijkheid. De trommel draait in werkelijkheid zo snel (tot 23.3 omwentelingen per seconde) dat ze op het scherm nog eens 600× trager getekend is; de teller geeft wel het echte aantal omwentelingen.</div>
+      </div>
+
+      <div class="card panel">
+        <h2>Spring naar het einde van een fase</h2>
+        <div class="btnrow">
+          <button id="j30"><span class="i">t</span> = 30 s</button>
+          <button id="j90"><span class="i">t</span> = 90 s</button>
+          <button id="j150"><span class="i">t</span> = 150 s</button>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h2>Tonen</h2>
+        <div class="toggles">
+          <label><input type="checkbox" id="t_w"> <span class="sw" style="background:var(--cm)"></span><span>hoeksnelheid <span class="i k-w">ω</span></span></label>
+          <label><input type="checkbox" id="t_al"> <span class="sw" style="background:var(--ca)"></span><span>hoekversnelling <span class="i k-a">α</span></span></label>
+          <label><input type="checkbox" id="t_n"> <span class="sw" style="background:var(--cr)"></span><span>teller omwentelingen</span></label>
+          <label><input type="checkbox" id="t_merk"> <span class="sw d" style="color:#7a828c"></span><span>waarden op 30, 90 en 150 s</span></label>
+        </div>
+        <div class="note">De gebogen pijlen tonen de zin: tegenwijzerzin op het scherm is positief (<span class="tex inline">\vec e_z</span> naar de kijker).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph">
+      <h3>Hoekversnelling <span class="i k-a">α</span>(<span class="i">t</span>)</h3>
+      <div class="sub">De ingekleurde oppervlakte tot <span class="i">t</span> is <span class="i k-w">ω</span>(<span class="i">t</span>) − <span class="i k-w">ω</span>(0).</div>
+      <canvas id="g1"></canvas>
+    </div>
+    <div class="card graph">
+      <h3>Hoeksnelheid <span class="i k-w">ω</span>(<span class="i">t</span>)</h3>
+      <div class="sub">De ingekleurde oppervlakte tot <span class="i">t</span> is <span class="i k-r">θ</span>(<span class="i">t</span>) − <span class="i k-r">θ</span>(0).</div>
+      <canvas id="g2"></canvas>
+    </div>
+    <div class="card graph">
+      <h3>Hoek <span class="i k-r">θ</span>(<span class="i">t</span>)</h3>
+      <div class="sub">Het aantal omwentelingen is <span class="i k-r">θ</span>/2π.</div>
+      <canvas id="g3"></canvas>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="card formulas">
+      <h2>Uitwerking</h2>
+      <p class="fn" style="margin-top:0">De trommel draait rond een vaste as: een pure rotatie. We kiezen <span class="tex inline">\vec e_z</span> volgens de as, in de draaizin. Dan liggen <span class="tex inline">\kM{\vec\omega} = \kM{\omega}\,\vec e_z</span> en <span class="tex inline">\ka{\vec\alpha} = \ka{\alpha}\,\vec e_z</span> langs dezelfde vaste richting en volstaan de scalaire waarden. In elke fase is de hoekversnelling constant: daar gelden de uitdrukkingen van een eenparig versnelde beweging, met hoeken in plaats van afstanden.</p>
+      <div class="tex">\kM{\omega}(t) = \kM{\omega}(t_0) + \ka{\alpha}\,(t-t_0), \qquad \kr{\theta}(t) = \kr{\theta}(t_0) + \kM{\omega}(t_0)\,(t-t_0) + \tfrac12\,\ka{\alpha}\,(t-t_0)^2</div>
+
+      <h3 class="deelkop">Fase 1: 0 → 30.0 s, eenparig versneld vanuit stilstand</h3>
+      <div class="tex">\kM{\omega_1} = 1400\ \tfrac{\text{omw}}{\text{min}} = 1400\cdot\frac{2\pi\ \text{rad}}{60\ \text{s}} = 147\ \text{rad/s}, \qquad \ka{\alpha_1} = \frac{\kM{\omega_1} - 0}{30.0\ \text{s}} = 4.89\ \text{rad/s}^2</div>
+      <div class="tex">\kr{\theta}(30.0\ \text{s}) = \tfrac12\,\ka{\alpha_1}\,(30.0\ \text{s})^2 = 2.20\cdot 10^{3}\ \text{rad} \quad\rightarrow\quad \frac{2.20\cdot 10^{3}\ \text{rad}}{2\pi\ \text{rad}} = 350\ \text{omwentelingen}</div>
+
+      <h3 class="deelkop">Fase 2: 30.0 s → 90.0 s, constant toerental</h3>
+      <div class="tex">\ka{\alpha_2} = 0, \qquad \kr{\theta}(90.0\ \text{s}) = \kr{\theta}(30.0\ \text{s}) + \kM{\omega_1}\cdot 60.0\ \text{s} = 1.10\cdot 10^{4}\ \text{rad} \quad\rightarrow\quad 350 + 1400 = 1.75\cdot 10^{3}\ \text{omwentelingen}</div>
+      <p class="fn">Aan 1400 omw/min maakt de trommel in één minuut precies 1400 omwentelingen.</p>
+
+      <h3 class="deelkop">Fase 3: 90.0 s → 150 s, eenparig vertraagd tot stilstand</h3>
+      <div class="tex">\ka{\alpha_3} = \frac{0 - \kM{\omega_1}}{60.0\ \text{s}} = -2.44\ \text{rad/s}^2</div>
+      <div class="tex">\kr{\theta}(150\ \text{s}) = \kr{\theta}(90.0\ \text{s}) + \kM{\omega_1}\cdot 60.0\ \text{s} + \tfrac12\,\ka{\alpha_3}\,(60.0\ \text{s})^2 = 1.54\cdot 10^{4}\ \text{rad} \quad\rightarrow\quad 2.45\cdot 10^{3}\ \text{omwentelingen}</div>
+      <p class="fn">Reken met de niet-afgeronde tussenwaarden (<span class="tex inline">\kM{\omega_1} = 146.6\ \text{rad/s}</span>, <span class="tex inline">\ka{\alpha_1} = 4.887\ \text{rad/s}^2</span>, <span class="tex inline">\ka{\alpha_3} = -2.443\ \text{rad/s}^2</span>) en rond pas af in het eindresultaat.</p>
+
+      <h3 class="deelkop">Controle: oppervlakte onder de grafiek van ω(t)</h3>
+      <p class="fn" style="margin-top:0">De hoek is de oppervlakte onder de grafiek van <span class="i k-w">ω</span>(<span class="i">t</span>): een trapezium. Rekenen in omwentelingen per minuut geeft meteen het aantal omwentelingen:</p>
+      <div class="tex">N = 1400\ \tfrac{\text{omw}}{\text{min}}\cdot\Big(\tfrac12\cdot 0.500\ \text{min} + 1.00\ \text{min} + \tfrac12\cdot 1.00\ \text{min}\Big) = 1400\cdot 1.75 = 2.45\cdot 10^{3}\ \text{omwentelingen}</div>
+      <p class="fn">Tijdens het versnellen en het vertragen draait de trommel gemiddeld aan de helft van het maximale toerental.</p>
+    </div>
+    <details class="card" open>
+      <summary>Denkvragen bij de animatie</summary>
+      <ol>
+        <li>Welk teken heeft <span class="i k-a">α</span> in elke fase? Vergelijk telkens met de zin van de gebogen pijlen op de trommel.</li>
+        <li>Spring naar <i>t</i> = 30 s. Hoe groot is de ingekleurde oppervlakte onder de grafiek van <span class="i k-a">α</span>(<span class="i">t</span>)? Vergelijk met <span class="i k-w">ω</span>(30 s).</li>
+        <li>Waarom is de grafiek van <span class="i k-r">θ</span>(<span class="i">t</span>) een parabool in fase 1 en fase 3, en een rechte in fase 2? Waar is ze het steilst?</li>
+        <li>Fase 3 duurt twee keer zo lang als fase 1. Maakt de trommel in fase 3 dan ook twee keer zoveel omwentelingen? Controleer met de teller.</li>
+        <li>Is <span class="i k-w">ω</span> ooit negatief? Wat zou er gebeuren als de rem in fase 3 met <span class="i k-a">α</span><sub>3</sub> bleef werken na 150 s?</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label, frame, curve, dot, fmt } = TM1;
+const C = TM1.kleuren();
+// ---------- gegevens en beweging ----------
+const N1 = 1400, W1 = N1 * 2 * Math.PI / 60;       // 1400 omw/min → 146.6 rad/s
+const T1 = 30, T2 = 90, TEND = 150;                // einde van fase 1, 2 en 3 [s]
+const AL1 = W1 / T1, AL3 = -W1 / (TEND - T2);       // 4.887 en −2.443 rad/s²
+const TEMPO = 10, HOEKDEEL = 600;                  // tijd 10× sneller; trommel op het scherm 600× trager getekend
+const MERK = [T1, T2, TEND];
+const TH1 = 0.5 * AL1 * T1 * T1, TH2 = TH1 + W1 * (T2 - T1);
+let t = 0, playing = true;
+const show = { w: true, al: true, n: true, merk: true };
+
+function state(tt) {
+  if (tt <= T1) return { fase: 1, al: AL1, w: AL1 * tt, th: 0.5 * AL1 * tt * tt };
+  if (tt <= T2) return { fase: 2, al: 0, w: W1, th: TH1 + W1 * (tt - T1) };
+  const u = Math.min(tt, TEND) - T2;
+  return { fase: 3, al: AL3, w: W1 + AL3 * u, th: TH2 + W1 * u + 0.5 * AL3 * u * u };
+}
+const FASE = { 1: 'fase 1: eenparig versneld', 2: 'fase 2: constant toerental', 3: 'fase 3: eenparig vertraagd' };
+const D3 = x => TM1.drie ? TM1.drie(x) : x.toPrecision(3);
+
+// ---------- scène: wasmachine in vooraanzicht ----------
+const sc = setup(document.getElementById('scene'));
+function drawScene() {
+  const ctx = sc.ctx, w = sc.w, h = sc.h; ctx.clearRect(0, 0, w, h);
+  const st = state(t), yLijn = h - 46;
+  const B = Math.min(0.56 * w, 0.78 * (yLijn - 30)), bx = w * 0.42 - B / 2, by = Math.max(14, (yLijn - 14 - B * 1.05) / 2);
+  const cx = bx + B / 2, cy = by + B * 0.6, R = B * 0.3;
+  // kast met bedieningspaneel
+  ctx.save(); ctx.fillStyle = '#f4f5f7'; ctx.strokeStyle = '#8a929c'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(bx, by, B, B * 1.05, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx, by + B * 0.17); ctx.lineTo(bx + B, by + B * 0.17); ctx.stroke();
+  ctx.fillStyle = '#dfe4ea'; ctx.beginPath(); ctx.roundRect(bx + B * 0.06, by + B * 0.05, B * 0.3, B * 0.07, 3); ctx.fill();
+  ctx.beginPath(); ctx.arc(bx + B * 0.82, by + B * 0.085, B * 0.045, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  // deur (glas) en trommel
+  ctx.fillStyle = '#c9ced5'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.28, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#eef3f8'; ctx.beginPath(); ctx.arc(cx, cy, R * 1.08, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  // de trommel draait in tegenwijzerzin op het scherm (positieve zin, e_z naar de kijker)
+  const phi = -st.th / HOEKDEEL;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(phi);
+  ctx.strokeStyle = '#9aa1aa'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#b8bec6';   // gaatjes in de trommel
+  for (let k = 0; k < 18; k++) { const a = k * 2 * Math.PI / 18; ctx.beginPath(); ctx.arc(0.8 * R * Math.cos(a), 0.8 * R * Math.sin(a), 1.6, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.fillStyle = '#7f8893';   // drie meenemers
+  for (let k = 0; k < 3; k++) { ctx.save(); ctx.rotate(k * 2 * Math.PI / 3); ctx.beginPath(); ctx.moveTo(R, -0.12 * R); ctx.lineTo(0.78 * R, -0.06 * R); ctx.lineTo(0.78 * R, 0.06 * R); ctx.lineTo(R, 0.12 * R); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  ctx.fillStyle = '#c2255c'; ctx.strokeStyle = '#7d1a3c'; ctx.lineWidth = 1;   // een sok tegen de trommelwand
+  ctx.beginPath(); ctx.ellipse(0, -0.86 * R, 0.16 * R, 0.08 * R, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.save(); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  // hoeksnelheid (enkele gebogen pijl) en hoekversnelling (dubbele), rond de deur; tegenwijzerzin = kleinere canvashoek
+  if (show.w && st.w > 0.5) {
+    const s = 0.25 + 1.55 * st.w / W1, a0 = -Math.PI / 2 + 0.3, e = TM1.boogPijl(ctx, cx, cy, R * 1.45, a0, a0 - s, C.M, { w: 2.6 });
+    if (e) label(ctx, 'ω', '', e.x - 18, e.y + 4, C.M, { vec: false, size: 17 });
+  }
+  if (show.al && Math.abs(st.al) > 1e-9) {
+    const s = 0.35 + 0.95 * Math.abs(st.al) / AL1, a0 = Math.PI / 2 + (st.al > 0 ? -0.35 : 0.35), a1 = st.al > 0 ? a0 - s : a0 + s;
+    const e = TM1.boogPijl(ctx, cx, cy, R * 1.62, a0, a1, C.a, { dubbel: true, w: 1.8 });
+    if (e) label(ctx, 'α', '', e.x + (st.al > 0 ? 8 : -22), e.y + 14, C.a, { vec: false, size: 17 });
+  }
+  // fase en teller, rechts van de machine
+  const xt = Math.min(w - 12, bx + B + 0.28 * w);
+  ctx.save(); ctx.textAlign = 'right'; ctx.font = '600 12.5px Inter, sans-serif'; ctx.fillStyle = C.muted;
+  ctx.fillText(FASE[st.fase], w - 12, by + 14);
+  if (show.n) {
+    ctx.fillStyle = C.r; ctx.font = '700 30px "JetBrains Mono", monospace'; ctx.fillText(Math.floor(st.th / (2 * Math.PI) + 1e-6).toString(), w - 12, by + 58);
+    ctx.font = '12px Inter, sans-serif'; ctx.fillText('omwentelingen', w - 12, by + 76);
+  }
+  ctx.restore();
+  // tijdlijn met de drie fasen
+  const x0 = 24, x1 = w - 24, X = u => x0 + (x1 - x0) * u / TEND;
+  ctx.save(); ctx.font = '11.5px Inter, sans-serif'; ctx.textAlign = 'center';
+  [[0, T1, 'fase 1', 1], [T1, T2, 'fase 2', 2], [T2, TEND, 'fase 3', 3]].forEach(([a, b, n, f]) => {
+    ctx.fillStyle = f === st.fase ? 'rgba(29,92,150,0.18)' : '#eceef1'; ctx.fillRect(X(a) + 1, yLijn, X(b) - X(a) - 2, 12);
+    ctx.fillStyle = f === st.fase ? C.ink : C.muted; ctx.fillText(n, (X(a) + X(b)) / 2, yLijn + 27);
+  });
+  ctx.fillStyle = C.muted; ctx.textBaseline = 'bottom';
+  for (const u of [0, ...MERK]) ctx.fillText(`${u} s`, X(u), yLijn - 3);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(t), yLijn - 2); ctx.lineTo(X(t), yLijn + 14); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- grafieken ----------
+const G1 = setup(document.getElementById('g1'));
+const G2 = setup(document.getElementById('g2'));
+const G3 = setup(document.getElementById('g3'));
+let F1, F2, F3;
+function vlak(G, F, f, kleur) {   // oppervlakte onder de kromme van 0 tot t
+  const ctx = G.ctx; ctx.save(); ctx.fillStyle = kleur; ctx.globalAlpha = 0.15;
+  ctx.beginPath(); ctx.moveTo(F.X(0), F.Y(0));
+  for (let i = 0; i <= 300; i++) { const u = t * i / 300; ctx.lineTo(F.X(u), F.Y(f(u))); }
+  ctx.lineTo(F.X(t), F.Y(0)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function merken(G, F, f, kleur, yr, tekst) {
+  const ctx = G.ctx;
+  ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = '#c7cbd1';
+  for (const tm of MERK) { const x = F.X(tm); ctx.beginPath(); ctx.moveTo(x, F.Y(yr[0])); ctx.lineTo(x, F.Y(yr[1])); ctx.stroke(); }
+  ctx.restore();
+  if (!tekst || !show.merk) return;
+  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = kleur; ctx.textAlign = 'right';
+  for (const tm of MERK) { const y = f(tm); dot(ctx, F.X(tm), F.Y(y), kleur, 3.5); ctx.fillText(tekst(tm, y), F.X(tm) - 5, F.Y(y) - 7); }
+  ctx.restore();
+}
+// α springt tussen de fasen: teken de stukken apart (verticale sprongen gestippeld)
+function alfaKromme(ctx, F) {
+  const stuk = (a, b, v) => { ctx.beginPath(); ctx.moveTo(F.X(a), F.Y(v)); ctx.lineTo(F.X(b), F.Y(v)); ctx.stroke(); };
+  ctx.save(); ctx.strokeStyle = C.a; ctx.lineWidth = 2.4; stuk(0, T1, AL1); stuk(T1, T2, 0); stuk(T2, TEND, AL3);
+  ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+  for (const [x, a, b] of [[T1, AL1, 0], [T2, 0, AL3]]) { ctx.beginPath(); ctx.moveTo(F.X(x), F.Y(a)); ctx.lineTo(F.X(x), F.Y(b)); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.a; ctx.textAlign = 'center';
+  if (show.merk) { ctx.fillText('4.89 rad/s²', F.X(T1 / 2), F.Y(AL1) - 6); ctx.fillText('−2.44 rad/s²', F.X((T2 + TEND) / 2), F.Y(AL3) - 6); }
+  ctx.restore();
+}
+function drawGraphs() {
+  const st = state(t);
+  F1 = frame(G1, [0, TEND], [-4, 6], '$t$ [s]', '$\\alpha$ [rad/s²]');
+  merken(G1, F1, null, C.a, [-4, 6]);
+  vlak(G1, F1, u => state(u).al, C.M);   // oppervlakte = verandering van ω
+  alfaKromme(G1.ctx, F1);
+  TM1.cursor(G1.ctx, F1, t); dot(G1.ctx, F1.X(t), F1.Y(st.al), C.a);
+
+  F2 = frame(G2, [0, TEND], [0, 160], '$t$ [s]', '$\\omega$ [rad/s]');
+  merken(G2, F2, u => state(u).w, C.M, [0, 160], (tm, y) => (tm === TEND ? '' : `${D3(y)} rad/s`));
+  vlak(G2, F2, u => state(u).w, C.r);    // oppervlakte = hoek
+  curve(G2.ctx, F2, 300, 0, TEND, u => u, u => state(u).w, C.M, 2.4);
+  TM1.cursor(G2.ctx, F2, t); dot(G2.ctx, F2.X(t), F2.Y(st.w), C.M);
+
+  F3 = frame(G3, [0, TEND], [0, 16000], '$t$ [s]', '$\\theta$ [rad]');
+  merken(G3, F3, u => state(u).th, C.r, [0, 16000], (tm, y) => `${Math.round(y / (2 * Math.PI))} omw`);
+  curve(G3.ctx, F3, 300, 0, TEND, u => u, u => state(u).th, C.r, 2.4);
+  TM1.cursor(G3.ctx, F3, t); dot(G3.ctx, F3.X(t), F3.Y(st.th), C.r);
+}
+
+// ---------- uitlezing ----------
+const ro = document.getElementById('readout');
+function drawReadout() {
+  const s = state(t);
+  TM1.uitlezing(ro, [
+    ['t', `${fmt(t, 1)} s`],
+    ['fase', FASE[s.fase].replace('fase ', '')],
+    ['<span class="i k-a">α</span>', `${fmt(s.al, 3)} rad/s²`],
+    ['<span class="i k-w">ω</span>', `${fmt(s.w, 1)} rad/s = ${fmt(s.w * 60 / (2 * Math.PI), 0)} omw/min`, true],
+    ['<span class="i k-r">θ</span>', `${fmt(s.th, 0)} rad = ${fmt(s.th / (2 * Math.PI), 1)} omw`, true]
+  ]);
+}
+
+// ---------- bediening ----------
+const $ = id => document.getElementById(id);
+const playBtn = $('play'), tsl = $('tslider');
+function setPlaying(p) { playing = p; playBtn.textContent = p ? '⏸ Pauze' : '▶ Afspelen'; }
+function syncLabels() { $('tval').textContent = `${t.toFixed(1)} s`; tsl.value = Math.round(t / TEND * 1500); }
+function render() { drawScene(); drawGraphs(); drawReadout(); syncLabels(); }
+const naar = x => { setPlaying(false); t = Math.min(Math.max(x, 0), TEND); render(); };
+
+playBtn.onclick = () => { if (!playing && t >= TEND - 1e-6) t = 0; setPlaying(!playing); };
+$('reset').onclick = () => { t = 0; render(); };
+$('stepf').onclick = () => naar(t + 5);
+$('stepb').onclick = () => naar(t - 5);
+tsl.oninput = () => naar(tsl.value / 1500 * TEND);
+$('j30').onclick = () => naar(T1);
+$('j90').onclick = () => naar(T2);
+$('j150').onclick = () => naar(TEND);
+for (const k of Object.keys(show)) {
+  const el = $('t_' + k); if (!el) continue;
+  el.checked = show[k];
+  el.onchange = () => { show[k] = el.checked; render(); };
+}
+TM1.scrub(G1, () => F1, naar);
+TM1.scrub(G2, () => F2, naar);
+TM1.scrub(G3, () => F3, naar);
+
+TM1.bijGrootte([sc, G1, G2, G3], render);
+// na 150 s even blijven staan, dan opnieuw
+let wacht = 0;
+TM1.lus(dt => {
+  if (t >= TEND) { wacht += dt; if (wacht > 2) { wacht = 0; t = 0; } }
+  else t = Math.min(t + dt * TEMPO, TEND);
+  render();
+}, () => playing);
+})();
+</script>
+</body>
+</html>
