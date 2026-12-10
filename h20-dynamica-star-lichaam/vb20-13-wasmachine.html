@@ -32,6 +32,11 @@
   .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
   .stap .noot{font-size:12.5px;color:var(--muted)}
   .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .vergl{width:100%;border-collapse:collapse;font-size:13.5px}
+  .vergl th{text-align:center;font-weight:600;padding:3px 6px;border-bottom:1.5px solid #1d5c96}
+  .vergl td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:center}
+  .vergl td:first-child{text-align:left}
+  .vergl tr.uitk td{font-weight:700;border-bottom:none}
   .stap .slider{margin:6px 0}
   .stap ul.voorw{margin:4px 0 8px;padding-left:20px} .stap ul.voorw li{margin:3px 0}
   /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
@@ -99,7 +104,11 @@ const g = 10.0, RT = 0.240, RW = 0.200, DIEP = 0.260, MT = 4.50, MA = 3.50, MW0 
 const W1 = N1 * 2 * Math.PI / 60;                       // 1400 omw/min → 146.6 rad/s
 const IT = MT * RT * RT, IA = 0.5 * MA * RT * RT;       // mantel (dunwandige cilinder) en achterwand (volle schijf), rond de y-as
 let stap = 1, anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1, mW = MW0;   // mW: massa van het wasgoed (schuifknop in stap 5)
-const IW = () => mW * RW * RW, IC = () => IT + IA + IW(), AL = () => MK / IC(), T1 = () => W1 / AL();
+const D0 = 2 * (RT - RW);   // dikte van de laag wasgoed: het midden ligt op R_w, de buitenkant tegen de mantel → d = 2(R_t − R_w) = 80 mm
+let dW = D0;   // dikte van de laag wasgoed (stap 6: schuifknop)
+const RWI = () => RT - dW, RWM = () => RT - dW / 2;   // binnenstraal en middenstraal van het wasgoed (getekend)
+const IWdik = (m, ri) => 0.5 * m * (RT * RT + ri * ri);   // dikke, homogene laag tussen ri en RT
+const IW = () => (stap === 6 ? IWdik(mW, RT - dW) : mW * RW * RW), IC = () => IT + IA + IW(), AL = () => MK / IC(), T1 = () => W1 / AL();
 const omega = tt => AL() * Math.min(tt, T1());
 const hoek = tt => { const u = Math.min(tt, T1()); return 0.5 * AL() * u * u; };
 
@@ -181,7 +190,7 @@ function drawScene() {
   const Y = y => ox0 + k * y, Z = z => oy0 - k * z;
   ctx.save();
   // wasgoed (grijs) tegen de binnenmantel, mantel (dunne lijn), achterwand en as (dik)
-  ctx.fillStyle = '#b9c0c8'; ctx.fillRect(Y(-DIEP), Z(RT), k * DIEP, k * (RT - RW)); ctx.fillRect(Y(-DIEP), Z(-RW), k * DIEP, k * (RT - RW));
+  ctx.fillStyle = '#b9c0c8'; ctx.fillRect(Y(-DIEP), Z(RT), k * DIEP, k * (RT - RWI())); ctx.fillRect(Y(-DIEP), Z(-RWI()), k * DIEP, k * (RT - RWI()));
   ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(Y(-DIEP), Z(RT)); ctx.lineTo(Y(0), Z(RT)); ctx.moveTo(Y(-DIEP), Z(-RT)); ctx.lineTo(Y(0), Z(-RT)); ctx.stroke();
   ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(Y(0), Z(RT)); ctx.lineTo(Y(0), Z(-RT)); ctx.stroke();
   ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(Y(0), Z(0)); ctx.lineTo(Y(0.3), Z(0)); ctx.stroke();
@@ -194,10 +203,18 @@ function drawScene() {
   // motorkoppel M e_y: dubbele pijlpunt volgens +y
   momPijl(ctx, { x: Y(0.3), y: Z(0) }, { x: Y(0.4), y: Z(0) }, KM, 2.4, 10); label(ctx, 'M', '', Y(0.36), Z(0) - 10, KM, { size: 15 });
   // maten
-  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'center';
-  ctx.fillText('260 mm', Y(-DIEP / 2), Z(-RT) + 16); ctx.fillText('wasgoed', Y(-DIEP / 2), Z(RT) - 6); ctx.restore();
-  TM1.formule(ctx, 'Ø 480 mm', Y(-DIEP) - 6, Z(0.1), { align: 'right', color: C.muted, size: 11 });
-  TM1.formule(ctx, 'Ø 400 mm', Y(-DIEP) - 6, Z(-0.04), { align: 'right', color: C.muted, size: 11 });
+  {   // maatlijnen met pijltjes en hulplijnen: Ø 480 mm (buitenkant mantel), Ø 400 mm (midden van de laag wasgoed), 260 mm (diepte)
+    const MK_ = '#6b737d', pk = (x0, y0, x1, y1) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; arrow(ctx, mx, my, x0, y0, MK_, { w: 1, head: 6 }); arrow(ctx, mx, my, x1, y1, MK_, { w: 1, head: 6 }); };
+    const xL = Y(-DIEP), x480 = xL - 46, x400 = xL - 18;
+    for (const [xx, r] of [[x480, RT], [x400, RWM()]]) for (const s of [1, -1]) lijn(ctx, { x: xL - 3, y: Z(s * r) }, { x: xx - 4, y: Z(s * r) }, '#b8bec6', 0.8);
+    pk(x480, Z(RT), x480, Z(-RT)); pk(x400, Z(RWM()), x400, Z(-RWM()));
+    ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    for (const [xx, s, yy] of [[x480, 'Ø 480 mm', Z(0.12)], [x400, 'Ø ' + Math.round(2000 * RWM()) + ' mm', Z(-0.1)]]) { ctx.save(); ctx.translate(xx - 3, yy); ctx.rotate(-Math.PI / 2); ctx.fillText(s, 0, 0); ctx.restore(); }
+    const yd = Z(-RT) + 12; for (const xx of [Y(-DIEP), Y(0)]) lijn(ctx, { x: xx, y: Z(-RT) + 3 }, { x: xx, y: yd + 4 }, '#b8bec6', 0.8);
+    pk(Y(-DIEP), yd, Y(0), yd);
+    ctx.textBaseline = 'middle'; const tw = ctx.measureText('260 mm').width + 8; ctx.fillStyle = '#fff'; ctx.fillRect(Y(-DIEP / 2) - tw / 2, yd - 7, tw, 14);
+    ctx.fillStyle = C.muted; ctx.fillText('260 mm', Y(-DIEP / 2), yd); ctx.textBaseline = 'alphabetic'; ctx.fillText('wasgoed', Y(-DIEP / 2), Z(RT) - 6); ctx.restore();
+  }
   TM1.formule(ctx, 'lengtedoorsnede', Y(0.05), H - 6, { align: 'center', color: C.muted, size: 11.5 });
   { const o = { x: xs - 52, y: H - 30 }, L = 24;   // assen (rechtsonder in het eigen aanzicht): y naar rechts, z naar boven, x naar de kijker (⊙)
     arrow(ctx, o.x, o.y, o.x + L, o.y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', o.x + L + 4, o.y + 4, '#6b737d', { vec: false, size: 13 });
@@ -208,7 +225,7 @@ function drawScene() {
   const Rf = Math.max(24, Math.min((W - xs) / 2 - 46, (H - 80) / 2)), c = { x: (xs + W) / 2 - 8, y: 40 + Rf * 1.12 };
   ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(th / HOEKDEEL);
   ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.fill();   // achterwand
-  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.arc(0, 0, Rf * RW / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');   // wasgoed
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.arc(0, 0, Rf * RWI() / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');   // wasgoed
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; ctx.fillStyle = WASK[i]; ctx.beginPath(); ctx.arc(0, 0, 0.955 * Rf, a, a + 0.38); ctx.arc(0, 0, 0.865 * Rf, a + 0.38, a, true); ctx.closePath(); ctx.fill(); }
   ctx.fillStyle = '#b8bec6'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.beginPath(); ctx.arc(0.45 * Rf * Math.cos(a), 0.45 * Rf * Math.sin(a), 1.6, 0, 2 * Math.PI); ctx.fill(); }
   ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, Rf, 0, 2 * Math.PI); ctx.stroke();
@@ -235,7 +252,7 @@ function drawScene() {
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && licht.b === id ? puls : 0), gloed = id => GLOED + (0.35 + 0.5 * gl(id)) + ')';
   // trommel (achterwand + wasgoed tegen de mantel), doorschijnend; de as is in C doorgesneden (steunpunten A en B weggenomen)
   ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.arc(O2.x, O2.y, rd * RW / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.arc(O2.x, O2.y, rd * RWI() / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');
   ctx.globalAlpha = 1; ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(O2.x, O2.y, rd, 0, 2 * Math.PI); ctx.stroke();
   ctx.fillStyle = '#5d6672'; ctx.beginPath(); ctx.arc(O2.x, O2.y, 6, 0, 2 * Math.PI); ctx.fill();
   ctx.strokeStyle = C.accent; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(O2.x, O2.y, 11, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
@@ -289,7 +306,7 @@ function drawLoep() {
   // trommel: achterwand, wasgoed tegen de mantel, en de ster die de achterwand star met de as verbindt (draaien mee)
   ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(ry);
   ctx.fillStyle = '#eef1f4'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.fill();
-  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.arc(0, 0, R * RW / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 2 * Math.PI); ctx.arc(0, 0, R * RWI() / RT, 0, 2 * Math.PI, true); ctx.fill('evenodd');
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; ctx.fillStyle = WASK[i]; ctx.beginPath(); ctx.arc(0, 0, 0.955 * R, a, a + 0.38); ctx.arc(0, 0, 0.865 * R, a + 0.38, a, true); ctx.closePath(); ctx.fill(); }
   ctx.strokeStyle = '#5d6672'; ctx.lineCap = 'round';
   for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 3; ctx.lineWidth = Math.max(5, 0.1 * R); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0.8 * R * Math.cos(a), 0.8 * R * Math.sin(a)); ctx.stroke(); }
@@ -345,7 +362,7 @@ function vldFormules() {
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle', 'Uitbreiding: dikte wasgoed'];
 // ---------- blok "versnelling" (stap 2): C ligt op de vaste as; de trommel versnelt vanuit stilstand ----------
 const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: de trommel draait vanuit stilstand rond de vaste as', soort: 'stil', asNamen: ['y', 'x', 'z'], zin: 1, kleur: KA, hoogte: 210,
   lichaam: { naam: 'trommel', lidwoord: 'de', punt: 'C', aanzicht: 'vooraanzicht', vraag: 'hoeksnelheid van de trommel rond <i>y</i>',
@@ -398,19 +415,19 @@ function stapInhoud() {
       <ul class="voorw"><li>de onderdelen bewegen samen als <b>één star lichaam</b>: ze hebben dezelfde ${tx('\\omega')} en dezelfde ${tx(al)};</li>
         <li>alle traagheidsmomenten zijn uitgedrukt rond <b>dezelfde as</b>: de <i>y</i>-as door C. De symmetrie-as van de mantel, van de achterwand en van het wasgoed valt telkens samen met die <i>y</i>-as.</li></ul>
       ${v(`${I} = I_{Cy}^\\text{mantel} + I_{Cy}^\\text{achterwand} + I_{Cy}^\\text{wasgoed} = m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2`)}
-      <p class="noot">De mantel is een dunwandige cilinder op straal ${tx('R_t')}; de achterwand is een volle schijf met straal ${tx('R_t')}; het natte wasgoed ligt als een dunne laag tegen de binnenmantel, op straal ${tx('R_w')}. De diepte van de trommel (260 mm) en de plaats van elk onderdeel langs de as spelen geen rol: voor het traagheidsmoment rond de <i>y</i>-as telt enkel de afstand tot die as.</p>
+      <p class="noot">De mantel is een dunwandige cilinder op straal ${tx('R_t')}; de achterwand is een volle schijf met straal ${tx('R_t')}; het natte wasgoed ligt tegen de binnenmantel; we benaderen het als een dunne laag op de straal ${tx('R_w')} van het midden van de laag (zie stap 6 voor de dikke laag). De diepte van de trommel (260 mm) en de plaats van elk onderdeel langs de as spelen geen rol: voor het traagheidsmoment rond de <i>y</i>-as telt enkel de afstand tot die as.</p>
       <p><b>Kinematisch verband: eenparig versneld vanuit stilstand.</b> ${tx(al)} is constant (<i>M</i> en ${tx(I)} zijn constant). Na Δ<i>t</i> bereikt de trommel ${tx('\\omega_1 = 2\\pi n/60')}:</p>${v(`\\omega_1 = 0 + ${al}\\,\\Delta t\\quad (K)`)}
       <p><b>Voorwaarde uit de verbinding:</b> geen.</p>
       <h4>Boekhouding</h4>
       <p><b>Onbekenden</b> (vier): ${tx(Rx)}, ${tx(Rz)}, ${tx(al)} en ${tx('\\Delta t')}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'z')}, ${L_('R', 'y')} en ${L_('K')}.</p>`;
   else if (stap === 4) h = `<h4>Traagheidsmoment rond de <i>y</i>-as</h4>
-      ${v(`\\begin{aligned} ${I} &= m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2 \\\\ &= 4.50\\cdot 0.240^2 + \\tfrac12\\cdot 3.50\\cdot 0.240^2 + 7.00\\cdot 0.200^2 \\\\ &= ${D(IT)} + ${D(IA)} + ${D(MW0 * RW * RW)} = ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\end{aligned}`)}
-      <h4>${L_('R', 'y')}</h4>${v(`${Mk} = ${I}\\,${al} \\qquad\\Rightarrow\\qquad ${al} = \\frac{${Mk}}{${I}} = \\frac{3.50}{${D(Inat)}} = ${D(alnat)}\\ \\mathrm{rad/s^2}`)}
-      <h4>${L_('K')}</h4>${v(`\\Delta t = \\frac{\\omega_1}{${al}} = \\frac{2\\pi\\cdot 1400/60}{${D(alnat)}} = \\frac{${D(W1)}}{${D(alnat)}} = ${D(tnat)}\\ \\mathrm s`)}
-      <h4>${L_('T', 'x')} en ${L_('T', 'z')}</h4>${v(`${Rx} = 0, \\qquad ${Rz} = mg = (4.50 + 3.50 + 7.00)\\cdot 10.0 = ${D(mtot * g)}\\ \\mathrm N`)}
+      ${v(`\\begin{aligned} ${I} &= m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2 \\\\ &= 4.50\\ \\mathrm{kg}\\cdot (0.240\\ \\mathrm m)^2 + \\tfrac12\\cdot 3.50\\ \\mathrm{kg}\\cdot (0.240\\ \\mathrm m)^2 \\\\ &\\quad + 7.00\\ \\mathrm{kg}\\cdot (0.200\\ \\mathrm m)^2 \\\\ &= ${D(IT)}\\ \\mathrm{kg\\,m^2} + ${D(IA)}\\ \\mathrm{kg\\,m^2} + ${D(MW0 * RW * RW)}\\ \\mathrm{kg\\,m^2} \\\\ &= ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\end{aligned}`)}
+      <h4>${L_('R', 'y')}</h4>${v(`${Mk} = ${I}\\,${al} \\quad\\Rightarrow\\quad ${al} = \\frac{${Mk}}{${I}} = \\frac{3.50\\ \\mathrm{N\\,m}}{${D(Inat)}\\ \\mathrm{kg\\,m^2}} = ${D(alnat)}\\ \\mathrm{rad/s^2}`)}
+      <h4>${L_('K')}</h4>${v(`\\Delta t = \\frac{\\omega_1}{${al}} = \\frac{2\\pi\\cdot 1400/60\\ \\mathrm{rad/s}}{${D(alnat)}\\ \\mathrm{rad/s^2}} = \\frac{${D(W1)}\\ \\mathrm{rad/s}}{${D(alnat)}\\ \\mathrm{rad/s^2}} = ${D(tnat)}\\ \\mathrm s`)}
+      <h4>${L_('T', 'x')} en ${L_('T', 'z')}</h4>${v(`${Rx} = 0, \\qquad ${Rz} = mg = (4.50 + 3.50 + 7.00)\\ \\mathrm{kg}\\cdot 10.0\\ \\mathrm{m/s^2} = ${D(mtot * g)}\\ \\mathrm N`)}
       <div class="kader">${v(`\\begin{aligned} ${I} &= ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\\\ ${AL_} &= \\frac{M}{${I}}\\,\\vec e_y = ${D(alnat)}\\,\\vec e_y\\ \\mathrm{rad/s^2} \\\\ \\Delta t &= \\frac{\\omega_1\\, ${I}}{M} = ${D(tnat)}\\ \\mathrm s \\\\ ${R_} &= mg\\,\\vec e_z = ${D(mtot * g)}\\,\\vec e_z\\ \\mathrm N \\end{aligned}`)}</div>
       <p class="noot">Reken met de niet-afgeronde tussenwaarden (${tx(`\\omega_1 = ${(W1).toFixed(2)}\\ \\mathrm{rad/s}`)}) en rond pas af in het eindresultaat.</p>`;
-  else h = `<div class="kader">${v(`${al} = \\frac{M}{m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2}, \\qquad \\Delta t = \\frac{\\omega_1\\,(m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2)}{M}`)}</div>
+  else if (stap === 5) h = `<div class="kader">${v(`${al} = \\frac{M}{m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2}, \\qquad \\Delta t = \\frac{\\omega_1\\,(m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2)}{M}`)}</div>
       <p>Het traagheidsmoment van het geheel is de som van dat van de mantel (${D(IT)} kg·m²), de achterwand (${D(IA)} kg·m²) en het natte wasgoed (${D(MW0 * RW * RW)} kg·m²). Het wasgoed levert het grootste deel (${D(100 * MW0 * RW * RW / Inat)} %), hoewel het dichter bij de as ligt dan de mantel: het is ook het zwaarste onderdeel. De steunpunten dragen enkel het gewicht.</p>
       <p style="margin-top:10px"><b>Opstarttijd in functie van de massa van het wasgoed</b> (het bolletje is de gekozen massa)</p>
       <canvas class="gint" id="gint"></canvas>
@@ -434,6 +451,7 @@ function stapInhoud() {
       <div class="eval"><span class="evaltag">bijzondere gevallen</span>
         <p><b><i>m</i><sub>w</sub> = 0</b> (lege trommel): <i>I</i><sub>Cy</sub> = ${D(IT + IA)} kg·m², <i>α</i> = ${D(MK / (IT + IA))} rad/s² en Δ<i>t</i> = ${D(W1 * (IT + IA) / MK)} s.</p>
         <p><b><i>M</i> → 0</b>: <i>α</i> → 0 en Δ<i>t</i> → ∞: zonder koppel komt de trommel niet op toeren.</p></div>`;
+  else h = uitbreiding();
   el.innerHTML = h;
   if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
   const blokken = [...el.querySelectorAll('.eval')];
@@ -450,16 +468,135 @@ function stapInhoud() {
   if (s) s.oninput = e => { mW = +e.target.value; t = 0; zetTijd(); $('sval').textContent = `${D(mW)} kg`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
   if ($('sreset')) $('sreset').onclick = () => { s.value = MW0; s.oninput({ target: s }); };
   if ($('sdroog')) $('sdroog').onclick = () => { s.value = MDROOG; s.oninput({ target: s }); };
+  // stap 6: schuifknop voor de dikte van de laag wasgoed (figuren en animatie volgen)
+  const sd = $('dsl');
+  if (sd) sd.oninput = e => { dW = +e.target.value / 1000; t = 0; zetTijd(); $('dval').textContent = `${D(1000 * dW)} mm`; $('res6').innerHTML = res6(); drawScene(); drawLoep(); tekenInt(); };
+  if ($('dreset')) $('dreset').onclick = () => { sd.value = Math.round(1000 * D0); sd.oninput({ target: sd }); };
   tekenInt();
 }
-// grafiek in de interpretatie: Δt(m_w)
+// stap 6 (uitbreiding): het wasgoed als dikke, homogene laag tussen R_i = R_t − d en R_t = grote volle cilinder − kleine volle cilinder
+// eerlijke vergelijking: de benadering met een dunne laag legt de massa op de middenstraal R_t − d/2 (bij d = 80 mm: R_w = 0.200 m)
+const KD = '#8b3fb0';   // kleur van het model "dikke laag"
+const tDun = d => W1 * (IT + IA + MW0 * (RT - d / 2) * (RT - d / 2)) / MK, tDik = d => W1 * (IT + IA + IWdik(MW0, RT - d)) / MK;
+function res6() {
+  const ri = RT - dW, rm = RT - dW / 2, Id = IT + IA + MW0 * rm * rm, Ik = IT + IA + IWdik(MW0, ri);
+  return `Met een dikte <i>d</i> = ${D(1000 * dW)} mm (<i>R</i><sub>i</sub> = ${D(ri)} m, midden op ${D(rm)} m): benadering met dunne laag <i>I</i><sub>Cy</sub> = ${D(Id)} kg·m² en Δ<i>t</i> = ${D(tDun(dW))} s; dikke laag <i>I</i><sub>Cy</sub> = ${D(Ik)} kg·m² en Δ<i>t</i> = <span style="color:${KD}">${D(tDik(dW))} s</span>.`;
+}
+function uitbreiding() {
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`, v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const kg = '\\ \\mathrm{kg}', m = '\\ \\mathrm m', I2 = '\\ \\mathrm{kg\\,m^2}';
+  const RI = RT - D0, mA = MW0 / (Math.PI * (RT * RT - RI * RI)), mG = mA * Math.PI * RT * RT, mKl = mA * Math.PI * RI * RI, IG = 0.5 * mG * RT * RT, IKl = 0.5 * mKl * RI * RI, Iw = IG - IKl;
+  const Idun = IT + IA + MW0 * RW * RW, Itot = IT + IA + Iw, al2 = MK / Itot, t2 = W1 / al2, tdun = W1 * Idun / MK;
+  return `<ul>
+      <li>Stappen 1–5: <b>benadering met een dunne laag</b>, al het wasgoed op het midden van de laag, <i>R</i><sub>w</sub> = 0.200 m.</li>
+      <li>Nu: <b>dikke laag</b>: dezelfde <i>m</i><sub>w</sub> = ${D(MW0)} kg <b>homogeen verspreid</b> over de ring tussen <i>R</i><sub>i</sub> en de mantel <i>R</i><sub>t</sub>; het midden van de ring ligt op <i>R</i><sub>w</sub> (figuur):
+        <canvas id="ring6" style="width:100%;height:210px;display:block;margin:6px 0"></canvas></li>
+      <li>VLD en bewegingsvergelijkingen blijven dezelfde; enkel ${tx('I_{Cy}^\\text{wasgoed}')} verandert.</li></ul>
+    <h4>Traagheidsmoment van de dikke laag: opbouw door aftrekken</h4>
+    <ul>
+      <li>Ring = <b>volle grote cilinder</b> (straal <i>R</i><sub>t</sub>) <b>min volle kleine cilinder</b> (straal <i>R</i><sub>i</sub>). Beide rond <b>dezelfde as</b> (<i>y</i>-as) → traagheidsmomenten mogen <b>afgetrokken</b> worden.</li>
+      <li>Eerst de <b>massa's van de grote en de kleine cilinder</b>, via de massa per oppervlakte van de doorsnede (homogeen, zelfde lengte):
+        ${v(`\\begin{aligned} \\frac{m}{A} &= \\frac{m_w}{\\pi\\,(R_t^2 - R_i^2)} = ${D(mA)}\\ \\mathrm{kg/m^2} \\\\ m_\\text{groot} &= \\frac{m}{A}\\,\\pi R_t^2 = ${D(mA)}\\ \\mathrm{kg/m^2}\\cdot\\pi\\cdot(0.240${m})^2 = ${D(mG)}${kg} \\\\ m_\\text{klein} &= \\frac{m}{A}\\,\\pi R_i^2 = ${D(mA)}\\ \\mathrm{kg/m^2}\\cdot\\pi\\cdot(0.160${m})^2 = ${D(mKl)}${kg} \\end{aligned}`)}
+        Controle: ${tx(`m_\\text{groot} - m_\\text{klein} = ${D(mG)}${kg} - ${D(mKl)}${kg} = ${D(MW0)}${kg} = m_w`)} ✓</li>
+      <li>Aftrekken:
+        ${v(`\\begin{aligned} I_{Cy}^\\text{wasgoed} &= \\tfrac12\\, m_\\text{groot} R_t^2 - \\tfrac12\\, m_\\text{klein} R_i^2 \\\\ &= \\tfrac12\\cdot ${D(mG)}${kg}\\cdot(0.240${m})^2 - \\tfrac12\\cdot ${D(mKl)}${kg}\\cdot(0.160${m})^2 \\\\ &= ${D(IG)}${I2} - ${D(IKl)}${I2} = ${D(Iw)}${I2} \\end{aligned}`)}</li>
+      </ul>
+    <h4>Hoekversnelling en opstarttijd: beide situaties naast elkaar</h4>
+    <ul><li>Zelfde formules als in stap 4: ${tx('I_{Cy} = m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + I_{Cy}^\\text{wasgoed}')}, ${tx('\\alpha = M/I_{Cy}')}, ${tx('\\Delta t = \\omega_1/\\alpha')}.</li></ul>
+    <div class="kader"><table class="vergl">
+      <tr><th></th><th style="color:${KA}">dikte wasgoed verwaarloosd</th><th style="color:${KD}">dikte wasgoed niet verwaarloosd</th></tr>
+      <tr><td></td><td><canvas id="mod6a" style="width:100%;height:112px;display:block"></canvas></td><td><canvas id="mod6b" style="width:100%;height:112px;display:block"></canvas></td></tr>
+      <tr><td>wasgoed</td><td>dunne laag op <i>R</i><sub>w</sub> = 0.200 m</td><td>ring van 0.160 m tot 0.240 m</td></tr>
+      <tr><td>${tx('I_{Cy}^\\text{wasgoed}')}</td><td>${D(MW0 * RW * RW)} kg m²</td><td>${D(Iw)} kg m²</td></tr>
+      <tr><td>${tx('I_{Cy}')}</td><td>${D(Idun)} kg m²</td><td>${D(Itot)} kg m²</td></tr>
+      <tr><td>${tx('\\alpha')}</td><td>${D(MK / Idun)} rad/s²</td><td>${D(al2)} rad/s²</td></tr>
+      <tr class="uitk"><td>${tx('\\Delta t')}</td><td>${D(tdun)} s</td><td>${D(t2)} s</td></tr></table></div>
+    <ul><li>Dikte niet verwaarlozen: Δ<i>t</i> ${D(100 * (t2 / tdun - 1))} % langer.</li>
+      <li>Voor <i>d</i> = 80.0 mm is de benadering met een dunne laag op het midden dus goed bruikbaar.</li></ul>
+    <p style="margin-top:10px"><b>Opstarttijd in functie van de dikte <i>d</i></b> (<i>m</i><sub>w</sub> = ${D(MW0)} kg, buitenkant tegen de mantel, dunne laag op het midden <i>R</i><sub>t</sub> − <i>d</i>/2; bolletje = gekozen dikte)</p>
+    <canvas class="gint" id="gint"></canvas>
+    <div class="slider"><div class="lab"><span>Dikte <span class="i">d</span> <button id="dreset" title="terug naar 80.0 mm" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ 80.0 mm</button></span><b id="dval">${D(1000 * dW)} mm</b></div><input type="range" id="dsl" min="0" max="240" step="1" value="${Math.round(1000 * dW)}"></div>
+    <p id="res6">${res6()}</p>
+    <p class="noot">De animatie en de figuren volgen de gekozen dikte (model met de dikke laag).</p>
+    <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+      <ul class="fa"><li><b><i>d</i> groter</b>: wasgoed gemiddeld dichter bij de as → <i>I</i><sub>Cy</sub> en Δ<i>t</i> kleiner, in beide situaties.</li>
+        <li>Het verschil tussen beide situaties neemt toe met <i>d</i> (zie grafiek).</li></ul></div>
+    <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+      <ul class="fa"><li><b><i>d</i> → 0</b>: de kleine cilinder wordt even groot als de grote; de ring wordt een dunwandige cilinder op <i>R</i><sub>t</sub>. Beide situaties vallen samen, Δ<i>t</i> = ${D(tDik(0))} s. ✓</li>
+        <li><b><i>d</i> → <i>R</i><sub>t</sub></b> (trommel vol): de kleine cilinder verdwijnt, enkel de volle grote cilinder blijft: ${tx('I_{Cy}^\\text{wasgoed} = \\tfrac12\\, m_w R_t^2')}, Δ<i>t</i> = ${D(tDik(RT))} s. Dunne laag op het midden <i>R</i><sub>t</sub>/2: Δ<i>t</i> = ${D(tDun(RT))} s. ✓</li></ul></div>`;
+}
+// stap 6: figuren van de laag wasgoed in vooraanzicht
+function canvas6(id) {   // hiDPI-canvas klaarzetten
+  const cv = $(id); if (!cv) return null;
+  const r = cv.getBoundingClientRect(); if (r.width < 10) return null;
+  const dpr = window.devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+  return { ctx, w: r.width, h: r.height };
+}
+function tekstSub(ctx, x, y, b, s, rest, kleur = '#1f2933', al = 'left') {   // b_s + rest, met s als subscript
+  ctx.save(); ctx.fillStyle = kleur; ctx.textBaseline = 'middle';
+  ctx.font = 'italic 13px Inter, sans-serif'; const wb = ctx.measureText(b).width;
+  ctx.font = '10px Inter, sans-serif'; const ws = s ? ctx.measureText(s).width + 1 : 0;
+  ctx.font = '12.5px Inter, sans-serif'; const wr = ctx.measureText(rest).width;
+  let x0 = al === 'center' ? x - (wb + ws + wr) / 2 : al === 'right' ? x - (wb + ws + wr) : x;
+  ctx.font = 'italic 13px Inter, sans-serif'; ctx.fillText(b, x0, y); x0 += wb;
+  if (s) { ctx.font = '10px Inter, sans-serif'; ctx.fillText(s, x0, y + 4); x0 += ws; }
+  ctx.font = '12.5px Inter, sans-serif'; ctx.fillText(rest, x0, y); ctx.restore();
+}
+const pk6 = (ctx, x0, y0, x1, y1, kl) => { arrow(ctx, x1, y1, x0, y0, kl, { w: 1, head: 6 }); arrow(ctx, x0, y0, x1, y1, kl, { w: 1, head: 6 }); };
+// grote figuur met de stralen R_i, R_w (midden), R_t en de dikte d (volgt de schuifknop)
+function tekenRing() {
+  const F = canvas6('ring6'); if (!F) return; const { ctx } = F;
+  const P = Math.min(72, (F.h - 70) / 2), k = P / RT, c = { x: Math.max(P + 100, F.w * 0.3), y: 12 + P };
+  const ri = RT - dW, rm = RT - dW / 2, MK_ = '#6b737d', HL = '#5f6873';
+  ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(c.x, c.y, P, 0, 2 * Math.PI); ctx.arc(c.x, c.y, k * ri, 0, 2 * Math.PI, true); ctx.fill('evenodd');
+  ctx.save(); ctx.strokeStyle = KA; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(c.x, c.y, k * rm, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, P, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#1f2933'; ctx.beginPath(); ctx.arc(c.x, c.y, 2.6, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('C', c.x - 9, c.y - 8); ctx.textAlign = 'left';
+  // maatlijnen onder de figuur; hulplijnen (doorlopend, donkergrijs) vanaf de snijpunten met de horizontale straal
+  const rijen = [[ri, 'i', ` = ${D(1000 * ri)} mm`, MK_], [rm, 'w', ` = ${D(1000 * rm)} mm (midden)`, KA], [RT, 't', ` = ${D(1000 * RT)} mm (mantel)`, MK_]];
+  const y0 = c.y + P + 14;
+  lijn(ctx, { x: c.x, y: c.y }, { x: c.x + P + 6, y: c.y }, HL, 1);   // horizontale straal door C
+  lijn(ctx, { x: c.x, y: c.y }, { x: c.x, y: y0 + 36 }, HL, 1);
+  rijen.forEach(([rr, s, rest, kl], j) => {
+    const y = y0 + 16 * j, x = c.x + k * rr;
+    lijn(ctx, { x, y: c.y }, { x, y: y + 4 }, kl === KA ? KA : HL, 1);
+    ctx.fillStyle = kl === KA ? KA : HL; ctx.beginPath(); ctx.arc(x, c.y, 2.2, 0, 2 * Math.PI); ctx.fill();
+    pk6(ctx, c.x, y, x, y, kl); tekstSub(ctx, c.x + P + 12, y, 'R', s, rest, kl === KA ? KA : '#1f2933');
+  });
+  if (dW > 0.004) { pk6(ctx, c.x - P, c.y, c.x - k * ri, c.y, KD); tekstSub(ctx, c.x - P - 6, c.y, 'd', '', ` = ${D(1000 * dW)} mm`, KD, 'right'); }
+  tekstSub(ctx, c.x + P + 12, c.y - P + 10, '', '', 'wasgoed: homogeen over de ring', '#4b5560');
+}
+// kleine figuren in de tabel: wat elk model doet (dunne ring op het midden / dikke ring), bij d = 80 mm
+function tekenModel(id, dik) {
+  const F = canvas6(id); if (!F) return; const { ctx } = F;
+  const P = Math.min(46, (F.h - 12) / 2), k = P / RT, c = { x: F.w / 2, y: F.h / 2 }, ri = RT - D0;
+  ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(c.x, c.y, P, 0, 2 * Math.PI); ctx.stroke();   // mantel
+  if (dik) { ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(c.x, c.y, P, 0, 2 * Math.PI); ctx.arc(c.x, c.y, k * ri, 0, 2 * Math.PI, true); ctx.fill('evenodd');
+    ctx.strokeStyle = '#3d454f'; ctx.beginPath(); ctx.arc(c.x, c.y, P, 0, 2 * Math.PI); ctx.stroke(); }
+  else { ctx.strokeStyle = '#8a929c'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(c.x, c.y, k * RW, 0, 2 * Math.PI); ctx.stroke(); }
+  ctx.fillStyle = '#1f2933'; ctx.beginPath(); ctx.arc(c.x, c.y, 2.2, 0, 2 * Math.PI); ctx.fill();
+  const straal = (rr, a, s, kl) => {   // straal vanuit C onder hoek a, met label aan de buitenkant van de mantel
+    const ux = Math.cos(a), uy = Math.sin(a);
+    arrow(ctx, c.x, c.y, c.x + ux * k * rr, c.y + uy * k * rr, kl, { w: 1.2, head: 6 });
+    tekstSub(ctx, c.x + ux * (P + 8), c.y + uy * (P + 8), 'R', s, '', kl, ux > 0 ? 'left' : 'right');
+  };
+  if (dik) { straal(ri, -2.4, 'i', '#1f2933'); straal(RT, -0.7, 't', '#1f2933'); }
+  else straal(RW, -0.7, 'w', '#1f2933');
+}
+// grafiek in stap 5: Δt(m_w); in stap 6: Δt(d), benadering met dunne laag (vol) en dikke laag (gestippeld)
 function tekenInt() {
-  if (stap !== 5 || !$('gint')) return;
-  TM1.grafiekIn($('gint'), [0, 10], [0, 40], '$m_w$ [kg]', '$\\Delta t$ [s]', [{ f: m => W1 * (IT + IA + m * RW * RW) / MK, kleur: KA }], mW);
+  if (!$('gint')) return;
+  if (stap === 5) TM1.grafiekIn($('gint'), [0, 10], [0, 40], '$m_w$ [kg]', '$\\Delta t$ [s]', [{ f: m => W1 * (IT + IA + m * RW * RW) / MK, kleur: KA }], mW);
+  else if (stap === 6) TM1.grafiekIn($('gint'), [0, 240], [0, 40], '$d$ [mm]', '$\\Delta t$ [s]', [
+    { f: d => tDun(d / 1000), kleur: KA, naam: 'benadering met dunne laag' },
+    { f: d => tDik(d / 1000), kleur: KD, stippel: true, naam: 'dikke laag' }], 1000 * dW);
+  if (stap === 6) { tekenRing(); tekenModel('mod6a', false); tekenModel('mod6b', true); }
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && mW !== MW0) { mW = MW0; t = 0; zetTijd(); } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if ((stap !== 5 && mW !== MW0) || (stap !== 6 && dW !== D0)) { mW = MW0; dW = D0; t = 0; zetTijd(); } else if (stap === 6) { t = 0; zetTijd(); } render(); });
 }
 const FS = 0.42;   // deel van de hoogte (zonder balk) voor de situatie
 let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram

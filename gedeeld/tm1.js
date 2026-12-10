@@ -635,6 +635,18 @@
       ctx.restore();
       return;
     }
+    if (opt.linksboven && balken.length) {   // opt.linksboven = { y }: titel bovenaan links, balken eronder
+      const { y = 44 } = opt.linksboven;
+      ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textBaseline = 'middle';
+      let yb = y; ctx.fillText('vectorschaal', 14, yb); yb += 18;
+      balken.forEach(([len, col, txt]) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(14, yb); ctx.lineTo(14 + len, yb); ctx.stroke();
+        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, yb - 5); ctx.lineTo(14, yb + 5); ctx.moveTo(14 + len, yb - 5); ctx.lineTo(14 + len, yb + 5); ctx.stroke();
+        ctx.fillText(txt, 22 + len, yb); yb += 18;
+      });
+      ctx.restore();
+      return;
+    }
     ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textBaseline = 'middle';
     let yb = h - 18;
     balken.slice().reverse().forEach(([len, col, txt]) => {

@@ -190,11 +190,50 @@ function drawScene() {
 
   // cilinder: grondvlak in C, bovenvlak op LCIL langs e_n, beschrijvenden die meedraaien
   const top = add(rC, mul(LCIL, en));
-  cirkel3(ctx, P, rC, R, '#5b6168', 1.5);
-  cirkel3(ctx, P, top, R, '#5b6168', 1.5);
+  // doorschijnende mantel en eindvlakken: geven de stand van de cilinder in de ruimte weer
+  const cyw = Math.cos(zicht.yaw), syw = Math.sin(zicht.yaw), cpw = Math.cos(zicht.pitch), spw = Math.sin(zicht.pitch);
+  const naarKijker = [-syw * cpw, -cyw * cpw, spw];            // eenheidsvector van het scherm naar de kijker
+  const rand = (m, s) => add(m, mul(R * Math.cos(s), et2), mul(-R * Math.sin(s), et1));
+  {
+    const pts = []; for (let i = 0; i < 72; i++) { const s = i / 72 * 2 * Math.PI; pts.push(P(rand(rC, s)), P(rand(top, s))); }
+    pts.sort((a, b) => a.x - b.x || a.y - b.y);                // omhullende (convex) van de twee eindcirkels = silhouet
+    const kr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], hi = [];
+    for (const p of pts) { while (lo.length > 1 && kr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of pts.slice().reverse()) { while (hi.length > 1 && kr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    const omh = lo.slice(0, -1).concat(hi.slice(0, -1));
+    const A = P(rC), B = P(top), ax = B.x - A.x, ay = B.y - A.y, L = Math.hypot(ax, ay) || 1, nx = -ay / L, ny = ax / L;
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, uit = omh.map(p => (p.x - mx) * nx + (p.y - my) * ny), d0 = Math.min(...uit), d1 = Math.max(...uit);
+    const gr = ctx.createLinearGradient(mx + nx * d0, my + ny * d0, mx + nx * d1, my + ny * d1);   // schaduw over de mantel
+    gr.addColorStop(0, 'rgba(70,100,140,0.30)'); gr.addColorStop(0.35, 'rgba(150,180,215,0.18)'); gr.addColorStop(0.6, 'rgba(120,150,190,0.22)'); gr.addColorStop(1, 'rgba(60,85,125,0.34)');
+    ctx.save(); ctx.fillStyle = gr; ctx.beginPath(); omh.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill();
+    // het eindvlak dat naar de kijker gekeerd is, iets lichter
+    const zicht_ = en.reduce((s, x, i) => s + x * naarKijker[i], 0) > 0 ? top : rC;
+    ctx.fillStyle = 'rgba(205,220,238,0.45)'; ctx.beginPath(); for (let i = 0; i <= 64; i++) { const q = P(rand(zicht_, i / 64 * 2 * Math.PI)); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.fill();
+    ctx.restore();
+  }
+  // randen van de eindvlakken: het eindvlak naar de kijker toe volledig zichtbaar; van het andere eindvlak is de achterste helft onzichtbaar (stippellijn)
+  {
+    const naarK = en.reduce((s, x, i) => s + x * naarKijker[i], 0) > 0 ? top : rC;
+    for (const m of [rC, top]) {
+      const n = 96;
+      for (const zichtbaar of [false, true]) {
+        ctx.save(); ctx.strokeStyle = zichtbaar ? '#5b6168' : '#9aa1aa'; ctx.lineWidth = zichtbaar ? 1.5 : 1.2; if (!zichtbaar) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); let open = false;
+        for (let i = 0; i <= n; i++) {
+          const s = i / n * 2 * Math.PI, d = add(mul(R * Math.cos(s), et2), mul(-R * Math.sin(s), et1));
+          const zv = m === naarK || d.reduce((q, x, j) => q + x * naarKijker[j], 0) >= 0;
+          const q = P(add(m, d));
+          if (zv === zichtbaar) { open ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); open = true; } else open = false;
+        }
+        ctx.stroke(); ctx.restore();
+      }
+    }
+  }
+  // beschrijvenden die meedraaien: vooraan vol, achteraan gestreept en licht
   for (let k = 0; k < 6; k++) {
     const s = st.ph + k * Math.PI / 3, d = add(mul(R * Math.cos(s), et2), mul(-R * Math.sin(s), et1));
-    lijn3(ctx, P, add(rC, d), add(top, d), k === 0 ? '#3d454f' : '#b5bac1', k === 0 ? 1.6 : 1);
+    const voor = d.reduce((q, x, i) => q + x * naarKijker[i], 0) > 0;
+    lijn3(ctx, P, add(rC, d), add(top, d), k === 0 ? (voor ? '#3d454f' : '#8a929c') : (voor ? '#7d858f' : '#c3c8ce'), k === 0 ? 1.6 : 1, voor ? null : [4, 3]);
   }
   lijn3(ctx, P, rC, top, '#9aa1aa', 1, [5, 4]);   // as
   // baan van P: cirkel in het vlak loodrecht op e_n, op hoogte h
@@ -233,7 +272,7 @@ function drawScene() {
   }
   // vectorschaal: geldt langs de schermrichting (projectie), als indicatie
   const S = Math.min(w_, h_) / 2.9;
-  TM1.schaalLegende(ctx, h_, [[0.1 * KV * S, C.v, '0.1 m/s'], [0.05 * KA * S, C.a, '0.05 m/s²']], { rechtsboven: { w: w_, y: 40 } });
+  TM1.schaalLegende(ctx, h_, [[0.1 * KV * S, C.v, '0.1 m/s'], [0.05 * KA * S, C.a, '0.05 m/s²']], { linksboven: { y: 22 } });
 }
 // aanzicht draaien door te slepen
 {
