@@ -5,7 +5,8 @@
      - het bestand staat in de map van het hoofdstuk, met de naam die TM1.pad() geeft
        (bv. h13-kinematica-puntmassa/vb13-1-kind-op-een-schommel.html),
        tenzij je bij het voorbeeld zelf een 'pad' opgeeft.
-   soort: 'vb' = voorbeeld, 'op' = geïntegreerde opgave, 'tabel' = interactieve tabel (met eigen 'pad'). */
+   soort: 'vb' = voorbeeld, 'op' = geïntegreerde opgave, 'tabel' = interactieve tabel (met eigen 'pad'),
+   'wc' = werkcollege (extra oefening, met eigen 'pad'). */
 window.TM1 = window.TM1 || {};
 
 TM1.catalogus = [
@@ -144,7 +145,8 @@ TM1.catalogus = [
       { id: '20.10', titel: 'Wegglijdende ladder', status: 'klaar', opmerking: 'uit les groep B' },
       { id: '20.11', titel: 'Aangedreven fietswiel', status: 'klaar', opmerking: 'uit les groep B' },
       { id: '20.12', titel: 'Remmende windturbine', status: 'klaar', opmerking: 'uit les groep B' },
-      { id: '20.13', titel: 'Wasmachine', status: 'klaar', opmerking: 'uit les groep B' }]},
+      { id: '20.13', titel: 'Wasmachine', status: 'klaar', opmerking: 'uit les groep B' },
+      { id: 'wc20', soort: 'wc', titel: 'Kast in een remmende pick-up', pad: 'h20-dynamica-star-lichaam/wc20-kast-in-remmende-pickup.html', status: 'klaar', opmerking: 'kinematica + dynamica, examenvraag januari 2022' }]},
     { nr: 21, titel: 'Dynamica van star lichaam in vlakke beweging: Steiner', map: 'h21-steiner', items: [
       { id: '21.1', titel: 'Scharnierende staaf rond vaste as' }]}
   ]},

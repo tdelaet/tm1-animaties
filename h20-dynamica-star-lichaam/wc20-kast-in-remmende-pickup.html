@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkcollege – Kast in een remmende pick-up</title>
+<link rel="stylesheet" href="../gedeeld/fonts/fonts.css">
+<link rel="stylesheet" href="../gedeeld/katex/katex.min.css">
+<script defer src="../gedeeld/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/150;max-height:980px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:240px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .instructie ol{margin:0 0 8px;padding-left:22px;font-size:14px} .instructie ol li{margin:2px 0}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:2px 14px 6px;font-size:16px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap ul{margin:4px 0 8px;padding-left:20px} .stap ul li{margin:2px 0}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Werkcollege — Kast in een remmende pick-up</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een vrachtwagen rijdt met een constante snelheid van 70.0 km/h op een rechte weg met een helling van 10.0 % (daling van 10.0 m per 100 m horizontaal). Een pick-up komt aangereden met 100 km/h. Op een afstand van 100 m tot de vrachtwagen begint de chauffeur van de pick-up te remmen, zodat de pick-up gelijkmatig vertraagt (constante versnelling). Hij bereikt 70.0 km/h als hij tot op 40.0 m van de vrachtwagen genaderd is.</p>
+    <p>In de laadbak staat een kast van 30.0 kg, 0.600 m breed en 2.20 m hoog, met het massacentrum in haar geometrisch centrum. De wrijvingscoëfficiënt tussen de laadvloer en de kast is 0.500. We modelleren het contact tussen kast en laadvloer als twee lijncontacten: het linkercontact (achteraan) is wrijvingsloos, het rechtercontact (vooraan) wekt wel wrijving op. <i>g</i> = 10.0 m/s².</p>
+    <p><b>Gevraagd</b>: een dynamische analyse van de kast, met de nodige vrijlichaamsdiagrammen en de vergelijkingen die je gebruikt.</p>
+    <ol><li>De beweging van de pick-up: de versnelling (in het gegeven assenstelsel) en de remafstand.</li>
+      <li>De pick-up vertraagt met 0.750 m/s² en de kast schuift noch kantelt: de reactiekrachten van de pick-up op de kast; verifieer dat de kast niet schuift en niet kantelt; vanaf welke wrijvingscoëfficiënt zou de kast wel schuiven?</li>
+      <li>De pick-up vertraagt bruusk: de maximale vertraging waarbij de kast niet kantelt; verifieer dat de kast niet schuift; vanaf welke wrijvingscoëfficiënt zou ze wel schuiven?</li></ol>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Een pick-up met een kast in de laadbak remt op een dalende weg achter een vrachtwagen; eronder het vrijlichaamsdiagram van de kast"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
+        <div class="btnrow modus" id="scen" style="margin:8px 0 0;align-items:center;font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren(), D = TM1.drie;
+const KG = '#c92a2a', KR1 = '#1c4fa0', KR2 = '#2b9bd3', KW = '#1f6b2e', KA = C.a, KP = '#1d6fd6', KV = '#6b737d';   // gewicht, normaalkrachten, wrijving, versnellingen, pick-up, vrachtwagen
+const GLOED = 'rgba(255,196,0,';
+// ---------- gegevens (SI) ----------
+const g = 10.0, M = 30.0, B = 0.600, H = 2.20, MU = 0.500, TH = Math.atan(0.100), sT = Math.sin(TH), cT = Math.cos(TH), GW = M * g;
+const V0 = 100 / 3.6, V1 = 70 / 3.6, VV = 70 / 3.6, XV0 = 100, GAP1 = 40.0, AV = 0.750, SNEL = 2, NA = 2.0;
+// vraag 1: kinematica van de pick-up
+const T1 = (XV0 - GAP1) / ((V0 + V1) / 2 - VV), AK = (V0 - V1) / T1, XREM = V0 * T1 - AK * T1 * T1 / 2;
+// vragen 2 en 3: de kast schuift niet en kantelt niet (α = 0, a_C = −a_p e_x)
+const opl = a => { const W = M * a + GW * sT, R1 = (W * H + GW * cT * B) / (2 * B); return { W, R1, R2: GW * cT - R1, mu: W / R1 }; };
+const AMAX = g * (B / H * cT - sT);   // R2 = 0: de kast staat op het punt te kantelen
+let stap = 1, gekozen = 'R', anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1, aS = AV;   // aS: vertraging in stap 7 (schuifknop)
+const aP = () => (stap === 1 ? AK : stap === 6 ? (scen === 'kantelt' ? A_K : AMAX) : stap === 7 ? aS : AV);
+const Tb = () => (V0 - V1) / aP();                       // duur van het remmen
+const Tanim = () => Tb() + NA;
+const xp = tt => { const a = aP(), T = Tb(); return tt < T ? V0 * tt - a * tt * tt / 2 : V0 * T - a * T * T / 2 + V1 * (tt - T); };
+const vp = tt => (tt < Tb() ? V0 - aP() * tt : V1);
+const xv = tt => XV0 + VV * tt;
+// alternatieve scenario's voor de animatie: de kast schuift (stap 5, kleinere μ) of kantelt (stap 6, harder remmen; stap 7, schuifknop)
+const MU_S = 0.150, A_K = 2.00, SPLEET = 1.08, PHIMAX = 0.83;   // SPLEET: vrije ruimte tot de cabine [m]; PHIMAX: kantelhoek waarbij de kast tegen de cabine leunt
+let scen = 'opgave';
+const schuift = () => stap === 5 && scen === 'schuift';
+const kantelt = () => (stap === 6 && scen === 'kantelt') || (stap === 7 && aS > AMAX + 1e-9);
+// schuiven met α = 0 en W = μR1: (R_z) geeft R1 = b G cosθ / (2b − μh)
+const R1S = B * GW * cT / (2 * B - MU_S * H), WS = MU_S * R1S, AKS = (GW * sT - WS) / M;   // AKS: versnelling van de kast langs x tijdens het schuiven
+// numerieke integratie (enkel voor de animatie): kantelhoek φ rond de voorste onderhoek, of verschuiving van de kast in de laadbak
+let simC = null;
+function sim() {
+  const key = `${stap}|${scen}|${aP()}`; if (simC && simC.key === key) return simC;
+  const dt = 0.004, n = Math.ceil(Tanim() / dt) + 2, f = new Float32Array(n), T = Tb(), a0 = aP(), I = M * (B * B + H * H) / 3;   // I: rond de kanteloas
+  let q = 0, w = 0;
+  for (let i = 0; i < n; i++) {
+    f[i] = q; const a = i * dt < T ? a0 : 0;
+    if (kantelt()) {   // in het meebewegende assenstelsel van de pick-up: gewicht + traagheidskracht m·a_p naar voor
+      const s = Math.sin(q), c = Math.cos(q), Mo = (B / 2 * s + H / 2 * c) * M * (g * sT + a) + (H / 2 * s - B / 2 * c) * M * g * cT;
+      w += Mo / I * dt; q += w * dt; if (q <= 0) { q = 0; w = Math.max(0, w); } if (q >= PHIMAX) { q = PHIMAX; w = 0; }
+    } else if (schuift() && q < SPLEET) { w = Math.max(0, w + (a + AKS) * dt); q = Math.min(SPLEET, q + w * dt); if (q >= SPLEET) w = 0; }
+  }
+  return (simC = { key, dt, f });
+}
+const simT = tt => { const s = sim(); return s.f[Math.min(s.f.length - 1, Math.max(0, Math.round(tt / s.dt)))]; };
+const phi = tt => (kantelt() ? simT(tt) : 0);   // kantelhoek van de kast
+const dxk = tt => (schuift() ? simT(tt) : 0);   // verschuiving van de kast in de laadbak
+
+// ---------- tekenhulpen ----------
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+function stip(ctx, q, r = 3.5, kleur = C.ink) { ctx.save(); ctx.fillStyle = kleur; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+// assenstelsel langs de weg: x evenwijdig met de weg (naar beneden, rijrichting), y loodrecht op de weg
+function assenWeg(ctx, x, y, Lp = 26) {
+  const ex = { x: cT, y: sT }, ey = { x: sT, y: -cT };
+  arrow(ctx, x, y, x + ex.x * Lp, y + ex.y * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + ex.x * (Lp + 6), y + ex.y * (Lp + 6) + 5, '#6b737d', { vec: false, size: 13 });
+  arrow(ctx, x, y, x + ey.x * Lp, y + ey.y * Lp, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x + ey.x * Lp - 13, y + ey.y * Lp + 4, '#6b737d', { vec: false, size: 13 });
+}
+// pick-up in zijn eigen assen (x naar voor, y omhoog; oorsprong op de weg onder de achterkant), S px/m; de context is al gedraaid
+const KX0 = 1.15, KX1 = KX0 + B, VL = 0.85;   // kast: achter- en voorkant, hoogte van de laadvloer
+function pickup(ctx, S, wiel) {
+  const R = (x0, y0, x1, y1) => [x0 * S, -y1 * S, (x1 - x0) * S, (y1 - y0) * S];
+  ctx.save(); ctx.strokeStyle = '#1f3550'; ctx.lineWidth = 1.2;
+  ctx.fillStyle = '#4f7fb8'; ctx.fillRect(...R(0.05, 0.45, 5.30, VL)); ctx.strokeRect(...R(0.05, 0.45, 5.30, VL));   // onderstel en zijwand van de laadbak
+  ctx.fillRect(...R(0.0, 0.45, 0.12, 1.12)); ctx.strokeRect(...R(0.0, 0.45, 0.12, 1.12));   // achterklep
+  ctx.beginPath(); ctx.moveTo(2.85 * S, -VL * S); ctx.lineTo(2.85 * S, -1.85 * S); ctx.lineTo(4.2 * S, -1.85 * S); ctx.lineTo(4.55 * S, -1.2 * S); ctx.lineTo(5.3 * S, -1.12 * S); ctx.lineTo(5.3 * S, -VL * S); ctx.closePath(); ctx.fill(); ctx.stroke();   // cabine en motorkap
+  ctx.fillStyle = '#d4e6f5'; ctx.beginPath(); ctx.moveTo(3.05 * S, -1.25 * S); ctx.lineTo(3.05 * S, -1.72 * S); ctx.lineTo(4.1 * S, -1.72 * S); ctx.lineTo(4.36 * S, -1.25 * S); ctx.closePath(); ctx.fill(); ctx.stroke();   // ruit
+  ctx.strokeStyle = '#9bb8d8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0.14 * S, -VL * S); ctx.lineTo(2.83 * S, -VL * S); ctx.stroke();   // laadvloer
+  for (const xw of [1.0, 4.3]) {   // wielen (diameter 0.640 m), met een merkstreep die meedraait
+    ctx.fillStyle = '#2b2f36'; ctx.beginPath(); ctx.arc(xw * S, -0.32 * S, 0.32 * S, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = '#b9c0c8'; ctx.beginPath(); ctx.arc(xw * S, -0.32 * S, 0.17 * S, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = '#4a5260'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xw * S, -0.32 * S); ctx.lineTo(xw * S + 0.17 * S * Math.cos(wiel), -0.32 * S + 0.17 * S * Math.sin(wiel)); ctx.stroke();
+  }
+  ctx.restore();
+}
+// kast in de pick-up-assen, eventueel gekanteld (hoek f, wijzerzin) rond de voorste onderhoek
+function kast(ctx, S, f = 0, alfa = 1, dx = 0) {
+  ctx.save(); ctx.globalAlpha = alfa; ctx.translate((KX1 + dx) * S, -VL * S); ctx.rotate(f); ctx.translate(-KX1 * S, VL * S);
+  ctx.fillStyle = '#e2c69b'; ctx.strokeStyle = '#7a5a33'; ctx.lineWidth = 1.4; ctx.fillRect(KX0 * S, -(VL + H) * S, B * S, H * S); ctx.strokeRect(KX0 * S, -(VL + H) * S, B * S, H * S);
+  ctx.strokeStyle = 'rgba(122,90,51,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo((KX0 + B / 2) * S, -(VL + 0.1) * S); ctx.lineTo((KX0 + B / 2) * S, -(VL + H - 0.1) * S); ctx.stroke();   // deurnaad
+  ctx.restore();
+}
+
+// ---------- verbindingen: lijncontact links (achteraan, wrijvingsloos) en rechts (vooraan, met wrijving) ----------
+const BEW = [
+  { id: 'yL', p: 'L', tekst: 'links: translatie loodrecht op de laadvloer (∥ <i>y</i>)', verh: true, kr: 'R_2', zin: '✕ naar beneden verhinderd · ✓ naar boven mogelijk', noot: 'naar boven mogelijk: <i>R</i><sub>2</sub> ≥ 0' },
+  { id: 'xL', p: 'L', tekst: 'links: translatie langs de laadvloer (∥ <i>x</i>)', verh: false, zin: '✓ mogelijk: het linkercontact is wrijvingsloos', uit: 'mogelijk: wrijvingsloos, dus geen kracht langs de laadvloer' },
+  { id: 'rL', p: 'L', tekst: 'links: rotatie rond het linkercontact', verh: false, zin: '✓ mogelijk: het lijncontact levert geen moment', uit: 'mogelijk: geen reactiemoment' },
+  { id: 'yR', p: 'R', tekst: 'rechts: translatie loodrecht op de laadvloer (∥ <i>y</i>)', verh: true, kr: 'R_1', zin: '✕ naar beneden verhinderd · ✓ naar boven mogelijk', noot: 'naar boven mogelijk: <i>R</i><sub>1</sub> ≥ 0' },
+  { id: 'xR', p: 'R', tekst: 'rechts: translatie langs de laadvloer (∥ <i>x</i>)', verh: true, kr: 'W', zin: '✕ verhinderd door de wrijving, zolang de kast niet schuift', noot: 'zolang de kast niet schuift: |<i>W</i>| ≤ <i>μR</i><sub>1</sub>' },
+  { id: 'rR', p: 'R', tekst: 'rechts: rotatie rond het rechtercontact', verh: false, zin: '✓ mogelijk: het lijncontact levert geen moment', uit: 'mogelijk: geen reactiemoment' }
+];
+const KRACHT = { yR: 'R1', xR: 'W', yL: 'R2' };   // welke kracht oplicht bij welke proef
+
+// ---------- figuur: situatie (boven) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['v', 'a'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C en a_C van de kast
+let raak = [];
+function loepCirkel(ctx, id, q, r) {
+  const aan = id === gekozen;
+  ctx.save();
+  if (aan) { ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.strokeStyle = C.accent; ctx.lineWidth = aan ? 3 : 1.6; ctx.setLineDash(aan ? [] : [6, 4]); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.setLineDash([]); ctx.lineWidth = aan ? 5 : 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak.push({ id, x: q.x, y: q.y, r });
+}
+const kmh = v => D(v * 3.6);
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let Hs = (Hall - BALK) * SPLIT;
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  const tekst = (s, x, y, kleur = C.muted, al = 'left', f = '11px Inter, sans-serif') => { ctx.save(); ctx.font = f; ctx.fillStyle = kleur; ctx.textAlign = al; ctx.fillText(s, x, y); ctx.restore(); };
+  // ----- boven: situatie -----
+  titel('Situatie', 18);
+  tekst(`${SNEL}× versneld`, W - 12, 18, C.muted, 'right');
+  const XP = xp(t), XV = xv(t), VP = vp(t), remt = t < Tb();
+  // overzicht op schaal: weg als rechte lijn langs x, pick-up (voorkant in x_p) en vrachtwagen (achterkant in x_v)
+  { const x0 = 16, x1 = W - 16, X = m => x0 + (m + 10) / 470 * (x1 - x0), y = 52;
+    lijn(ctx, { x: x0, y }, { x: x1, y }, '#9aa1aa', 1.2);
+    for (let m = 0; m <= 450; m += 100) { lijn(ctx, { x: X(m), y: y }, { x: X(m), y: y + 4 }, '#9aa1aa', 1); tekst(`${m}`, X(m), y + 14, C.muted, 'center', '10px Inter, sans-serif'); }
+    tekst('x [m]', x1, y + 14, C.muted, 'right', '10px Inter, sans-serif');
+    ctx.save(); ctx.fillStyle = KP; ctx.fillRect(X(XP) - 18, y - 9, 18, 8); ctx.fillStyle = KV; ctx.fillRect(X(XV), y - 13, 34, 12); ctx.restore();
+    const gap = XV - XP; arrow(ctx, X(XP) + 2, y - 18, X(XV) - 2, y - 18, '#4f5862', { w: 1, head: 5 }); arrow(ctx, X(XV) - 2, y - 18, X(XP) + 2, y - 18, '#4f5862', { w: 1, head: 5 });
+    tekst(`${D(gap)} m`, (X(XP) + X(XV)) / 2, y - 22, '#1f2933', 'center', '600 11px Inter, sans-serif');
+    tekst(`pick-up ${kmh(VP)} km/h`, Math.max(X(XP) - 20, 12), y + 28, KP, 'left', '11px Inter, sans-serif');
+    tekst(`vrachtwagen ${kmh(VV)} km/h`, Math.min(X(XV) + 38, W - 12), y - 22, KV, X(XV) + 38 > W - 130 ? 'right' : 'left', '11px Inter, sans-serif'); }
+  // close-up: de pick-up op de dalende weg (camera volgt de pick-up), met de kast in de laadbak
+  const top = 82, S = Math.min((W - 30) / 5.6, (Hs - top - 22) / 3.0), O = { x: W * 0.5 - 2.65 * S * cT, y: top + 2.85 * S };
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, Hs); ctx.clip(); ctx.translate(O.x, O.y); ctx.rotate(TH);
+  ctx.fillStyle = '#ece6da'; ctx.fillRect(-30 * S, 0, 60 * S, 2 * S);
+  ctx.strokeStyle = '#6b737d'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-30 * S, 0); ctx.lineTo(30 * S, 0); ctx.stroke();
+  ctx.strokeStyle = '#b5ab98'; ctx.lineWidth = 2; for (let k = -8; k <= 8; k++) { const xm = k * 2.5 - (XP % 2.5); ctx.beginPath(); ctx.moveTo(xm * S, 0.12 * S); ctx.lineTo((xm + 0.8) * S, 0.12 * S); ctx.stroke(); }   // wegmarkering: schuift mee met de snelheid
+  pickup(ctx, S, XP / 0.32);
+  kast(ctx, S, phi(t), 1, dxk(t));
+  ctx.restore();
+  const PU = (x, y) => ({ x: O.x + x * S * cT + y * S * sT, y: O.y + x * S * sT - y * S * cT });   // pick-up-assen → scherm
+  const DX = dxk(t), Ck = PU(KX0 + DX + B / 2, VL + H / 2), Lk = PU(KX0, VL), Rk = PU(KX1, VL);
+  if (!phi(t)) { stip(ctx, Ck, 3.5); label(ctx, 'C', '', Ck.x + 6, Ck.y - 6, C.ink, { vec: false, size: 13 }); }
+  { const lab = stap === 1 ? `a_p = ${D(AK)} m/s² (vraag 1)` : stap === 6 ? (scen === 'kantelt' ? `a_p = ${D(A_K)} m/s² > a_max` : `a_p = a_max = ${D(AMAX)} m/s² (vraag 3)`) : stap === 7 ? `a_p = ${D(aS)} m/s² (schuifknop)` : schuift() ? `a_p = ${D(AV)} m/s², μ = ${D(MU_S)}` : `a_p = ${D(AV)} m/s² (vraag 2)`;
+    tekst(remt ? `remt: ${lab}` : 'remmen gedaan: zelfde snelheid als de vrachtwagen', 12, Hs - 8, remt ? KA : C.muted, 'left', '11.5px Inter, sans-serif'); }
+  { const s = kantelt() && phi(t) > 0.01 ? (phi(t) >= PHIMAX - 1e-3 ? 'de kast leunt tegen de cabine' : 'de kast kantelt') : DX > 0.005 ? (DX >= SPLEET - 1e-3 ? 'de kast is tot tegen de cabine geschoven' : 'de kast schuift naar voor') : '';
+    if (s) tekst(s, W - 12, Hs - 26, '#c0392b', 'right', '600 12.5px Inter, sans-serif'); }
+  raak = [];
+  if (stap === 3) { loepCirkel(ctx, 'L', Lk, 0.32 * S); loepCirkel(ctx, 'R', Rk, 0.32 * S); }
+  { const ex = { x: cT, y: sT }, kv = 0.06 * S, ka = 0.7 * S, a = remt ? aP() : 0;
+    if (!phi(t) && DX < 0.005) TM1.vaPijlen(ctx, Ck.x, Ck.y, { sub: 'C', v: { x: ex.x * VP * kv, y: ex.y * VP * kv }, a: { x: -ex.x * a * ka, y: -ex.y * a * ka } }, TOON); }
+  assenWeg(ctx, W - 54, top + 12, 24);
+
+  Hs += BALK;   // onder de bedieningsbalk
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, Hs + 0.5); ctx.lineTo(W, Hs + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { grafiekXT(ctx, W, Hs, Hall); return; }
+  if (stap === 2) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', Hs + 18); return; }
+  titel(stap === 6 ? 'Vrijgemaakte kast: kantelen dreigt' : 'Vrijgemaakte kast, tijdens het remmen', Hs + 18);
+  vld(ctx, W, Hs, Hall);
+}
+// stap 1: plaats in functie van de tijd voor de pick-up en de vrachtwagen
+function grafiekXT(ctx, W, Hs, Hall) {
+  const l = 56, r = W - 18, tp = Hs + 34, bo = Hall - 36, Tm = 18, Xm = 500;
+  const X = tt => l + tt / Tm * (r - l), Y = m => bo - m / Xm * (bo - tp);
+  ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText('PLAATS IN FUNCTIE VAN DE TIJD (VRAAG 1)', 12, Hs + 18); ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#e3e6ea'; ctx.lineWidth = 1; ctx.font = '10.5px Inter, sans-serif'; ctx.fillStyle = C.muted;
+  for (let m = 0; m <= Xm; m += 100) { ctx.beginPath(); ctx.moveTo(l, Y(m)); ctx.lineTo(r, Y(m)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(m, l - 5, Y(m) + 3); }
+  for (let s = 0; s <= Tm; s += 2) { ctx.beginPath(); ctx.moveTo(X(s), tp); ctx.lineTo(X(s), bo); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(s, X(s), bo + 13); }
+  ctx.restore();
+  lijn(ctx, { x: l, y: bo }, { x: r, y: bo }, '#6b737d', 1.2); lijn(ctx, { x: l, y: bo }, { x: l, y: tp }, '#6b737d', 1.2);
+  TM1.formule(ctx, '$t$ [s]', r, bo + 28, { align: 'right', color: C.muted, size: 12 }); TM1.formule(ctx, '$x$ [m]', l - 6, tp - 6, { align: 'right', color: C.muted, size: 12 });
+  for (const [f, kl] of [[xv, KV], [xp, KP]]) { ctx.save(); ctx.strokeStyle = kl; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i <= 200; i++) { const s = i / 200 * Tm; i ? ctx.lineTo(X(s), Y(f(s))) : ctx.moveTo(X(s), Y(f(s))); } ctx.stroke(); ctx.restore(); }
+  // t1 en de afstand van 40.0 m op dat ogenblik
+  lijn(ctx, { x: X(T1), y: bo }, { x: X(T1), y: tp }, '#9aa1aa', 1, [4, 3]); TM1.formule(ctx, `$t_1$ = ${D(T1)} s`, X(T1) + 4, tp + 12, { color: '#4f5862', size: 12 });
+  { const y1 = Y(xp(T1)), y2 = Y(xv(T1)); arrow(ctx, X(T1) - 6, (y1 + y2) / 2, X(T1) - 6, y2, '#4f5862', { w: 1, head: 5 }); arrow(ctx, X(T1) - 6, (y1 + y2) / 2, X(T1) - 6, y1, '#4f5862', { w: 1, head: 5 });
+    { ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(X(T1) - 52, (y1 + y2) / 2 - 8, 42, 16); ctx.restore(); }
+    TM1.formule(ctx, '40.0 m', X(T1) - 10, (y1 + y2) / 2 + 4, { align: 'right', color: '#4f5862', size: 12 }); }
+  for (const [f, kl] of [[xv, KV], [xp, KP]]) stip(ctx, { x: X(Math.min(t, Tm)), y: Y(f(Math.min(t, Tm))) }, 4, kl);
+  TM1.formule(ctx, '$x_v(t)$ vrachtwagen', X(1), Y(xv(1)) - 10, { color: KV, size: 12 });
+  TM1.formule(ctx, '$x_p(t)$ pick-up', X(6), Y(xp(6)) + 18, { color: KP, size: 12 });
+}
+// vrijlichaamsdiagram van de kast, in assen langs de weg (gedraaid over θ)
+function vld(ctx, W, Hs, Hall) {
+  const hV = Hall - Hs, S2 = Math.max(36, Math.min((hV - 78) / 2.75, (W - 240) / 1.2));
+  const ex = { x: cT, y: sT }, ey = { x: sT, y: -cT }, C2 = { x: W * 0.46, y: Hs + 56 + 1.1 * S2 };
+  const Q = (x, y) => ({ x: C2.x + (x * ex.x + y * ey.x) * S2, y: C2.y + (x * ex.y + y * ey.y) * S2 });
+  const P = (p, ux, uy) => ({ x: p.x + ex.x * ux + ey.x * uy, y: p.y + ex.y * ux + ey.y * uy });   // verschuiving in px langs x en y
+  const L = F => 14 + F / GW * 0.55 * S2;   // pijllengte groeit lineair met de grootte van de kracht
+  const P1 = Q(B / 2, -H / 2), P2 = Q(-B / 2, -H / 2), T1 = Q(B / 2, H / 2), T2 = Q(-B / 2, H / 2);
+  const mat = '#6b737d', hulp = '#c4c9cf';
+  // de kast (licht), de snedes (contacten verbroken), C
+  ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#e2c69b'; ctx.strokeStyle = '#7a5a33'; ctx.lineWidth = 1.4; ctx.beginPath(); [P2, P1, T1, T2].forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  for (const q of [P1, P2]) { ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(q.x, q.y, 10, 0, 2 * Math.PI); ctx.stroke(); ctx.restore(); }
+  stip(ctx, C2, 4); label(ctx, 'C', '', C2.x + 8, C2.y - 6, C.ink, { vec: false, size: 14 });
+  // maat b boven de kast, maat h rechts van de kast
+  const maat = (p, q, n, lab, dl) => { const a = P(p, n.x, n.y), b = P(q, n.x, n.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    lijn(ctx, P(p, n.x * 0.3, n.y * 0.3), P(p, n.x * 1.15, n.y * 1.15), hulp, 0.8); lijn(ctx, P(q, n.x * 0.3, n.y * 0.3), P(q, n.x * 1.15, n.y * 1.15), hulp, 0.8);
+    arrow(ctx, m.x, m.y, a.x, a.y, mat, { w: 1, head: 6 }); arrow(ctx, m.x, m.y, b.x, b.y, mat, { w: 1, head: 6 });
+    label(ctx, lab, '', m.x + dl.x, m.y + dl.y, mat, { vec: false, size: 13 }); };
+  maat(T2, T1, { x: 0, y: 16 }, 'b', { x: -3, y: -6 });
+  maat(P1, T1, { x: 46, y: 0 }, 'h', { x: 6, y: 4 });
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = k => (stap === 3 && licht && KRACHT[licht.b] === k ? puls : 0);
+  const kracht = (p, q, id, naam, sub, lx, ly, kleur) => {   // pijl van p naar q
+    if (gl(id)) arrow(ctx, p.x, p.y, q.x, q.y, GLOED + (0.35 + 0.5 * gl(id)) + ')', { w: 12, head: 22 });
+    arrow(ctx, p.x, p.y, q.x, q.y, kleur, { w: gl(id) ? 3.4 : 2.8, head: 11 }); label(ctx, naam, sub, lx, ly, kleur, { size: 15 });
+  };
+  const a = aP(), LG = L(GW);
+  kracht(C2, { x: C2.x, y: C2.y + LG }, 'G', 'G', '', C2.x + 7, C2.y + LG - 2, KG);
+  if (kantelt() || schuift()) {
+    TM1.formule(ctx, schuift() ? `$\\mu$ = ${D(MU_S)} < ${D(opl(AV).mu)}: de kast schuift (de aanname geldt niet)` : `$a_p > a_{max}$ = ${D(AMAX)} m/s²: de kast kantelt (de aanname geldt niet)`, W / 2, Hall - 14, { align: 'center', color: '#c0392b', size: 12.5 });
+  } else {
+    const o = opl(a);
+    // normaalkrachten: duwen van onderuit tegen de hoeken; wrijving W naar achter (−x), aangrijpend in het rechtercontact
+    { const q = P(P1, 0, -L(o.R1)); kracht(q, P1, 'R1', 'R', '1', q.x + 7, q.y + 6, KR1); }
+    if (o.R2 > 0.5) { const q = P(P2, 0, -L(o.R2)); kracht(q, P2, 'R2', 'R', '2', q.x - 30, q.y + 6, KR2); }
+    else TM1.formule(ctx, '$R_2 = 0$', P2.x - 14, P2.y + 16, { align: 'right', color: KR2, size: 13 });
+    { const q = P(P1, L(o.W), 0); kracht(q, P1, 'W', 'W', '', q.x - 4, q.y + 20, KW); }
+  }
+  // θ tussen G en −y
+  { const r = 0.75 * LG, q = P(C2, 0, -0.95 * LG); lijn(ctx, C2, q, '#9aa1aa', 1, [4, 3]);
+    ctx.save(); ctx.strokeStyle = mat; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(C2.x, C2.y, r, Math.PI / 2, Math.PI / 2 - TH, true); ctx.stroke(); ctx.restore();
+    label(ctx, 'θ', '', C2.x - 13, C2.y + r - 2, mat, { vec: false, size: 13 }); }
+  // versnellingen: a_C = −a_p e_x, links van de kast; α = 0
+  const glA = stap === 3 ? Math.max(VB.gloed('grootte'), VB.gloed('richting')) : 0;
+  { const la = Math.min(0.9, 0.25 + 0.35 * a) * S2, b0 = P(Q(-B / 2, 0.15), -16, 0), b1 = P(b0, -la, 0);
+    if (glA) arrow(ctx, b0.x, b0.y, b1.x, b1.y, GLOED + (0.35 + 0.5 * glA) + ')', { w: 14, head: 22 });
+    TM1.dubbelPijl(ctx, b0.x, b0.y, b1.x, b1.y, KA, 2); label(ctx, 'a', 'C', (b0.x + b1.x) / 2 - 8, b1.y - 10, KA, { size: 15 }); }
+  { const glR = stap === 3 ? VB.gloed('rotatie') : 0, p = P(T2, -80, -14);
+    if (glR) { ctx.save(); ctx.fillStyle = GLOED + (0.2 + 0.4 * glR) + ')'; ctx.fillRect(p.x - 4, p.y - 16, 58, 22); ctx.restore(); }
+    TM1.formule(ctx, '$\\vec{\\alpha} = \\vec{0}$', p.x, p.y, { color: KA, size: 13 }); }
+  if (stap === 3 && licht) {
+    const b = BEW.find(x => x.id === licht.b);
+    if (b && !b.verh) TM1.formule(ctx, b.uit, W / 2, Hall - 14, { align: 'center', color: '#2f7d3a', size: 12 });
+  }
+  assenWeg(ctx, W - 54, Hall - 44);
+}
+
+// ---------- loep op de gekozen verbinding (stap 3): kort, doorgesneden stukje kast op een stukje laadvloer ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, Hh = LP.h; ctx.clearRect(0, 0, W, Hh);
+  if (stap !== 3) return;
+  const isL = gekozen === 'L', d = isL ? 1 : -1;   // d: zin naar het midden van de kast
+  const s = Math.min(W / 2.2, (Hh - 40) / 0.95), O = { x: W * 0.5 - d * 0.25 * s, y: Hh - 30 };   // O: contactpunt (lijncontact)
+  const b = anim ? anim.b : null, u = anim ? Math.min(anim.t / anim.T, 1) : 0, sn = Math.sin(2 * Math.PI * u), tril = anim ? Math.sin(anim.t * 40) : 0;
+  let off = { x: 0, y: 0 }, rot = 0;
+  if (b) {
+    if (b.id[0] === 'y') off = { x: 0, y: sn > 0 ? -0.12 * sn * s : (tril * 0.008 - 0.006 * sn) * s };    // omhoog mogelijk, omlaag verhinderd (schudt)
+    else if (b.id === 'xL') off = { x: 0.16 * sn * s, y: 0 };                                               // glijdt vrij heen en weer
+    else if (b.id === 'xR') off = { x: tril * 0.008 * s, y: 0 };                                             // verhinderd door de wrijving (schudt)
+    else rot = 0.16 * sn;                                                                                     // rotatie rond het contact, in beide zinnen
+  }
+  // laadvloer (vast), met arcering
+  ctx.save(); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(W * 0.06, O.y); ctx.lineTo(W * 0.94, O.y); ctx.stroke();
+  ctx.strokeStyle = '#9aa1aa'; ctx.lineWidth = 1; for (let x = W * 0.06 + 6; x < W * 0.94; x += 9) { ctx.beginPath(); ctx.moveTo(x, O.y); ctx.lineTo(x - 7, O.y + 7); ctx.stroke(); }
+  ctx.restore();
+  // kort stukje kast rond de hoek: een smalle lat onderaan (het lijncontact), de rest van de kast net boven de vloer; doorgesneden (zigzag)
+  ctx.save(); ctx.translate(O.x + off.x, O.y + off.y); ctx.rotate(rot);
+  const wS = 0.5 * s, hS = 0.62 * s, lat = 0.05 * s;
+  ctx.fillStyle = '#7a5a33'; ctx.fillRect(Math.min(0, d * 0.09 * s), -lat, 0.09 * s, lat);
+  ctx.fillStyle = '#e2c69b'; ctx.strokeStyle = '#7a5a33'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(d * wS, -lat); ctx.lineTo(0, -lat); ctx.lineTo(0, -hS); ctx.stroke();
+  ctx.fillRect(Math.min(0, d * wS), -hS, wS, hS - lat);
+  ctx.beginPath(); ctx.moveTo(d * wS, -lat); ctx.lineTo(0, -lat); ctx.lineTo(0, -hS); ctx.stroke();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.lineJoin = 'miter';
+  ctx.beginPath(); for (let i = 0; i <= 8; i++) { const y = -lat - i * (hS - lat) / 8, x = d * wS + (i % 2 ? 5 : -5); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();   // snede: binnenkant
+  ctx.beginPath(); for (let i = 0; i <= 8; i++) { const x = d * i * wS / 8, y = -hS + (i % 2 ? 5 : -5); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();   // snede: bovenaan
+  ctx.restore();
+  stip(ctx, O, 3); ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'center';
+  ctx.fillText(isL ? 'linkercontact (achteraan): wrijvingsloos' : `rechtercontact (vooraan): met wrijving, μ = ${D(MU)}`, W / 2, Hh - 8); ctx.restore();
+  // assen langs de laadvloer (lokaal: de laadvloer horizontaal getekend)
+  { const x = isL ? 18 : W - 58, y = Hh - 50; arrow(ctx, x, y, x + 24, y, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'x', '', x + 28, y + 5, '#6b737d', { vec: false, size: 13 });
+    arrow(ctx, x, y, x, y - 24, '#6b737d', { w: 1.3, head: 7 }); label(ctx, 'y', '', x - 13, y - 20, '#6b737d', { vec: false, size: 13 }); }
+  if (b) {
+    const kl = b.verh ? '#c0392b' : '#2f7d3a', xa = O.x - d * 0.16 * s;
+    if (b.id[0] === 'y') { arrow(ctx, xa, O.y - 0.42 * s, xa, O.y - 0.16 * s, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, xa - d * 0.12 * s, O.y - 0.16 * s, xa - d * 0.12 * s, O.y - 0.42 * s, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
+    else if (b.id[0] === 'x') { const y = O.y - 0.75 * s; for (const z of [-1, 1]) arrow(ctx, O.x + d * 0.25 * s, y, O.x + d * 0.25 * s + z * 0.24 * s, y, kl, { w: 2.2, dash: [5, 3], head: 10 }); }
+    else { const a0 = d > 0 ? -Math.PI / 2 - 0.15 : -Math.PI / 2 + 0.15; for (const z of [-1, 1]) TM1.boogPijl(ctx, O.x, O.y, 0.78 * s, a0, a0 + z * 0.45, kl, { w: 2.2 }); }
+    ctx.save(); ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center';
+    if (ctx.measureText(b.zin).width < W - 12) ctx.fillText(b.zin, W / 2, 16); else b.zin.split(' · ').forEach((r, i) => ctx.fillText(r, W / 2, 16 + 15 * i));
+    ctx.restore();
+  }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap < 3) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 3 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const r2nul = stap === 6 || kantelt();
+  const delen = [`${kl(KR1, '\\vec R_1')} = ${kl(KR1, `\\begin{Bmatrix}0\\\\ ${mk('yR', 'R_1')}\\end{Bmatrix}`)}`,
+    `${kl(KW, '\\vec W')} = ${kl(KW, `\\begin{Bmatrix}${mk('xR', '-W')}\\\\ 0\\end{Bmatrix}`)}`,
+    r2nul ? `${kl(KR2, '\\vec R_2')} = \\vec 0` : `${kl(KR2, '\\vec R_2')} = ${kl(KR2, `\\begin{Bmatrix}${mk('xL', '0')}\\\\ ${mk('yL', 'R_2')}\\end{Bmatrix}`)}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}G\\sin\\theta\\\\ -G\\cos\\theta\\end{Bmatrix}')}`,
+    `${kl(KA, '\\vec a_C')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('grootte', '-a_p')}\\\\ ${VB.mk('richting', '0')}\\end{Bmatrix}`)}`,
+    VB.mk('rotatie', `${kl(KA, '\\vec\\alpha')} = \\vec 0`)];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- rechterkaart: inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Beweging pick-up', 'Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen (vraag 2)', 'Kantelen dreigt (vraag 3)', 'Interpretatie en controle'];
+// ---------- blok "versnelling" (stap 3): de kast beweegt mee met de remmende pick-up (aanname: schuift niet, kantelt niet) ----------
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: de kast beweegt mee met de remmende pick-up', soort: 'recht', grootte: 'af', hoek: TH, kleur: KA, hoogte: 190,
+  intro: 'Aanname (te controleren in stap 5 en 6): de kast schuift niet en kantelt niet.',
+  lichaam: { naam: 'kast', punt: 'C', geenRotatie: true, aSub: true,
+    tekenRecht: (ctx, q, alfa, ang) => { ctx.save(); ctx.globalAlpha = alfa; ctx.translate(q.x, q.y); ctx.rotate(ang); ctx.fillStyle = '#e2c69b'; ctx.strokeStyle = '#7a5a33'; ctx.lineWidth = 1.3; ctx.fillRect(-6, -20, 12, 40); ctx.strokeRect(-6, -20, 12, 40); ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); },
+    rij: { uit: `blijft 0: de kast kantelt niet (aanname) → <span style="color:${KA}"><i>α</i> = 0</span>`, kop: 'de kast kantelt niet  →  $\\omega = 0$ en $\\alpha = 0$' } },
+  rijen: { grootte: { uit: `neemt af: de pick-up remt en de kast schuift niet (aanname) → <span style="color:${KA}"><i>a</i><sub>C</sub> = <i>a</i><sub>p</sub>, tegen de rijrichting in</span>`, kop: 'de grootte van $v_C$ neemt af  →  $a_C$ tegen $v_C$ in' },
+           richting: { uit: `blijft evenwijdig met de weg (rechte baan) → <span style="color:${KA}"><i>a<sub>n</sub></i> = 0</span>`, kop: 'de richting van $v_C$ blijft gelijk  →  $a_n = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 3) { $('proef').innerHTML = ''; return; }
+  $('proef').innerHTML = BEW.filter(b => b.p === gekozen).map(b => {
+    const kr = b.kr ? b.kr.split(', ').map(s => `<span class="i">${s.replace(/_(\w+)/, '</span><sub>$1</sub><span>')}</span>`).join(', ') : '';
+    const kk = b.kr === 'W' ? KW : b.kr === 'R_2' ? KR2 : KR1;
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${kk}">${kr}</span>${b.noot ? ` <span class="noot">(${b.noot})</span>` : ''}`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const b = BEW.find(x => x.id === k.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: 2.6 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+function res7() {
+  if (aS > AMAX + 1e-9) return `Met <i>a<sub>p</sub></i> = ${D(aS)} m/s² &gt; <i>a</i><sub>max</sub> = ${D(AMAX)} m/s² zou <i>R</i><sub>2</sub> = ${D(opl(aS).R2)} N &lt; 0 moeten zijn: dat kan niet, <b style="color:#c0392b">de kast kantelt</b>.`;
+  const o = opl(aS);
+  return `Met <i>a<sub>p</sub></i> = ${D(aS)} m/s²: <i>R</i><sub>1</sub> = ${D(o.R1)} N, <i>R</i><sub>2</sub> = ${D(o.R2)} N, <i>W</i> = ${D(o.W)} N. De kast kantelt niet (<i>R</i><sub>2</sub> ≥ 0) en schuift niet (<i>W</i> ≤ <i>μR</i><sub>1</sub> = ${D(MU * o.R1)} N); ze zou beginnen schuiven als <i>μ</i> &lt; <i>W</i>/<i>R</i><sub>1</sub> = ${D(o.mu)}.`;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 3 ? '' : 'none';
+  $('rtitel').textContent = stap === 3 ? (gekozen === 'L' ? 'Verbinding links: lijncontact zonder wrijving' : 'Verbinding rechts: lijncontact met wrijving') : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v_ = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const R1v = kl(KR1, '\\vec R_1'), R2v = kl(KR2, '\\vec R_2'), Wv = kl(KW, '\\vec W'), Gv = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha');
+  const R1 = kl(KR1, 'R_1'), R2 = kl(KR2, 'R_2'), Ws = kl(KW, 'W'), Gs = kl(KG, 'G'), ap = kl(KA, 'a_p');
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)';
+  const N = '\\ \\mathrm N', MS = '\\ \\mathrm{m/s}', MS2 = '\\ \\mathrm{m/s^2}', m_ = '\\ \\mathrm m';
+  const o2 = opl(AV), o3 = opl(AMAX);
+  let h = '';
+  if (stap === 1) h = `<p>Eerst enkel de <b>beweging</b> (kinematica) van de pick-up en de vrachtwagen, langs de <i>x</i>-as evenwijdig met de weg.</p>
+      <h4>Modelleren</h4>
+      <ul><li><i>t</i> = 0 s: begin van het remmen; <i>t</i> = <i>t</i><sub>1</sub>: einde van het remmen.</li>
+        <li>Referentie: ${tx('x_p(0) = 0\\ \\mathrm m')} (voorkant pick-up); de achterkant van de vrachtwagen ligt dan op ${tx('x_{v0} = 100\\ \\mathrm m')}.</li>
+        <li>Vrachtwagen: constante snelheid. Pick-up: constante versnelling ${tx(`\\vec a_p = -${ap}\\,\\vec e_x`)} (remt).</li></ul>
+      ${v_(`x_v(t) = x_{v0} + v_v\\,t, \\qquad v_v = 70.0\\ \\mathrm{km/h} = ${D(VV)}${MS}`)}
+      ${v_(`x_p(t) = v_{p0}\\,t - \\frac{${ap}\\,t^2}{2}, \\qquad v_p(t) = v_{p0} - ${ap}\\,t, \\qquad v_{p0} = 100\\ \\mathrm{km/h} = ${D(V0)}${MS}`)}
+      <h4>Voorwaarden op <i>t</i> = <i>t</i><sub>1</sub></h4>
+      ${v_(`x_v(t_1) - x_p(t_1) = 40.0${m_}\\quad (1), \\qquad v_p(t_1) = v_{p1} = 70.0\\ \\mathrm{km/h} = ${D(V1)}${MS}\\quad (2)`)}
+      <p><b>Boekhouding:</b> twee vergelijkingen (1) en (2), twee onbekenden ${tx(ap)} en ${tx('t_1')}.</p>
+      <h4>Oplossen</h4>
+      <p>(2) geeft ${tx(`${ap}\\,t_1 = v_{p0} - v_{p1}`)}. Ingevuld in (1):</p>
+      ${v_(`x_{v0} + v_v\\,t_1 - v_{p0}\\,t_1 + (v_{p0} - v_{p1})\\frac{t_1}{2} = 40.0${m_}`)}
+      ${v_(`\\begin{aligned} t_1 &= \\frac{x_{v0} - 40.0${m_}}{\\frac{v_{p0} + v_{p1}}{2} - v_v} = \\frac{100${m_} - 40.0${m_}}{\\frac{${D(V0)}${MS} + ${D(V1)}${MS}}{2} - ${D(VV)}${MS}} = ${D(T1)}\\ \\mathrm s \\end{aligned}`)}
+      <div class="kader">${v_(`\\begin{aligned} ${ap} &= \\frac{v_{p0} - v_{p1}}{t_1} = ${D(AK)}${MS2}, \\qquad \\vec a_p = \\begin{Bmatrix}-${D(AK)}\\\\ 0\\end{Bmatrix}${MS2} \\\\ \\Delta x_p &= x_p(t_1) - 0${m_} = v_{p0}\\,t_1 - \\frac{${ap}\\,t_1^2}{2} = ${D(XREM)}${m_} \\end{aligned}`)}</div>
+      <ul><li>${tx('\\frac{v_{p0} + v_{p1}}{2}')} is de gemiddelde snelheid van de pick-up tijdens het remmen.</li>
+        <li>De remafstand (${D(XREM)} m) is de afgelegde weg van de pick-up tijdens het remmen.</li>
+        <li>De grafiek onder de figuur toont ${tx('x_p(t)')} en ${tx('x_v(t)')}; op ${tx('t_1')} is het verschil 40.0 m.</li></ul>`;
+  else if (stap === 2) h = `<p>Vanaf hier volgt een <b>dynamische analyse van de kast</b> (vragen 2 en 3).</p>
+      <ul><li>We maken de <b>kast</b> vrij van de laadbak, door de twee lijncontacten met de laadvloer te verbreken: het <b>linkercontact</b> (achteraan, wrijvingsloos) en het <b>rechtercontact</b> (vooraan, met wrijving, <i>μ</i> = ${D(MU)}). De krachten van de laadvloer op de kast worden zo externe krachten.</li>
+        <li>We werken in 2D, in het zijaanzicht: een lijncontact (loodrecht op de figuur) is daar een punt, in een onderhoek van de kast.</li>
+        <li>Het lichaam: <i>m</i> = ${D(M)} kg, <i>b</i> = ${D(B)} m, <i>h</i> = ${D(H)} m, massacentrum C in het midden.</li>
+        <li>Assen langs de weg: <i>x</i> evenwijdig met de weg (rijrichting), <i>y</i> loodrecht op de weg. Hellingshoek ${tx(`\\theta = \\operatorname{atan}(0.100) = ${D(TH * 180 / Math.PI)}^\\circ`)}.</li></ul>
+      <p class="noot">De situatie toont nu de vertraging van vraag 2, <i>a<sub>p</sub></i> = ${D(AV)} m/s². Ga daarna naar stap 3 om de kast vrij te maken.</p>`;
+  else if (stap === 3) h = '';
+  else if (stap === 4) h = `<p>Uit stap 3: de kast <b>schuift niet en kantelt niet</b> (aanname). Ze beweegt mee met de pick-up: ${tx(`${A_} = -${ap}\\,\\vec e_x`)} en ${tx(`${AL} = \\vec 0`)}.</p>
+      <h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v_(`${R1v} + ${R2v} + ${Wv} + ${Gv} = m${A_}`)}
+      ${v_(`${kl(KR1, '\\begin{Bmatrix}0\\\\ R_1\\end{Bmatrix}')} + ${kl(KR2, '\\begin{Bmatrix}0\\\\ R_2\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}G\\sin\\theta\\\\ -G\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}-a_p\\\\ 0\\end{Bmatrix}')}${TXY}`)}
+      <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het massacentrum C)</h4>
+      ${v_(`\\vec r_{1/C}\\times\\big(${R1v} + ${Wv}\\big) + \\vec r_{2/C}\\times ${R2v} = I_C\\,${AL} = \\vec 0`)}
+      ${v_(`\\frac{b}{2}\\,${R1} - \\frac{h}{2}\\,${Ws} - \\frac{b}{2}\\,${R2} = 0\\quad (R_z)`)}
+      <ul class="noot"><li>Met ${tx('\\vec r_{1/C} = \\{b/2,\\ -h/2\\}')} (rechtercontact) en ${tx('\\vec r_{2/C} = \\{-b/2,\\ -h/2\\}')} (linkercontact).</li>
+        <li>Rond het <b>massacentrum</b>: het gewicht grijpt aan in C en levert geen moment. Met ${tx(`${AL} = \\vec 0`)} is ${tx('I_C')} niet nodig.</li></ul>
+      <h4>Bijkomende gegevens</h4>
+      <ul><li>${tx(`${Gs} = mg = ${D(M)}\\ \\mathrm{kg}\\cdot 10.0${MS2} = ${D(GW)}${N}`)}; vraag 2: ${tx(`${ap} = ${D(AV)}${MS2}`)}.</li></ul>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${tx(R1)}, ${tx(R2)} en ${tx(Ws)}.<br><b>Vergelijkingen</b> (drie): ${Tx}, ${Ty} en ${Rz}.</p>
+      <p><b>Voorwaarden</b> (de aanname controleren): ${tx(`${R2} \\ge 0`)} (kantelt niet) en ${tx(`${Ws} \\le \\mu\\,${R1}`)} (schuift niet).</p>`;
+  else if (stap === 5) h = `<p>Vraag 2: ${tx(`${ap} = ${D(AV)}${MS2}`)}.</p>
+      <h4>${Tx}: de wrijvingskracht</h4>
+      ${v_(`${Ws} = m\\,${ap} + ${Gs}\\sin\\theta = ${D(M)}\\ \\mathrm{kg}\\cdot ${D(AV)}${MS2} + ${D(GW)}${N}\\cdot ${D(sT)} = ${D(M * AV)}${N} + ${D(GW * sT)}${N} = ${D(o2.W)}${N}`)}
+      <h4>${Ty}</h4>${v_(`${R2} = ${Gs}\\cos\\theta - ${R1}`)}
+      <h4>${Rz}, met ${Ty} ingevuld</h4>
+      ${v_(`\\frac{b}{2}\\,${R1} - \\frac{h}{2}\\,${Ws} - \\frac{b}{2}\\big(${Gs}\\cos\\theta - ${R1}\\big) = 0`)}
+      ${v_(`\\begin{aligned} ${R1} &= \\frac{${Ws}\\,h + ${Gs}\\cos\\theta\\;b}{2b} \\\\ &= \\frac{${D(o2.W)}${N}\\cdot ${D(H)}${m_} + ${D(GW * cT)}${N}\\cdot ${D(B)}${m_}}{2\\cdot ${D(B)}${m_}} = ${D(o2.R1)}${N} \\end{aligned}`)}
+      <h4>Terug in ${Ty}</h4>${v_(`${R2} = ${D(GW * cT)}${N} - ${D(o2.R1)}${N} = ${D(o2.R2)}${N}`)}
+      <div class="kader">${v_(`${R1v} = \\begin{Bmatrix}0\\\\ ${D(o2.R1)}\\end{Bmatrix}${N}, \\quad ${R2v} = \\begin{Bmatrix}0\\\\ ${D(o2.R2)}\\end{Bmatrix}${N}, \\quad ${Wv} = \\begin{Bmatrix}-${D(o2.W)}\\\\ 0\\end{Bmatrix}${N}`)}</div>
+      <h4>Aanname controleren</h4>
+      <ul><li><b>Kantelt niet</b>: ${tx(`${R2} = ${D(o2.R2)}${N} \\ge 0`)} ✓</li>
+        <li><b>Schuift niet</b>: ${tx(`${Ws} = ${D(o2.W)}${N} \\le \\mu\\,${R1} = ${D(MU)}\\cdot ${D(o2.R1)}${N} = ${D(MU * o2.R1)}${N}`)} ✓</li></ul>
+      <div class="kader"><p style="margin:2px 0">De kast zou wel <b>beginnen schuiven</b> als</p>${v_(`\\mu < \\frac{${Ws}}{${R1}} = \\frac{${D(o2.W)}${N}}{${D(o2.R1)}${N}} = ${D(o2.mu)}`)}</div>
+      <h4>Wat als de kast wel schuift?</h4>
+      <p class="noot">Kies bij de animatie <i>μ</i> = ${D(MU_S)} &lt; ${D(o2.mu)} en speel af.</p>
+      <ul><li>De wrijving kan hoogstens ${tx(`\\mu\\,${R1}`)} leveren: te weinig om de kast even sterk te laten vertragen als de pick-up.</li>
+        <li>Tijdens het schuiven (zelfde <i>μ</i>, ${tx(`${AL} = \\vec 0`)}): ${tx(`${Ws} = \\mu\\,${R1}`)}, en ${Rz} geeft ${tx(`${R1} = \\frac{b\\,${Gs}\\cos\\theta}{2b - \\mu h} = ${D(R1S)}${N}`)}, ${tx(`${Ws} = ${D(WS)}${N}`)}.</li>
+        <li>${Tx}: ${tx(`a_{Cx} = \\frac{${Gs}\\sin\\theta - ${Ws}}{m} = \\frac{${D(GW * sT)}${N} - ${D(WS)}${N}}{${D(M)}\\ \\mathrm{kg}} = ${D(AKS)}${MS2}`)}: de kast vertraagt bijna niet.</li>
+        <li>Ten opzichte van de laadbak versnelt de kast dus naar voor, met ${tx(`${D(AV)}${MS2} - ${D(-AKS)}${MS2} = ${D(AV + AKS)}${MS2}`)}, tot ze tegen de cabine botst.</li></ul>`;
+  else if (stap === 6) h = `<p>Vraag 3: bij de <b>maximale vertraging</b> staat de kast op het punt te kantelen rond het rechtercontact. Het linkercontact komt net los: ${tx(`${R2} = 0`)}.</p>
+      <ul><li>Nog steeds (net niet gekanteld en niet geschoven): ${tx(`${A_} = -${ap}\\,\\vec e_x`)} en ${tx(`${AL} = \\vec 0`)}.</li>
+        <li>Dezelfde vergelijkingen ${Tx}, ${Ty}, ${Rz}, met ${tx(`${R2} = 0`)}.</li>
+        <li><b>Boekhouding</b>: onbekenden ${tx(R1)}, ${tx(Ws)} en ${tx(ap)} (drie); vergelijkingen ${Tx}, ${Ty}, ${Rz} (drie).</li></ul>
+      <h4>${Ty}</h4>${v_(`${R1} = ${Gs}\\cos\\theta = ${D(GW)}${N}\\cdot ${D(cT)} = ${D(o3.R1)}${N}`)}
+      <h4>${Rz}</h4>${v_(`\\frac{b}{2}\\,${R1} - \\frac{h}{2}\\,${Ws} = 0 \\;\\Rightarrow\\; ${Ws} = ${R1}\\,\\frac{b}{h} = ${D(o3.R1)}${N}\\cdot\\frac{${D(B)}${m_}}{${D(H)}${m_}} = ${D(o3.W)}${N}`)}
+      <h4>${Tx}</h4>${v_(`-${Ws} + ${Gs}\\sin\\theta = -m\\,${ap} \\;\\Rightarrow\\; ${ap} = \\frac{${Ws} - ${Gs}\\sin\\theta}{m} = \\frac{${D(o3.W)}${N} - ${D(GW * sT)}${N}}{${D(M)}\\ \\mathrm{kg}} = ${D(AMAX)}${MS2}`)}
+      <div class="kader">${v_(`a_{p,\\max} = g\\Big(\\frac{b}{h}\\cos\\theta - \\sin\\theta\\Big) = ${D(AMAX)}${MS2}`)}</div>
+      <h4>Aanname controleren</h4>
+      <ul><li><b>Schuift niet</b>: ${tx(`${Ws} = ${D(o3.W)}${N} \\le \\mu\\,${R1} = ${D(MU)}\\cdot ${D(o3.R1)}${N} = ${D(MU * o3.R1)}${N}`)} ✓</li></ul>
+      <div class="kader"><p style="margin:2px 0">De kast zou wel <b>beginnen schuiven</b> (vóór ze kantelt) als</p>${v_(`\\mu < \\frac{${Ws}}{${R1}} = \\frac{b}{h} = \\frac{${D(B)}${m_}}{${D(H)}${m_}} = ${D(B / H)}`)}</div>
+      <h4>Wat als de pick-up harder remt?</h4>
+      <p class="noot">Kies bij de animatie <i>a<sub>p</sub></i> = ${D(A_K)} m/s² &gt; <i>a</i><sub>max</sub> en speel af.</p>
+      <ul><li>Met de formules van stap 5 zou ${tx(`${R2} = ${D(opl(A_K).R2)}${N} < 0`)} moeten zijn: het linkercontact kan niet trekken.</li>
+        <li>Het linkercontact komt los en de kast kantelt rond het rechtercontact naar voor (${tx(`${AL} \\neq \\vec 0`)}), tot ze tegen de cabine leunt.</li>
+        <li>Na het remmen (${tx(`${ap} = 0`)}) zou een licht gekantelde kast terugvallen; hier leunt ze dan al tegen de cabine.</li></ul>`;
+  else h = `<p>Uit stap 5, voor een willekeurige vertraging ${tx(ap)} (zolang de kast niet kantelt en niet schuift):</p>
+      ${v_(`${Ws} = m\\,${ap} + ${Gs}\\sin\\theta, \\qquad ${R1} = \\frac{${Ws}\\,h + ${Gs}\\cos\\theta\\;b}{2b}, \\qquad ${R2} = ${Gs}\\cos\\theta - ${R1}`)}
+      <p style="margin-top:10px"><b>Krachten op de kast in functie van de vertraging <i>a<sub>p</sub></i></b> (het bolletje is de gekozen <i>a<sub>p</sub></i>; voorbij <i>a</i><sub>max</sub> kantelt de kast)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Vertraging <span class="i">a<sub>p</sub></span> <button id="areset" title="terug naar ${D(AV)} m/s²" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ ${D(AV)} m/s²</button></span><b id="aval">${D(aS)} m/s²</b></div><input type="range" id="asl" min="0" max="2.5" step="0.01" value="${aS}"></div>
+      <p id="res7">${res7()}</p>
+      <p>We evalueren de oplossingen met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p>${tx('g\\big(\\frac{b}{h}\\cos\\theta - \\sin\\theta\\big)')}: <i>b</i>/<i>h</i> en de goniometrische functies zijn dimensieloos, dus de eenheid is die van <i>g</i>, m/s². In ${tx(`${R1} = \\frac{${Ws}\\,h + ${Gs}\\cos\\theta\\;b}{2b}`)}: N·m / m = N.</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <ul class="fa"><li><i>W</i> = ${D(o2.W)} N &gt; 0: de wrijving wijst naar achter (−<i>x</i>). Bij het remmen wil de kast naar voor schuiven, de wrijving houdt haar tegen.</li>
+          <li><i>R</i><sub>1</sub> &gt; <i>R</i><sub>2</sub>: het voorste contact draagt het meest, want de kast wordt bij het remmen naar voor gekanteld.</li></ul></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <ul class="fa"><li><i>R</i><sub>1</sub> + <i>R</i><sub>2</sub> = ${D(o2.R1 + o2.R2)} N, net iets minder dan het gewicht (${D(GW)} N): de normaalkrachten dragen de component <i>G</i> cos <i>θ</i>.</li>
+          <li><i>a</i><sub>max</sub> = ${D(AMAX)} m/s² is een kleine vertraging (ongeveer ${D(AMAX / g)} <i>g</i>): een hoge, smalle kast kantelt makkelijk.</li></ul></div>
+      <div class="eval"><span class="evaltag">oplossing invullen</span>
+        <p>In ${Rz} met de resultaten van vraag 2: ${tx(`\\frac{b}{2}\\,${R1} - \\frac{h}{2}\\,${Ws} - \\frac{b}{2}\\,${R2} = ${D(B / 2 * o2.R1)}\\ \\mathrm{N\\,m} - ${D(H / 2 * o2.W)}\\ \\mathrm{N\\,m} - ${D(B / 2 * o2.R2)}\\ \\mathrm{N\\,m} = ${Math.abs(B / 2 * o2.R1 - H / 2 * o2.W - B / 2 * o2.R2) < 1e-9 ? '0' : D(B / 2 * o2.R1 - H / 2 * o2.W - B / 2 * o2.R2)}\\ \\mathrm{N\\,m}`)} ✓</p></div>
+      <div class="eval"><span class="evaltag">deelvragen vergelijken</span>
+        <ul class="fa"><li>Van vraag 2 (${D(AV)} m/s²) naar vraag 3 (${D(AMAX)} m/s²): <i>R</i><sub>1</sub> stijgt van ${D(o2.R1)} N naar ${D(o3.R1)} N, <i>R</i><sub>2</sub> daalt van ${D(o2.R2)} N naar 0, <i>W</i> stijgt van ${D(o2.W)} N naar ${D(o3.W)} N.</li>
+          <li>Vraag 1: de pick-up remt met ${D(AK)} m/s² &lt; ${D(AMAX)} m/s², dus tijdens dat remmen kantelt de kast niet.</li></ul></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de vertraging met de schuifknop onder de grafiek.</p>
+        <ul class="fa"><li><b><i>a<sub>p</sub></i> groter</b>: <i>W</i> en <i>R</i><sub>1</sub> groter, <i>R</i><sub>2</sub> kleiner (lineair), tot <i>R</i><sub>2</sub> = 0 bij <i>a</i><sub>max</sub>.</li>
+          <li><b><i>b</i>/<i>h</i> groter</b> (bredere of lagere kast): <i>a</i><sub>max</sub> groter, de kast kantelt minder snel.</li>
+          <li><b><i>θ</i> groter</b> (steilere helling): <i>a</i><sub>max</sub> kleiner, want de component <i>G</i> sin <i>θ</i> duwt de kast mee naar voor.</li>
+          <li><b><i>m</i> groter</b>: <i>a</i><sub>max</sub> en de grens <i>μ</i> = <i>b</i>/<i>h</i> veranderen niet (<i>m</i> valt weg); de krachten zijn evenredig met <i>m</i>.</li></ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <ul class="fa"><li><b><i>a<sub>p</sub></i> → 0</b> (de pick-up rijdt aan constante snelheid): <i>W</i> = <i>G</i> sin <i>θ</i> = ${D(opl(0).W)} N, de wrijving houdt de kast op de helling; <i>R</i><sub>1</sub> = ${D(opl(0).R1)} N, <i>R</i><sub>2</sub> = ${D(opl(0).R2)} N.</li>
+          <li><b><i>a<sub>p</sub></i> → 0 en <i>θ</i> → 0</b> (stilstaand op een horizontale weg): <i>W</i> = 0 en <i>R</i><sub>1</sub> = <i>R</i><sub>2</sub> = <i>G</i>/2 = ${D(GW / 2)} N, zoals in de statica. ✓</li></ul></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((o, j) => { o.classList.toggle('open', j === openEval); o.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // schuifknop onder de grafiek: ook de animatie en het VLD volgen
+  const s = $('asl'); if (s) s.oninput = e => { aS = +e.target.value; t = 0; zetTijd(); $('aval').textContent = `${D(aS)} m/s²`; $('res7').innerHTML = res7(); drawScene(); vldFormules(); tekenInt(); };
+  if ($('areset')) $('areset').onclick = () => { s.value = AV; s.oninput({ target: s }); };
+  tekenInt();
+}
+// grafiek in de interpretatie: R1, R2 en W in functie van de vertraging (tot a_max)
+function tekenInt() {
+  if (stap !== 7) return;
+  const tot = f => a => (a <= AMAX ? f(opl(a)) : NaN);
+  TM1.grafiekIn($('gint'), [0, 2.5], [0, 320], '$a_p$ [m/s²]', 'kracht [N]', [
+    { f: tot(o => o.R1), kleur: KR1, naam: 'R₁' }, { f: tot(o => o.R2), kleur: KR2, naam: 'R₂' }, { f: tot(o => o.W), kleur: KW, naam: 'W' }], aS);
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; scen = 'opgave'; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 7) aS = AV; t = 0; zetTijd(); render(); });
+}
+// keuze van het scenario voor de animatie (stap 5: schuift de kast?, stap 6: kantelt de kast?)
+function scenKnoppen() {
+  const el = $('scen'), opties = stap === 5 ? [['opgave', `μ = ${D(MU)} (opgave)`], ['schuift', `μ = ${D(MU_S)}: de kast schuift`]]
+    : stap === 6 ? [['opgave', `a<sub>p</sub> = a<sub>max</sub> = ${D(AMAX)} m/s²`], ['kantelt', `a<sub>p</sub> = ${D(A_K)} m/s²: de kast kantelt`]] : [];
+  el.style.display = opties.length ? '' : 'none';
+  el.innerHTML = opties.length ? '<span style="color:var(--muted)">Animatie:</span>' + opties.map(([k, s]) => `<button data-k="${k}" class="${scen === k ? 'actief' : ''}" style="padding:4px 10px;font-size:12.5px">${s}</button>`).join('') : '';
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { scen = b.dataset.k; t = 0; zetTijd(); render(); if (!playing) playBtn.click(); });
+}
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+let SPLIT = 0.5;
+// bij de overgang naar stap 3 (vrijmaken): de animatie stopt in de bestudeerde stand (tijdens het remmen)
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0.4 * Tb(); zetTijd(); }
+function render() { if (stap === 3 && vorigeStap !== 3) naarBestudeerdeStand(); vorigeStap = stap; SPLIT = stap >= 3 ? 0.44 : 0.5; BALK = TM1.balkTussen(sc, SPLIT); stapKnoppen(); scenKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 3); }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { playing = !playing; if (playing && t >= Tanim()) t = 0; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; drawScene(); zetTijd(); };
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, Tanim()) / Tanim() * 1000); $('tijdval').textContent = `${D(Math.min(t, Tanim()))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * Tanim(); $('tijdval').textContent = `${D(t)} s`; drawScene(); };
+sc.c.addEventListener('click', e => {
+  if (!raak.length) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const q = raak.find(q => Math.hypot(q.x - x, q.y - y) < q.r * 1.3);
+  if (q && q.id !== gekozen) { gekozen = q.id; anim = null; licht = null; VB.reset(); render(); }   // verbinding per verbinding: klik op een loep
+});
+
+TM1.bijGrootte([sc, LP], render);
+TM1.lus(dt => {
+  if (playing) { t += dt * SNEL; if (t > Tanim()) { t = Tanim(); playBtn.click(); } zetTijd(); }
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>

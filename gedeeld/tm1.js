@@ -436,8 +436,9 @@
           const vAt = ph => -Math.sin(ph), xAt = ph => 0.8 * Math.cos(ph);
           standen = [0.6, 1.3, 2.0].map(ph => ({ s: xAt(ph), v: vAt(ph) })); const ph = 0.4 + 2 * Math.PI * u * (anim ? 1 : 0) + (anim ? 0 : 2.4); nu = { s: xAt(ph), v: vAt(ph), a: -xAt(ph) };
         } else {
-          const fv = s => 0.35 + 0.65 * (s + 0.8) / 1.6;   // versnellend: snelheid neemt toe in de zin van de beweging
-          standen = [-0.8, -0.45].map(s => ({ s, v: fv(s) })); const sN = -0.45 + 0.6 * u; nu = { s: sN, v: fv(sN), a: 1 };
+          // versnellend: snelheid neemt toe in de zin van de beweging; 'af' (vertragend): snelheid neemt af, a tegen de beweging in
+          const fv = gr === 'af' ? s => 1 - 0.5 * (s + 0.8) / 1.6 : s => 0.35 + 0.65 * (s + 0.8) / 1.6;
+          standen = [-0.8, -0.45].map(s => ({ s, v: fv(s) })); const sN = -0.45 + 0.6 * u; nu = { s: sN, v: fv(sN), a: gr === 'af' ? -1 : 1 };
         }
         const Lv = 0.22 * Ls, rr = 15;
         // star lichaam dat rolt (cfg.lichaam): een schijf met een merkstreep die meedraait (draaihoek = afgelegde weg / straal)
@@ -445,16 +446,18 @@
           ctx.beginPath(); ctx.arc(x, y, rr, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); const f = s * Ls / 2 / rr * (cfg.zin || 1);
           ctx.strokeStyle = '#1d3f5c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rr * Math.cos(f), y + rr * Math.sin(f)); ctx.stroke();
           ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); };
-        const lich = (q, s, alfa) => (LB ? schijf(q.x, q.y, s, alfa) : blokje(ctx, q.x, q.y, 0, alfa));
+        // LB.tekenRecht(ctx, q, alfa, hoek): eigen tekening van een lichaam dat zonder draaien meebeweegt (bv. een kast)
+        const lich = (q, s, alfa) => (LB ? (LB.tekenRecht ? LB.tekenRecht(ctx, q, alfa, ang) : schijf(q.x, q.y, s, alfa)) : blokje(ctx, q.x, q.y, 0, alfa));
         for (const st of standen) { const q = pos(st.s); lich(q, st.s, 0.25); snel(ctx, q.x, q.y, ux * Math.sign(st.v || 1), uy * Math.sign(st.v || 1), Lv * Math.abs(st.v), 0.35, false); }
         const q = pos(nu.s); lich(q, nu.s, 1); snel(ctx, q.x, q.y, ux * Math.sign(nu.v || 1), uy * Math.sign(nu.v || 1), Lv * Math.abs(nu.v), 1, true);
         if (LB) label(ctx, LB.punt, '', q.x - uy * 22 - 4, q.y + ux * 22 + 4, C.ink, { vec: false, size: 13 });
-        if (LB && (id === 'rotatie' || gezien.rotatie)) {   // hoekversnelling van het rollende lichaam (zin: cfg.zin, 1 = wijzerzin)
+        if (LB && LB.geenRotatie && (id === 'rotatie' || gezien.rotatie)) formule(ctx, '$\\omega = 0,\\ \\vec\\alpha = \\vec 0$', q.x + 26, q.y - 34, { color: KA, size: 12 });   // het lichaam draait niet
+        else if (LB && (id === 'rotatie' || gezien.rotatie)) {   // hoekversnelling van het rollende lichaam (zin: cfg.zin, 1 = wijzerzin)
           const z = cfg.zin || 1, a0 = -Math.PI / 2 - z * 0.9, e = boogPijl(ctx, q.x, q.y, rr + 9, a0, a0 + z * 1.6, KA, { dubbel: true, w: 1.8 });
           if (e) label(ctx, 'α', '', e.x + 6, e.y - 2, KA, { size: 14 });
         }
         if (toonT) { const s = Math.sign(nu.a) || 1, L = gr === 'trilling' ? 0.3 * Ls * Math.abs(nu.a) : 0.18 * Ls, b = LB ? { x: q.x, y: q.y } : { x: q.x - uy * 18, y: q.y + ux * 18 };   // star lichaam: vanuit het massacentrum
-          if (dubbel(ctx, b.x, b.y, b.x + s * ux * L, b.y + s * uy * L)) label(ctx, 'a', '', b.x + s * ux * (L + 8) - 2, b.y + s * uy * (L + 8) + 12, KA, { size: 14 }); }
+          if (dubbel(ctx, b.x, b.y, b.x + s * ux * L, b.y + s * uy * L)) label(ctx, 'a', LB && LB.aSub ? LB.punt : '', b.x + s * ux * (L + 8) - 2, b.y + s * uy * (L + 8) + 12, KA, { size: 14 }); }
         if (toonN) {   // star lichaam: aan de andere kant van de baan (boven de schijf staat de boog van α), en als vector
           if (LB) formule(ctx, '$\\vec{a}_n = \\vec{0}$', q.x - uy * 30 - 10, q.y + ux * 30 + 12, { color: KA, size: 12 });
           else formule(ctx, '$a_n = 0$', q.x + uy * 22 + 6, q.y - ux * 22 - 4, { color: KA, size: 12 });

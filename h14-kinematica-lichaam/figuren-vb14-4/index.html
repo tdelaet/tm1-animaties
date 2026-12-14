@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Figuren Vb. 14.4 – Ronddraaiende cilinder (oefenzitting)</title>
+<style>
+  body{font-family:Inter,system-ui,sans-serif;background:#eee;margin:16px;color:#1c2430}
+  h1{font-size:18px;margin:0 0 4px} p.uitleg{font-size:13px;color:#555;margin:0 0 12px}
+  figure{background:#fff;display:inline-block;margin:8px;padding:10px;vertical-align:top}
+  figure .svg{width:520px} figure.klein .svg{width:340px}
+  figure .svg svg{width:100%;height:auto;display:block}
+  figcaption{font-size:13px;color:#555;margin-top:6px}
+  figcaption a{margin-right:10px}
+</style>
+</head>
+<body>
+<h1>Figuren bij Vb. 14.4 — Ronddraaiende cilinder</h1>
+<p class="uitleg">Voor de oefenzitting: 3D-aanzicht (zoals in het handboek: <i>x</i> naar de kijker, <i>y</i> naar rechts, <i>z</i> omhoog) en een doorsnede loodrecht op de as. Elke figuur is te downloaden als SVG of JPG.</p>
+<div id="figuren"></div>
+<script>
+(() => {
+// ---------- gegevens (zelfde als de animatie vb14-4) ----------
+const a2 = Math.SQRT1_2;
+const rC = [1, 1, 1], en = [0, a2, a2], et1 = [1, 0, 0], et2 = [0, a2, -a2];
+const R = 0.2, H = 0.2, LCIL = 0.6, W = Math.PI / 6, KV = 3, KA = 3.2;   // KV, KA: tekenschaal van v_P en a_P (a_P eindigt net voor de as)
+const KL = { v: '#1d6fd6', a: '#d9480f', r: '#2f7d3a', M: '#6741d9', ink: '#1c2430', e: '#4f5862', as: '#7a828c', cil: '#5b6168' };
+const FONT = 'Cambria Math, Cambria, Times New Roman, serif';
+const add = (...v) => v.reduce((s, q) => s.map((x, i) => x + q[i]), [0, 0, 0]);
+const mul = (k, v) => v.map(x => k * x);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const rad = d => d * Math.PI / 180;
+// stand op t = 0
+const rel = add(mul(H, en), mul(R, et2)), rP = add(rC, rel), om = mul(W, en), vP = cross(om, rel), aP = cross(om, vP);
+
+// ---------- SVG-bouwstenen ----------
+function Tekening() {
+  const el = [], bb = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+  const f = x => +x.toFixed(1);
+  const track = (x, y, m = 0) => { bb.x0 = Math.min(bb.x0, x - m); bb.y0 = Math.min(bb.y0, y - m); bb.x1 = Math.max(bb.x1, x + m); bb.y1 = Math.max(bb.y1, y + m); };
+  const T = {
+    el, bb, track,
+    lijn(a, b, kleur, w = 1.4, dash) { track(a.x, a.y); track(b.x, b.y); el.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke="${kleur}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); },
+    pad(pts, kleur, w = 1.4, dash, vul = 'none', sluit = false) { pts.forEach(p => track(p.x, p.y)); el.push(`<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f(p.x) + ' ' + f(p.y)).join('')}${sluit ? 'Z' : ''}" fill="${vul}" stroke="${kleur}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); },
+    pijl(a, b, kleur, w = 2.2, hl = 12, dash) {
+      const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, hw = hl * 0.42;
+      const c = { x: b.x - ux * hl * 0.85, y: b.y - uy * hl * 0.85 };
+      T.lijn(a, c, kleur, w, dash);
+      const k = { x: b.x - ux * hl, y: b.y - uy * hl };
+      el.push(`<path d="M${f(b.x)} ${f(b.y)}L${f(k.x - uy * hw)} ${f(k.y + ux * hw)}L${f(k.x + uy * hw)} ${f(k.y - ux * hw)}Z" fill="${kleur}"/>`); track(b.x, b.y, hw);
+    },
+    punt(p, r = 4.5) { track(p.x, p.y, r); el.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${r}" fill="${KL.ink}" stroke="#fff" stroke-width="1.5"/>`); },
+    // label met cursieve letter, optioneel subscript en vectorpijltje erboven; (x, y) = basislijn, links
+    lab(x, y, base, sub, kleur, { vec = true, size = 20, anker = 'start', rechtop = false } = {}) {
+      const wb = base.length * size * 0.52, ws = sub ? sub.length * size * 0.36 : 0, wt = wb + ws;
+      if (anker === 'middle') x -= wt / 2; else if (anker === 'end') x -= wt;
+      track(x, y - size, 2); track(x + wt, y + size * 0.35, 2);
+      const halo = `stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`;
+      el.push(`<text x="${f(x)}" y="${f(y)}" font-family="${FONT}" font-size="${size}" fill="${kleur}" ${halo}><tspan font-style="${rechtop ? 'normal' : 'italic'}">${base}</tspan>${sub ? `<tspan dy="${f(size * 0.3)}" font-size="${f(size * 0.68)}" font-style="italic">${sub}</tspan>` : ''}</text>`);
+      if (vec) {
+        const ay = y - size * 0.86, x0 = x + 1, x1 = x + wb + 2;
+        el.push(`<path d="M${f(x0)} ${f(ay)}L${f(x1)} ${f(ay)}M${f(x1 - 4)} ${f(ay - 2.8)}L${f(x1)} ${f(ay)}L${f(x1 - 4)} ${f(ay + 2.8)}" fill="none" stroke="${kleur}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`);
+      }
+    },
+    svg(marge = 14) {
+      const x = Math.floor(bb.x0 - marge), y = Math.floor(bb.y0 - marge), w = Math.ceil(bb.x1 - bb.x0 + 2 * marge), h = Math.ceil(bb.y1 - bb.y0 + 2 * marge);
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" font-family="${FONT}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>\n${el.join('\n')}\n</svg>`;
+    }
+  };
+  return T;
+}
+
+// ---------- 3D-aanzicht ----------
+// toon: { omega, rel, baan, v, a }
+function figuur3D(toon) {
+  const T = Tekening(), S = 460;
+  const rCt = mul(0.5, rC), rPt = add(rCt, rel);   // schematisch: C dichter bij O getekend, zodat de cilinder groot in beeld komt
+  const yaw = rad(-122), pitch = rad(14), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const P = p => { const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy; return { x: x1 * S, y: -(p[2] * cp + y1 * sp) * S }; };
+  const naarKijker = [-sy * cp, -cy * cp, sp];
+  const O = [0, 0, 0], top = add(rCt, mul(LCIL, en));
+  const rand = (m, s) => add(m, mul(R * Math.cos(s), et2), mul(-R * Math.sin(s), et1));
+  // assen
+  for (const [as, n, dx, dy] of [[[0.85, 0, 0], 'x', -16, 14], [[0, 1.1, 0], 'y', 6, 18], [[0, 0, 1.05], 'z', 8, 4]]) {
+    T.pijl(P(O), P(as), KL.as, 1.4, 11); const q = P(as); T.lab(q.x + dx, q.y + dy, n, '', '#4f5862', { vec: false, size: 19 });
+  }
+  { const q = P(O); T.lab(q.x - 22, q.y + 6, 'O', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
+  // hulplijnen: C boven het punt (1, 1, 0) van het xy-vlak
+  for (const [a, b] of [[[0.5, 0.5, 0], [0.5, 0.5, 0.5]], [[0.5, 0, 0], [0.5, 0.5, 0]], [[0, 0.5, 0], [0.5, 0.5, 0]]]) T.lijn(P(a), P(b), '#b9bec5', 1, '3 4');
+  // mantel (doorschijnend): convexe omhullende van de twee eindcirkels
+  {
+    const pts = []; for (let i = 0; i < 90; i++) { const s = i / 90 * 2 * Math.PI; pts.push(P(rand(rCt, s)), P(rand(top, s))); }
+    pts.sort((a, b) => a.x - b.x || a.y - b.y);
+    const kr = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x), lo = [], hi = [];
+    for (const p of pts) { while (lo.length > 1 && kr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of pts.slice().reverse()) { while (hi.length > 1 && kr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    const omh = lo.slice(0, -1).concat(hi.slice(0, -1));
+    const A = P(rCt), B = P(top), ax = B.x - A.x, ay = B.y - A.y, L = Math.hypot(ax, ay), nx = -ay / L, ny = ax / L, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const uit = omh.map(p => (p.x - mx) * nx + (p.y - my) * ny), d0 = Math.min(...uit), d1 = Math.max(...uit);
+    T.el.push(`<defs><linearGradient id="mantel" gradientUnits="userSpaceOnUse" x1="${(mx + nx * d0).toFixed(1)}" y1="${(my + ny * d0).toFixed(1)}" x2="${(mx + nx * d1).toFixed(1)}" y2="${(my + ny * d1).toFixed(1)}"><stop offset="0" stop-color="rgb(70,100,140)" stop-opacity="0.30"/><stop offset="0.35" stop-color="rgb(150,180,215)" stop-opacity="0.18"/><stop offset="0.6" stop-color="rgb(120,150,190)" stop-opacity="0.22"/><stop offset="1" stop-color="rgb(60,85,125)" stop-opacity="0.34"/></linearGradient></defs>`);
+    T.pad(omh, 'none', 0, null, 'url(#mantel)', true);
+    const zv = dot(en, naarKijker) > 0 ? top : rCt;
+    const ell = []; for (let i = 0; i <= 72; i++) ell.push(P(rand(zv, i / 72 * 2 * Math.PI)));
+    T.pad(ell, 'none', 0, null, 'rgba(205,220,238,0.5)', true);
+  }
+  // randen van de eindvlakken (achterste helft van het verste eindvlak gestreept) en de twee beschrijvenden van het silhouet
+  const naarK = dot(en, naarKijker) > 0 ? top : rCt;
+  for (const m of [rCt, top]) for (const zichtbaar of [false, true]) {
+    let stuk = [];
+    const sluit = () => { if (stuk.length > 1) T.pad(stuk, zichtbaar ? KL.cil : '#a3a9b0', zichtbaar ? 1.6 : 1.2, zichtbaar ? null : '4 3'); stuk = []; };
+    for (let i = 0; i <= 144; i++) {
+      const s = i / 144 * 2 * Math.PI, d = add(mul(R * Math.cos(s), et2), mul(-R * Math.sin(s), et1));
+      const z = m === naarK || dot(d, naarKijker) >= -1e-9;
+      if (z === zichtbaar) stuk.push(P(add(m, d))); else sluit();
+    }
+    sluit();
+  }
+  {   // silhouetlijnen van de mantel: beschrijvenden waar de mantel van richting wisselt t.o.v. de kijker
+    const u = cross(en, naarKijker), n = Math.hypot(...u), d = mul(R / n, u);
+    for (const z of [1, -1]) T.lijn(P(add(rCt, mul(z, d))), P(add(top, mul(z, d))), KL.cil, 1.6);
+  }
+  T.lijn(P(rCt), P(top), '#9aa1aa', 1, '7 4 2 4');   // symmetrieas
+  // baan van P (cirkel op hoogte h)
+  const Cp = add(rCt, mul(H, en));
+  if (toon.baan) { const pts = []; for (let i = 0; i <= 96; i++) pts.push(P(rand(Cp, i / 96 * 2 * Math.PI))); T.pad(pts, '#2f7d3a', 1.3, '5 4'); }
+  // maat h langs de beschrijvende door P, net buiten de mantel
+  {
+    const o = mul(0.13, et2), B0 = add(rCt, mul(R, et2)), a = P(add(B0, o)), b = P(add(rPt, o)), t1 = mul(0.025, et2);
+    T.lijn(P(add(B0, mul(0.07, et2))), P(add(B0, mul(0.155, et2))), '#8a9098', 0.9); T.lijn(P(add(rPt, mul(0.015, et2))), P(add(rPt, mul(0.155, et2))), '#8a9098', 0.9);
+    T.pijl({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, a, '#5d6672', 1.1, 8); T.pijl({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, b, '#5d6672', 1.1, 8);
+    T.lijn(P(B0), P(rPt), '#3d454f', 1.4);   // beschrijvende van het grondvlak tot P
+    T.lab((a.x + b.x) / 2 + 8, (a.y + b.y) / 2 + 12, 'h', '', '#5d6672', { vec: false, size: 19 });
+  }
+  // maat r op het bovenvlak
+  {
+    const a = P(top), b = P(add(top, mul(-R, et2)));
+    T.pijl(a, b, '#5d6672', 1.1, 8);
+    T.lab((a.x + b.x) / 2 - 4, (a.y + b.y) / 2 - 8, 'r', '', '#5d6672', { vec: false, size: 19 });
+  }
+  // eenheidsvectoren in C
+  const lE = 0.25, labE = { n: [-34, 4], t1: [-30, 6], t2: [-38, 12] };
+  for (const [e, sub] of [[en, 'n'], [et1, 't1'], [et2, 't2']]) {
+    const b = P(add(rCt, mul(lE, e))); T.pijl(P(rCt), b, KL.e, 1.8, 10);
+    T.lab(b.x + labE[sub][0], b.y + labE[sub][1], 'e', sub, KL.e, { size: 19 });
+  }
+  // ω: vector op de as voorbij het bovenvlak, met een gebogen pijl voor de draaizin
+  if (toon.omega) {
+    const a = add(top, mul(0.04, en)), b = add(top, mul(0.42, en));
+    T.pijl(P(a), P(b), KL.M, 2.6, 13);
+    const c = add(top, mul(0.24, en)), rho = 0.085, pts = [];
+    for (let i = 0; i <= 40; i++) { const s = rad(-40) + i / 40 * rad(290); pts.push(P(add(c, mul(rho * Math.cos(s), et1), mul(rho * Math.sin(s), et2)))); }
+    T.pad(pts.slice(0, -3), KL.M, 1.6);
+    T.pijl(pts[pts.length - 5], pts[pts.length - 1], KL.M, 1.6, 10);
+    const q = P(b); T.lab(q.x + 10, q.y + 8, 'ω', '', KL.M, { size: 22 });
+  }
+  // r_P − r_C
+  if (toon.rel) T.pijl(P(rCt), P(rPt), KL.r, 1.8, 10, '6 4');
+  // v_P en a_P (vergroot getekend)
+  if (toon.v) { const b = P(add(rPt, mul(KV, vP))); T.pijl(P(rPt), b, KL.v, 3, 14); T.lab(b.x - 12, b.y - 12, 'v', 'P', KL.v, { size: 21 }); }
+  if (toon.a) { const b = P(add(rPt, mul(KA, aP))); T.pijl(P(rPt), b, KL.a, 3, 14); T.lab(b.x - 4, b.y - 10, 'a', 'P', KL.a, { size: 21 }); }
+  // punten C en P
+  { const q = P(rCt); T.punt(q); T.lab(q.x - 22, q.y + 20, 'C', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
+  { const q = P(rPt); T.punt(q); T.lab(q.x + 10, q.y + 20, 'P', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
+  return T.svg(16);
+}
+
+// ---------- doorsnede loodrecht op de as (kijkrichting −e_n: e_n wijst naar de kijker) ----------
+function figuurDoorsnede(toon) {
+  const T = Tekening(), S = 520;
+  const Q = v => ({ x: dot(v, et1) * S, y: -dot(v, et2) * S });
+  // cirkel (doorsnede van de cilinder op hoogte h)
+  { const pts = []; for (let i = 0; i <= 120; i++) { const s = i / 120 * 2 * Math.PI; pts.push({ x: R * S * Math.cos(s), y: R * S * Math.sin(s) }); } T.pad(pts, KL.cil, 1.8, null, 'rgba(205,220,238,0.45)', true); }
+  // eenheidsvectoren in C′
+  const o = { x: 0, y: 0 }, lE = 0.1 * S;
+  T.pijl(o, { x: lE, y: 0 }, KL.e, 1.8, 10); T.lab(lE + 4, 22, 'e', 't1', KL.e, { size: 19 });
+  T.pijl(o, { x: 0, y: -lE }, KL.e, 1.8, 10); T.lab(-36, -lE + 6, 'e', 't2', KL.e, { size: 19 });
+  // e_n (en ω) naar de kijker: ⊙
+  const kl = toon.omega ? KL.M : KL.e;
+  T.el.push(`<circle cx="0" cy="0" r="8" fill="#fff" stroke="${kl}" stroke-width="1.8"/><circle cx="0" cy="0" r="2.4" fill="${kl}"/>`);
+  T.lab(-14, 30, 'e', 'n', KL.e, { size: 19, anker: 'end' });
+  if (toon.omega) {   // ω ⊙ met een gebogen pijl in tegenwijzerzin
+    T.lab(30, 44, 'ω', '', KL.M, { size: 21 });
+    const rho = 0.075 * S, pts = []; for (let i = 0; i <= 30; i++) { const s = rad(262) + i / 30 * rad(85); pts.push({ x: rho * Math.cos(s), y: -rho * Math.sin(s) }); }
+    T.pad(pts.slice(0, -2), KL.M, 1.8); T.pijl(pts[pts.length - 4], pts[pts.length - 1], KL.M, 1.8, 11);
+  }
+  // r: van C′ naar P (P ligt volgens e_t2)
+  const p = Q(mul(R, et2));
+  if (toon.v || toon.a) T.pijl(o, p, KL.r, 1.8, 10, '6 4');
+  { const q = { x: -R * S * Math.SQRT1_2, y: R * S * Math.SQRT1_2 }; T.pijl(o, q, '#5d6672', 1.1, 8); T.lab(q.x / 2 - 6, q.y / 2 + 18, 'r', '', '#5d6672', { vec: false, size: 19, anker: 'end' }); }   // straal r
+  if (toon.v) {
+    const b = { x: p.x + dot(vP, et1) * KV * S, y: p.y - dot(vP, et2) * KV * S }; T.pijl(p, b, KL.v, 3, 14); T.lab(b.x + 4, b.y - 10, 'v', 'P', KL.v, { size: 21 });
+    // rechte hoek tussen straal en snelheid
+    const q = 10; T.pad([{ x: p.x - q, y: p.y }, { x: p.x - q, y: p.y + q }, { x: p.x, y: p.y + q }], '#7a828c', 1);
+  }
+  if (toon.a) { const b = { x: p.x + dot(aP, et1) * KA * S, y: p.y - dot(aP, et2) * KA * S }; T.pijl(p, b, KL.a, 3, 14); T.lab(b.x + 12, (p.y + b.y) / 2 + 8, 'a', 'P', KL.a, { size: 21 }); }
+  T.punt(p, 5); T.lab(p.x + 10, p.y - 10, 'P', '', KL.ink, { vec: false, size: 19, rechtop: true });
+  T.lab(14, -12, 'C′', '', KL.ink, { vec: false, size: 17, rechtop: true });
+  T.lab(-R * S, R * S + 34, 'doorsnede loodrecht op de as, op hoogte h', '', '#5d6672', { vec: false, size: 14, rechtop: true });
+  return T.svg(16);
+}
+
+// ---------- alle figuren ----------
+window.FIGUREN = [
+  ['vb14-4-1-opgave-zonder-omega', figuur3D({}), '3D, opgave zonder ω'],
+  ['vb14-4-2-opgave', figuur3D({ omega: true }), '3D, opgave met ω'],
+  ['vb14-4-3-snelheid', figuur3D({ omega: true, rel: true, baan: true, v: true }), '3D, met baan van P, r_P − r_C en v_P'],
+  ['vb14-4-4-snelheid-en-versnelling', figuur3D({ omega: true, rel: true, baan: true, v: true, a: true }), '3D, met v_P en a_P'],
+  ['vb14-4-5-doorsnede-opgave', figuurDoorsnede({ omega: true }), 'doorsnede, opgave'],
+  ['vb14-4-6-doorsnede-oplossing', figuurDoorsnede({ omega: true, v: true, a: true }), 'doorsnede, met v_P en a_P']
+];
+const box = document.getElementById('figuren');
+for (const [naam, svg, tekst] of FIGUREN) {
+  const fig = document.createElement('figure'); if (naam.includes('doorsnede')) fig.className = 'klein';
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  fig.innerHTML = `<div class="svg">${svg}</div><figcaption>${tekst}<br><a href="${url}" download="${naam}.svg">SVG</a><a href="#" data-n="${naam}">JPG</a></figcaption>`;
+  fig.querySelector('[data-n]').onclick = e => {
+    e.preventDefault(); const img = new Image();
+    img.onload = () => { const k = 3, c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const a = document.createElement('a'); a.href = c.toDataURL('image/jpeg', 0.92); a.download = naam + '.jpg'; a.click(); };
+    img.src = url;
+  };
+  box.appendChild(fig);
+}
+})();
+</script>
+</body>
+</html>
