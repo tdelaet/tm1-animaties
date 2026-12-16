@@ -51,8 +51,16 @@
   en voorwaarden; dan, vóór er iets ingevuld wordt, een kopje "Boekhouding": Onbekenden (n): … / Vergelijkingen (n): …
   (en de voorwaarden om achteraf te controleren). Stap 3 eindigt met de boekhouding; invullen ("Met (K) … ingevuld:")
   staat aan het begin van stap 4 (oplossen). Geldt voor puntmassa én star lichaam.
-  Namen van de vergelijkingen (ook als kopje in stap 4): (T_x), (T_y), (T_z) translatie; (R_x), (R_y), (R_z) rotatie;
+  Namen van de vergelijkingen (ook als kopje in stap 4): (T_x), (T_y), (T_z) translatie; (R_{C,x}), (R_{C,y}), (R_{C,z}) rotatie
+  (altijd met het punt waarrond het moment geschreven wordt: in de dynamica het massacentrum C);
   (W_r) wrijving; (K) één kinematisch verband, of (K_x), (K_y) per coördinaat; (V) veerwet.
+  Die labels staan altijd in het grijs: in formules gebeurt dat vanzelf via TM1.tex / katex.render(TM1.labels(s), …);
+  in de lopende tekst gebruik je TM1.label('T', 'x'), TM1.label('R', 'C,z'), TM1.label('V') (zie README).
+  Statica (H7, model: h07-evenwicht-lichaam/vb7-4-een-ingeklemde-balk.html) volgt hetzelfde stramien met vijf stappen
+  (vrij te maken lichaam, vrijmaken, opstellen van vergelijkingen, oplossen, interpretatie): (T_x), (T_y), (T_z) voor
+  krachtenevenwicht, (R_{A,z}) voor momentenevenwicht rond A, (W_r) voor wrijving op de rand van slippen
+  (anders |W| ≤ μN als voorwaarde); stap 3 eindigt met de "Boekhouding" (onafhankelijke vergelijkingen tegenover
+  onbekenden, gekoppeld aan statisch bepaald / onbepaald), stap 4 lost op met de labels als kopjes.
   Elke grafiek krijgt meteen eronder een schuifknop voor de variabele op de x-as; die past ook animatie en VLD aan.
   Naast de naam van die schuifknop een compact knopje "↺ ‹waarde›" dat terugzet naar de waarde uit de opgave.
 -->

@@ -272,7 +272,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -284,7 +284,7 @@ function vldFormules() {
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Evenwichtsvergelijkingen', 'Oplossen', 'Interpretatie'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie'];
 const ISO = `<div class="kader"><b>Statisch onbepaald (hypostatisch).</b> Geen enkele verbinding verhindert translatie volgens <i>x</i> of <i>y</i>, noch rotatie rond <i>x</i>, <i>y</i> of <i>z</i>: er is maar één beperking (de kabel) voor zes vrijheidsgraden. Het blok kan dus nog bewegen (slingeren, draaien). Toch is er evenwicht, omdat alle krachten op één verticale werklijn liggen.</div>`;
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
@@ -309,6 +309,7 @@ function stapInhoud() {
   // vectoren in de lopende tekst: inline met KaTeX (dan staan de pijlen correct)
   const t = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const RCA = t('\\vec r_C - \\vec r_A'), GV = t(G_), FAV = t(FA);
+  const LB = TM1.label;   // label van een vergelijking in de tekst, bv. LB('T', 'x'), LB('R', 'A,z')
   let h = '';
   if (stap === 1) h = `<p>We maken enkel het <b>blok</b> vrij: snijd de kabel door in <b>A</b>. Zo wordt de kracht van de kabel op het blok een externe kracht.</p>
       <p>De kabel is gewichtloos: hij brengt de kracht onveranderd over naar de kraanhaak, zodat de gevraagde reactiekracht in B gelijk is aan die in A.</p>
@@ -319,15 +320,20 @@ function stapInhoud() {
       <p class="noot">Er kan enkel evenwicht zijn als het vectorproduct van de hefboomsvector ${RCA} en het gewicht ${GV} gelijk is aan de nulvector. Dat is enkel het geval als de hefboomsvector evenwijdig is met het gewicht.</p>
       <hr style="border:0;border-top:1px solid var(--line);margin:12px 0 4px">
       <h4>Krachtenevenwicht in componenten</h4>
-      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -G\\end{Bmatrix}')} + ${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ F_A\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}`)}
+      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -G\\end{Bmatrix}')} + ${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\\\ F_A\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`)}
       <h4>Momentenevenwicht rond A, uitgewerkt met een determinant</h4>
       ${v(`\\begin{vmatrix}\\vec e_x & \\vec e_y & \\vec e_z\\\\ x_C-x_A & y_C-y_A & z_C-z_A\\\\ ${kl(KG, '0')} & ${kl(KG, '0')} & ${kl(KG, '-G')}\\end{vmatrix} = \\vec 0`)}
-      ${v(`\\Leftrightarrow\\; \\begin{Bmatrix}-G\\,(y_C-y_A)\\\\ G\\,(x_C-x_A)\\\\ 0\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix} \\;\\Rightarrow\\; x_C = x_A,\\ \\ y_C = y_A`)}
-      <p class="noot">Het zwaartepunt C moet dus op de verticale door A liggen. Dit wil zeggen dat de kabel verticaal moet hangen.</p>`;
-  else if (stap === 4) h = `${v(`${FA} = -${G_} = G\\,\\vec e_z \\;\\Rightarrow\\; ${kl(KA, 'F_A')} = G`)}
+      ${v(`\\Leftrightarrow\\; \\begin{Bmatrix}-G\\,(y_C-y_A)\\\\ G\\,(x_C-x_A)\\\\ 0\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(R_{A,x})\\\\ (R_{A,y})\\\\ (R_{A,z})\\end{matrix}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (één): ${t(kl(KA, 'F_A'))}.<br><b>Vergelijkingen</b>: ${LB('T', 'z')} bevat ${t(kl(KA, 'F_A'))}; ${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('R', 'A,z')} zijn identiek 0 = 0; ${LB('R', 'A,x')} en ${LB('R', 'A,y')} bevatten geen onbekende kracht, maar leggen de ligging van C ten opzichte van A vast.</p>
+      <p class="noot">Er zijn meer vergelijkingen dan onbekende krachten: dat past bij het statisch onbepaalde (hypostatische) blok uit stap 2. Evenwicht is enkel mogelijk als de geometrie aan de overblijvende vergelijkingen voldoet.</p>`;
+  else if (stap === 4) h = `<h4>${LB('T', 'z')}</h4>
+      ${v(`-G + ${kl(KA, 'F_A')} = 0 \\;\\Rightarrow\\; ${kl(KA, 'F_A')} = G, \\qquad ${FA} = -${G_} = G\\,\\vec e_z`)}
       <p>De gewichtloze kabel brengt die kracht over naar de kraanhaak: de reactiekracht in B is ${t(`\\vec F_B = ${FA} = -${G_}`)}, naar boven, met grootte ${t(`F_B = ${kl(KA, 'F_A')} = G`)}.</p>
-      <h4>Momentenevenwicht rond A</h4>${v(MRES('='))}
-      <p class="noot">De kabel hangt verticaal, dus C ligt recht onder A: de hefboomsvector ${RCA} is evenwijdig met het gewicht ${GV} en het vectorproduct is de nulvector.</p>`;
+      <h4>${LB('R', 'A,x')} en ${LB('R', 'A,y')}</h4>
+      ${v(`G\\,(y_C-y_A) = 0,\\quad G\\,(x_C-x_A) = 0 \\;\\Rightarrow\\; x_C = x_A,\\ \\ y_C = y_A`)}
+      <p class="noot">Het zwaartepunt C moet dus op de verticale door A liggen: de hefboomsvector ${RCA} is evenwijdig met het gewicht ${GV}, zodat het vectorproduct de nulvector is. Dit wil zeggen dat de kabel verticaal moet hangen.</p>
+      <div class="kader">${v(`${FA} = G\\,\\vec e_z, \\qquad x_C = x_A,\\ \\ y_C = y_A`)}</div>`;
   else h = `<p>Laat de kabel schuin hangen (kabel en blok samen uitgeweken rond B) en kijk naar het momentenevenwicht rond A:</p>
       <div class="slider"><div class="lab"><span>Uitwijking van de kabel</span><b>${d.toFixed(0)}°</b></div><input type="range" id="dd" min="-30" max="30" step="1" value="${d}"></div>
       ${Math.abs(d) > 0.5 ? v(MRES('\\neq'))

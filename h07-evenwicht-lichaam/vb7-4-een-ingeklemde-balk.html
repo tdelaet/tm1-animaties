@@ -157,10 +157,10 @@ function drawScene() {
   arrow(ctx, c2.x, c2.y, c2.x, c2.y + Lf * S * 0.8, KF, { w: 2.6, head: 11 }); label(ctx, 'F', '', c2.x + 7, c2.y + Lf * S * 0.8, KF, { vec: true, size: 15 });
   punt(ctx, c2, 'C');
   // reacties in A: R als één vector met stippellijnen naar de assen (de projectie van de geprobeerde translatie licht op),
-  // en het reactiemoment M (licht op bij de rotatie); in stap 3 en 4 de gevonden oplossing (R verticaal omhoog)
+  // en het reactiemoment M (licht op bij de rotatie); vanaf stap 4 (oplossen) de gevonden oplossing (R verticaal omhoog)
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1;
   const gl = id => (stap === 2 && licht && licht.b === id ? puls : 0), gloed = g => GLOED + (0.35 + 0.5 * g) + ')';
-  const opl = stap >= 3, hoek = opl ? rad(90) : rad(55), L = (opl ? Lf * 0.8 : 0.95) * S;
+  const opl = stap >= 4, hoek = opl ? rad(90) : rad(55), L = (opl ? Lf * 0.8 : 0.95) * S;
   const t = { x: a2.x - Math.cos(hoek) * L, y: a2.y + Math.sin(hoek) * L };
   if (!opl) {
     const px = { x: t.x, y: a2.y }, py = { x: a2.x, y: t.y };
@@ -211,7 +211,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -224,7 +224,7 @@ function vldFormules() {
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen en oplossen', 'Interpretatie'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie'];
 const ISO = `<div class="kader"><b>Statisch bepaald (isostatisch).</b> De inklemming verhindert translatie ∥ <i>x</i>, translatie ∥ <i>y</i> en rotatie rond <i>z</i>: drie onafhankelijke beperkingen voor de drie vrijheidsgraden van de balk in 2D.</div>`;
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
@@ -243,6 +243,7 @@ function stapInhoud() {
   $('rtitel').textContent = stap === 2 ? 'Verbinding A: de inklemming in de muur' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const t = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const LB = TM1.label;   // label van een vergelijking in de tekst, bv. LB('T', 'x'), LB('R', 'A,z')
   const F_ = kl(KF, '\\vec F'), R_ = kl(KR, '\\vec R'), M_ = kl(KM, '\\vec M');
   let h = '';
   if (stap === 1) h = `<p>Gevraagd zijn de reactiekrachten en het reactiemoment van de muur op de balk. Door de verbinding tussen de muur en de balk door te snijden, grijpen ze extern aan op de balk. Het vrij te maken lichaam is daarom de <b>balk</b>.</p>
@@ -253,11 +254,19 @@ function stapInhoud() {
       <p class="noot">Door de keuze van het punt A valt de reactiekracht ${t(R_)} weg uit de vergelijking: ${t('\\vec r_A - \\vec r_A = \\vec 0')}.</p>
       <hr>
       <h4>Krachtenevenwicht in componenten</h4>
-      ${v(`${kl(KF, '\\begin{Bmatrix}0\\\\ -F\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}R_x\\\\ R_y\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\end{Bmatrix} \\;\\Rightarrow\\; ${R_} = ${kl(KR, '\\begin{Bmatrix}R_x\\\\ R_y\\end{Bmatrix}')} = -${F_} = ${kl(KR, '\\begin{Bmatrix}0\\\\ F\\end{Bmatrix}')}`)}
+      ${v(`${kl(KF, '\\begin{Bmatrix}0\\\\ -F\\end{Bmatrix}')} + ${kl(KR, '\\begin{Bmatrix}R_x\\\\ R_y\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
       <h4>Momentenevenwicht rond A, uitgewerkt met een determinant</h4>
       ${v(`${kl(KM, 'M\\,\\vec e_z')} + \\begin{vmatrix}\\vec e_x & \\vec e_y & \\vec e_z\\\\ l & 0 & 0\\\\ ${kl(KF, '0')} & ${kl(KF, '-F')} & ${kl(KF, '0')}\\end{vmatrix} = \\vec 0`)}
-      ${v(`\\Leftrightarrow\\; ${kl(KM, 'M\\,\\vec e_z')} - l\\,F\\,\\vec e_z = \\vec 0 \\;\\Rightarrow\\; ${M_} = l\\cdot F\\,\\vec e_z`)}
-      <p class="noot">met <i>l</i> de lengte van de balk: ${t('l = \\lVert \\vec r_C - \\vec r_A \\rVert')}.</p>`;
+      ${v(`\\Leftrightarrow\\; \\big(${kl(KM, 'M')} - l\\,F\\big)\\,\\vec e_z = \\vec 0 \\quad (R_{A,z})`)}
+      <p class="noot">met <i>l</i> de lengte van de balk: ${t('l = \\lVert \\vec r_C - \\vec r_A \\rVert')}. De <i>x</i>- en <i>y</i>-component van de momentenvergelijking zijn identiek 0 = 0 (het probleem is vlak).</p>
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${t(kl(KR, 'R_x'))}, ${t(kl(KR, 'R_y'))} en ${t(kl(KM, 'M'))}.<br><b>Vergelijkingen</b> (drie): ${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('R', 'A,z')}.</p>
+      <p class="noot">Drie onafhankelijke vergelijkingen voor drie onbekenden: dat klopt met de vaststelling in stap 2 dat de balk statisch bepaald (isostatisch) is.</p>`;
+  else if (stap === 4) h = `<h4>${LB('T', 'x')} en ${LB('T', 'y')}</h4>
+      ${v(`${kl(KR, 'R_x')} = 0, \\qquad ${kl(KR, 'R_y')} = F \\;\\Rightarrow\\; ${R_} = ${kl(KR, '\\begin{Bmatrix}0\\\\ F\\end{Bmatrix}')} = -${F_}`)}
+      <h4>${LB('R', 'A,z')}</h4>
+      ${v(`${kl(KM, 'M')} = l\\,F \\;\\Rightarrow\\; ${M_} = l\\cdot F\\,\\vec e_z`)}
+      <div class="kader">${v(`${R_} = ${kl(KR, '\\begin{Bmatrix}0\\\\ F\\end{Bmatrix}')}, \\qquad ${M_} = l\\cdot F\\,\\vec e_z`)}</div>`;
   else h = `<div class="slider"><div class="lab"><span>Externe kracht <span class="i">F</span></span><b>${Fw} N</b></div><input type="range" id="fF" min="100" max="1000" step="50" value="${Fw}"></div>
       <div class="slider"><div class="lab"><span>Lengte <span class="i">l</span> van de balk</span><b>${l.toFixed(1)} m</b></div><input type="range" id="lL" min="1" max="6" step="0.5" value="${l}"></div>
       ${v(`${R_} = ${kl(KR, '\\begin{Bmatrix}0\\\\ F\\end{Bmatrix}')} = ${kl(KR, `\\begin{Bmatrix}0\\\\ ${Fw}\\ \\text{N}\\end{Bmatrix}`)}, \\qquad ${M_} = l\\cdot F\\,\\vec e_z = ${kl(KM, `${(l * Fw).toFixed(0)}\\ \\text{N\\,m}\\;\\vec e_z`)}`)}
@@ -270,7 +279,7 @@ function stapInhoud() {
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((t, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${t}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 4) { Fw = 500; l = 4; } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 5) { Fw = 500; l = 4; } render(); });
 }
 function render() { stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); });

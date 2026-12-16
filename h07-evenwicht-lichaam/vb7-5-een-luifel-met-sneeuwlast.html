@@ -265,7 +265,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -280,7 +280,7 @@ function vldFormules() {
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen en oplossen', 'Interpretatie'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie'];
 const ISO = `<div class="kader"><b>Statisch bepaald (isostatisch).</b> Het vaste scharnier 12 verhindert translatie ∥ <i>x</i>, <i>y</i> en <i>z</i> (3 beperkingen), het glijdend scharnier 13 translatie ∥ <i>x</i> en <i>z</i> (2 beperkingen) en de kabel translatie volgens de kabel (1 beperking): zes onafhankelijke beperkingen voor de zes vrijheidsgraden van de luifel in 3D.</div>`;
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
@@ -309,6 +309,7 @@ function stapInhoud() {
   $('rtitel').textContent = stap === 2 ? VERB[gekozen].naam : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const t = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const LB = TM1.label;   // label van een vergelijking in de tekst, bv. LB('T', 'x'), LB('R', 'A,z')
   const G_ = kl(KG, '\\vec G'), W_ = kl(KW, '\\vec W'), F12 = kl(K12, '\\vec F_{12}'), F13 = kl(K13, '\\vec F_{13}'), F14 = kl(K14, '\\vec F_{14}');
   let h = '';
   if (stap === 1) h = `<p>Gevraagd zijn de krachten in de scharnieren tussen de luifel en de gevel en in de kabel. Die worden pas contactkrachten (extern) op het vrijgemaakte lichaam als we de verbindingen doorsnijden. Het vrij te maken lichaam is de <b>luifel zonder gevel en kabel</b>: de scharnieren 12 en 13 en de kabel in 14 worden doorgesneden.</p>
@@ -324,16 +325,24 @@ function stapInhoud() {
       <h4>Momentenevenwicht rond 12, uitgewerkt met determinanten</h4>
       ${v(`${det('0 & B & 0', ['F_{13x}', '0', 'F_{13z}'], K13)} + ${det('L\\sin\\alpha & 0 & L\\cos\\alpha', ['-F_{14}\\sin\\beta', '0', 'F_{14}\\cos\\beta'], K14)}`)}
       ${v(`+ ${det('0.33L\\sin\\alpha & 0.5B & 0.33L\\cos\\alpha', ['0', '0', '-G'], KG)} + ${det('0.5L\\sin\\alpha & 0.5B & 0.5L\\cos\\alpha', ['0', '0', '-W'], KW)} = \\vec 0`)}
-      ${v(`\\Leftrightarrow\\; \\begin{Bmatrix}B\\,F_{13z}\\\\ 0\\\\ -B\\,F_{13x}\\end{Bmatrix} - \\begin{Bmatrix}0\\\\ F_{14}\\,L\\sin(\\alpha+\\beta)\\\\ 0\\end{Bmatrix} + \\begin{Bmatrix}-0.5BG\\\\ 0.33GL\\sin\\alpha\\\\ 0\\end{Bmatrix} + \\begin{Bmatrix}-0.5BW\\\\ 0.5WL\\sin\\alpha\\\\ 0\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}`)}
-      ${v(`\\Rightarrow\\; ${kl(K13, 'F_{13x}')} = 0,\\quad ${kl(K13, 'F_{13z}')} = 0.5\\,(W+G),\\quad ${kl(K14, 'F_{14}')} = \\frac{\\sin\\alpha}{\\sin(\\alpha+\\beta)}\\,(0.33G + 0.5W)`)}
+      ${v(`\\Leftrightarrow\\; \\begin{Bmatrix}B\\,F_{13z}\\\\ 0\\\\ -B\\,F_{13x}\\end{Bmatrix} - \\begin{Bmatrix}0\\\\ F_{14}\\,L\\sin(\\alpha+\\beta)\\\\ 0\\end{Bmatrix} + \\begin{Bmatrix}-0.5BG\\\\ 0.33GL\\sin\\alpha\\\\ 0\\end{Bmatrix} + \\begin{Bmatrix}-0.5BW\\\\ 0.5WL\\sin\\alpha\\\\ 0\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(R_{12,x})\\\\ (R_{12,y})\\\\ (R_{12,z})\\end{matrix}`)}
       <h4>Krachtenevenwicht in componenten</h4>
+      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ -G\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}0\\\\ 0\\\\ -W\\end{Bmatrix}')} + ${kl(K12, '\\begin{Bmatrix}F_{12x}\\\\ F_{12y}\\\\ F_{12z}\\end{Bmatrix}')} + ${kl(K13, '\\begin{Bmatrix}F_{13x}\\\\ 0\\\\ F_{13z}\\end{Bmatrix}')} + ${kl(K14, 'F_{14}\\begin{Bmatrix}-\\sin\\beta\\\\ 0\\\\ \\cos\\beta\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (zes): ${t(kl(K12, 'F_{12x}'))}, ${t(kl(K12, 'F_{12y}'))}, ${t(kl(K12, 'F_{12z}'))}, ${t(kl(K13, 'F_{13x}'))}, ${t(kl(K13, 'F_{13z}'))} en ${t(kl(K14, 'F_{14}'))}.<br><b>Vergelijkingen</b> (zes): ${LB('T', 'x')}, ${LB('T', 'y')}, ${LB('T', 'z')}, ${LB('R', '12,x')}, ${LB('R', '12,y')} en ${LB('R', '12,z')}.<br><b>Voorwaarde</b> (achteraf te controleren): ${t(`${kl(K14, 'F_{14}')} \\ge 0`)} (een kabel kan enkel trekken).</p>
+      <p class="noot">Zes onafhankelijke vergelijkingen voor zes onbekenden: dat klopt met de vaststelling in stap 2 dat de luifel statisch bepaald (isostatisch) is.</p>`;
+  } else if (stap === 4) {
+    const o = oplossing(), n = x => Math.round(x).toString();
+    h = `<h4>${LB('R', '12,x')}, ${LB('R', '12,y')} en ${LB('R', '12,z')}</h4>
+      <p class="noot">De momentvergelijkingen rond 12 bevatten ${t(F12)} niet: daaruit volgen meteen ${t(F13)} en ${t(F14)}.</p>
+      ${v(`${kl(K13, 'F_{13x}')} = 0,\\quad ${kl(K13, 'F_{13z}')} = 0.5\\,(W+G),\\quad ${kl(K14, 'F_{14}')} = \\frac{\\sin\\alpha}{\\sin(\\alpha+\\beta)}\\,(0.33G + 0.5W)`)}
+      <h4>${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('T', 'z')}</h4>
       ${v(`${F12} = -${G_} - ${W_} - ${F13} - ${F14} = ${kl(KG, '\\begin{Bmatrix}0\\\\ 0\\\\ G\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}0\\\\ 0\\\\ W\\end{Bmatrix}')} - ${kl(K13, '\\begin{Bmatrix}0\\\\ 0\\\\ 0.5(W+G)\\end{Bmatrix}')} - ${kl(K14, 'F_{14}\\begin{Bmatrix}-\\sin\\beta\\\\ 0\\\\ \\cos\\beta\\end{Bmatrix}')}`)}
       ${v(`\\Rightarrow\\; ${F12} = \\begin{Bmatrix}\\frac{\\sin\\alpha\\sin\\beta}{\\sin(\\alpha+\\beta)}(0.33G+0.5W)\\\\ 0\\\\ 0.5\\frac{\\sin\\beta\\cos\\alpha}{\\sin(\\alpha+\\beta)}W + \\left[0.5 - 0.33\\frac{\\sin\\alpha\\cos\\beta}{\\sin(\\alpha+\\beta)}\\right]G\\end{Bmatrix}`)}
       <h4>Numeriek</h4>
       <p class="noot">Met de gegevens uit de opgave: <i>B</i> = 4 m, <i>L</i> = 2.5 m, <i>α</i> = 85°, <i>β</i> = 45°, <i>G</i> = 3000 N, <i>W</i> = 2000 N.</p>
-      ${(() => { const o = oplossing(), n = x => Math.round(x).toString();
-        return v(`${kl(K13, 'F_{13x}')} = 0,\\quad ${kl(K13, 'F_{13z}')} = ${n(o.F13z)}\\ \\text{N},\\quad ${kl(K14, 'F_{14}')} = ${n(o.F14)}\\ \\text{N}`)
-          + v(`${F12} = ${kl(K12, `\\begin{Bmatrix}${n(o.F12x)}\\\\ 0\\\\ ${n(o.F12z)}\\end{Bmatrix}\\ \\text{N}`)},\\quad ${F13} = ${kl(K13, `\\begin{Bmatrix}0\\\\ 0\\\\ ${n(o.F13z)}\\end{Bmatrix}\\ \\text{N}`)},\\quad ${F14} = ${kl(K14, `\\begin{Bmatrix}${n(-o.F14 * Math.sin(beta))}\\\\ 0\\\\ ${n(o.F14 * Math.cos(beta))}\\end{Bmatrix}\\ \\text{N}`)}`); })()}`;
+      ${v(`${kl(K13, 'F_{13x}')} = 0,\\quad ${kl(K13, 'F_{13z}')} = ${n(o.F13z)}\\ \\text{N},\\quad ${kl(K14, 'F_{14}')} = ${n(o.F14)}\\ \\text{N}`)}
+      <div class="kader">${v(`${F12} = ${kl(K12, `\\begin{Bmatrix}${n(o.F12x)}\\\\ 0\\\\ ${n(o.F12z)}\\end{Bmatrix}\\ \\text{N}`)},\\quad ${F13} = ${kl(K13, `\\begin{Bmatrix}0\\\\ 0\\\\ ${n(o.F13z)}\\end{Bmatrix}\\ \\text{N}`)},\\quad ${F14} = ${kl(K14, `\\begin{Bmatrix}${n(-o.F14 * Math.sin(beta))}\\\\ 0\\\\ ${n(o.F14 * Math.cos(beta))}\\end{Bmatrix}\\ \\text{N}`)}`)}</div>`;
   } else {
     const o = oplossing(), n = x => Math.round(x).toString();
     h = `<p>Met de cijferwaarden (<i>B</i> = 4 m, <i>L</i> = 2.5 m, <i>α</i> = 85°, <i>G</i> = 3000 N):</p>
@@ -350,7 +359,7 @@ function stapInhoud() {
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((tt, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${tt}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 4) { Ww = 2000; beta = rad(45); } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 5) { Ww = 2000; beta = rad(45); } render(); });
 }
 function render() { stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); proefTabel(); });

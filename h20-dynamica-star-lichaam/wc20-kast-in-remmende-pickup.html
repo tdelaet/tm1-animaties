@@ -116,7 +116,7 @@ const MU_S = 0.150, A_K = 2.00, SPLEET = 1.08, PHIMAX = 0.83;   // SPLEET: vrije
 let scen = 'opgave';
 const schuift = () => stap === 5 && scen === 'schuift';
 const kantelt = () => (stap === 6 && scen === 'kantelt') || (stap === 7 && aS > AMAX + 1e-9);
-// schuiven met α = 0 en W = μR1: (R_z) geeft R1 = b G cosθ / (2b − μh)
+// schuiven met α = 0 en W = μR1: (R_{C,z}) geeft R1 = b G cosθ / (2b − μh)
 const R1S = B * GW * cT / (2 * B - MU_S * H), WS = MU_S * R1S, AKS = (GW * sT - WS) / M;   // AKS: versnelling van de kast langs x tijdens het schuiven
 // numerieke integratie (enkel voor de animatie): kantelhoek φ rond de voorste onderhoek, of verschuiving van de kast in de laadbak
 let simC = null;
@@ -370,7 +370,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap < 3) { el.innerHTML = ''; return; }
@@ -424,7 +424,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const R1v = kl(KR1, '\\vec R_1'), R2v = kl(KR2, '\\vec R_2'), Wv = kl(KW, '\\vec W'), Gv = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha');
   const R1 = kl(KR1, 'R_1'), R2 = kl(KR2, 'R_2'), Ws = kl(KW, 'W'), Gs = kl(KG, 'G'), ap = kl(KA, 'a_p');
-  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)';
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = TM1.label('T', 'x'), Ty = TM1.label('T', 'y'), Rz = TM1.label('R', 'C,z');
   const N = '\\ \\mathrm N', MS = '\\ \\mathrm{m/s}', MS2 = '\\ \\mathrm{m/s^2}', m_ = '\\ \\mathrm m';
   const o2 = opl(AV), o3 = opl(AMAX);
   let h = '';
@@ -437,7 +437,7 @@ function stapInhoud() {
       ${v_(`x_p(t) = v_{p0}\\,t - \\frac{${ap}\\,t^2}{2}, \\qquad v_p(t) = v_{p0} - ${ap}\\,t, \\qquad v_{p0} = 100\\ \\mathrm{km/h} = ${D(V0)}${MS}`)}
       <h4>Voorwaarden op <i>t</i> = <i>t</i><sub>1</sub></h4>
       ${v_(`x_v(t_1) - x_p(t_1) = 40.0${m_}\\quad (1), \\qquad v_p(t_1) = v_{p1} = 70.0\\ \\mathrm{km/h} = ${D(V1)}${MS}\\quad (2)`)}
-      <p><b>Boekhouding:</b> twee vergelijkingen (1) en (2), twee onbekenden ${tx(ap)} en ${tx('t_1')}.</p>
+      <p><b>Boekhouding:</b> twee vergelijkingen <span class="lbl">(1)</span> en <span class="lbl">(2)</span>, twee onbekenden ${tx(ap)} en ${tx('t_1')}.</p>
       <h4>Oplossen</h4>
       <p>(2) geeft ${tx(`${ap}\\,t_1 = v_{p0} - v_{p1}`)}. Ingevuld in (1):</p>
       ${v_(`x_{v0} + v_v\\,t_1 - v_{p0}\\,t_1 + (v_{p0} - v_{p1})\\frac{t_1}{2} = 40.0${m_}`)}
@@ -458,7 +458,7 @@ function stapInhoud() {
       ${v_(`${kl(KR1, '\\begin{Bmatrix}0\\\\ R_1\\end{Bmatrix}')} + ${kl(KR2, '\\begin{Bmatrix}0\\\\ R_2\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}G\\sin\\theta\\\\ -G\\cos\\theta\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}-a_p\\\\ 0\\end{Bmatrix}')}${TXY}`)}
       <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het massacentrum C)</h4>
       ${v_(`\\vec r_{1/C}\\times\\big(${R1v} + ${Wv}\\big) + \\vec r_{2/C}\\times ${R2v} = I_C\\,${AL} = \\vec 0`)}
-      ${v_(`\\frac{b}{2}\\,${R1} - \\frac{h}{2}\\,${Ws} - \\frac{b}{2}\\,${R2} = 0\\quad (R_z)`)}
+      ${v_(`\\frac{b}{2}\\,${R1} - \\frac{h}{2}\\,${Ws} - \\frac{b}{2}\\,${R2} = 0\\quad (R_{C,z})`)}
       <ul class="noot"><li>Met ${tx('\\vec r_{1/C} = \\{b/2,\\ -h/2\\}')} (rechtercontact) en ${tx('\\vec r_{2/C} = \\{-b/2,\\ -h/2\\}')} (linkercontact).</li>
         <li>Rond het <b>massacentrum</b>: het gewicht grijpt aan in C en levert geen moment. Met ${tx(`${AL} = \\vec 0`)} is ${tx('I_C')} niet nodig.</li></ul>
       <h4>Bijkomende gegevens</h4>

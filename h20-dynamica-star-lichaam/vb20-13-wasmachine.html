@@ -346,7 +346,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -393,7 +393,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const R_ = kl(KR, '\\vec R_L'), ML = kl(KR, '\\vec M_L'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha'), M_ = kl(KM, '\\vec M'), Mk = kl(KM, 'M');
   const TXZ = "\\quad \\begin{matrix}(T_x)\\\\ (T_z)\\end{matrix}";
-  const L_ = (a, i) => `(<i>${a}</i>${i ? `<sub><i>${i}</i></sub>` : ''})`;   // label van een vergelijking in de tekst, bv. (T_x)
+  const L_ = TM1.label;   // label van een vergelijking in de tekst, bv. L_('T', 'x'), L_('R', 'C,z')
   const RV = kl(KR, '\\begin{Bmatrix}R_x\\\\ R_z\\end{Bmatrix}'), GV = kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}');
   const Rx = kl(KR, 'R_x'), Rz = kl(KR, 'R_z');
   const I = 'I_{Cy}', mtot = MT + MA + MW0, Inat = IT + IA + MW0 * RW * RW, alnat = MK / Inat, tnat = W1 / alnat;
@@ -408,7 +408,7 @@ function stapInhoud() {
       ${v(`${RV} + ${GV} = m${kl(KA, '\\begin{Bmatrix}0\\\\ 0\\end{Bmatrix}')}${TXZ}`)}
       <p class="noot">De vectoren staan in componenten volgens <i>x</i> en <i>z</i>. ${tx('m = m_t + m_a + m_w')} is de totale massa. Uit stap 2: C ligt op de vaste as, dus ${tx(`${A_} = \\vec 0`)}.</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`${M_} = ${I}\\,${AL_}`)}
-      ${v(`${Mk} = ${I}\\,${al}\\quad (R_y)`)}
+      ${v(`${Mk} = ${I}\\,${al}\\quad (R_{C,y})`)}
       <p class="noot">Uit stap 2: de steunpunten leveren geen moment (${tx(`${ML} = \\vec 0`)}). De kracht van de steunpunten en het gewicht grijpen aan in C en leveren geen moment rond C. Enkel het motorkoppel ${tx(`${M_} = ${Mk}\\,\\vec e_y`)} brengt de trommel in draaiing: ${tx(`${AL_} = ${al}\\,\\vec e_y`)}.</p>
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Traagheidsmoment van het hele lichaam.</b> We mogen de traagheidsmomenten van de onderdelen <b>optellen</b>, omdat aan twee voorwaarden voldaan is:</p>
@@ -419,10 +419,10 @@ function stapInhoud() {
       <p><b>Kinematisch verband: eenparig versneld vanuit stilstand.</b> ${tx(al)} is constant (<i>M</i> en ${tx(I)} zijn constant). Na Δ<i>t</i> bereikt de trommel ${tx('\\omega_1 = 2\\pi n/60')}:</p>${v(`\\omega_1 = 0 + ${al}\\,\\Delta t\\quad (K)`)}
       <p><b>Voorwaarde uit de verbinding:</b> geen.</p>
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (vier): ${tx(Rx)}, ${tx(Rz)}, ${tx(al)} en ${tx('\\Delta t')}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'z')}, ${L_('R', 'y')} en ${L_('K')}.</p>`;
+      <p><b>Onbekenden</b> (vier): ${tx(Rx)}, ${tx(Rz)}, ${tx(al)} en ${tx('\\Delta t')}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'z')}, ${L_('R', 'C,y')} en ${L_('K')}.</p>`;
   else if (stap === 4) h = `<h4>Traagheidsmoment rond de <i>y</i>-as</h4>
       ${v(`\\begin{aligned} ${I} &= m_t R_t^2 + \\tfrac12\\, m_a R_t^2 + m_w R_w^2 \\\\ &= 4.50\\ \\mathrm{kg}\\cdot (0.240\\ \\mathrm m)^2 + \\tfrac12\\cdot 3.50\\ \\mathrm{kg}\\cdot (0.240\\ \\mathrm m)^2 \\\\ &\\quad + 7.00\\ \\mathrm{kg}\\cdot (0.200\\ \\mathrm m)^2 \\\\ &= ${D(IT)}\\ \\mathrm{kg\\,m^2} + ${D(IA)}\\ \\mathrm{kg\\,m^2} + ${D(MW0 * RW * RW)}\\ \\mathrm{kg\\,m^2} \\\\ &= ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\end{aligned}`)}
-      <h4>${L_('R', 'y')}</h4>${v(`${Mk} = ${I}\\,${al} \\quad\\Rightarrow\\quad ${al} = \\frac{${Mk}}{${I}} = \\frac{3.50\\ \\mathrm{N\\,m}}{${D(Inat)}\\ \\mathrm{kg\\,m^2}} = ${D(alnat)}\\ \\mathrm{rad/s^2}`)}
+      <h4>${L_('R', 'C,y')}</h4>${v(`${Mk} = ${I}\\,${al} \\quad\\Rightarrow\\quad ${al} = \\frac{${Mk}}{${I}} = \\frac{3.50\\ \\mathrm{N\\,m}}{${D(Inat)}\\ \\mathrm{kg\\,m^2}} = ${D(alnat)}\\ \\mathrm{rad/s^2}`)}
       <h4>${L_('K')}</h4>${v(`\\Delta t = \\frac{\\omega_1}{${al}} = \\frac{2\\pi\\cdot 1400/60\\ \\mathrm{rad/s}}{${D(alnat)}\\ \\mathrm{rad/s^2}} = \\frac{${D(W1)}\\ \\mathrm{rad/s}}{${D(alnat)}\\ \\mathrm{rad/s^2}} = ${D(tnat)}\\ \\mathrm s`)}
       <h4>${L_('T', 'x')} en ${L_('T', 'z')}</h4>${v(`${Rx} = 0, \\qquad ${Rz} = mg = (4.50 + 3.50 + 7.00)\\ \\mathrm{kg}\\cdot 10.0\\ \\mathrm{m/s^2} = ${D(mtot * g)}\\ \\mathrm N`)}
       <div class="kader">${v(`\\begin{aligned} ${I} &= ${D(Inat)}\\ \\mathrm{kg\\,m^2} \\\\ ${AL_} &= \\frac{M}{${I}}\\,\\vec e_y = ${D(alnat)}\\,\\vec e_y\\ \\mathrm{rad/s^2} \\\\ \\Delta t &= \\frac{\\omega_1\\, ${I}}{M} = ${D(tnat)}\\ \\mathrm s \\\\ ${R_} &= mg\\,\\vec e_z = ${D(mtot * g)}\\,\\vec e_z\\ \\mathrm N \\end{aligned}`)}</div>

@@ -311,7 +311,7 @@ function drawLoepVeer(ctx, W, H) {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -402,12 +402,12 @@ function stapInhoud() {
       <h4>Voorwaarde uit de verbinding</h4>
       <p class="noot">De massa zit in een gesloten geleiding: die kan naar O toe en van O weg duwen, dus <i>N</i> mag beide tekens hebben. Er is geen voorwaarde om te controleren.</p>
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (drie): ${tx(kl(KV, 'F_v'))}, ${tx(kl(KA, 'a_t'))} en ${tx(kl(KN, 'N'))}.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>V</i>).</p>
-      <p class="noot">Door de keuze van de assen bevat (<i>T<sub>x</sub></i>) enkel de onbekende <i>a<sub>t</sub></i> (met <i>F<sub>v</sub></i> uit (<i>V</i>)) en (<i>T<sub>y</sub></i>) enkel <i>N</i>.</p>`;
+      <p><b>Onbekenden</b> (drie): ${tx(kl(KV, 'F_v'))}, ${tx(kl(KA, 'a_t'))} en ${tx(kl(KN, 'N'))}.<br><b>Vergelijkingen</b> (drie): ${TM1.label('T', 'x')}, ${TM1.label('T', 'y')} en ${TM1.label('V')}.</p>
+      <p class="noot">Door de keuze van de assen bevat ${TM1.label('T', 'x')} enkel de onbekende <i>a<sub>t</sub></i> (met <i>F<sub>v</sub></i> uit ${TM1.label('V')}) en ${TM1.label('T', 'y')} enkel <i>N</i>.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      <h4>(<i>T<sub>x</sub></i>) (langs de geleiding)</h4>${v(`m\\,a_t = ${kl(KV, 'F_v\\sin(\\theta/2)')} + ${kl(KG, 'mg\\cos\\theta')}`)}
-      <h4>(<i>T<sub>y</sub></i>) (naar O)</h4>${v(`${kl(KV, 'F_v\\cos(\\theta/2)')} + ${kl(KN, 'N')} - ${kl(KG, 'mg\\sin\\theta')} = 0 \\;\\Rightarrow\\; ${kl(KN, 'N')} = ${kl(KG, 'mg\\sin\\theta')} - ${kl(KV, 'F_v\\cos(\\theta/2)')}`)}
-      <p>Met (<i>V</i>): ${tx(`${kl(KV, 'F_v')} = k\\,r\\,\\big(2\\cos(\\theta/2) - 1\\big)`)}:</p>
+      <h4>${TM1.label('T', 'x')} (langs de geleiding)</h4>${v(`m\\,a_t = ${kl(KV, 'F_v\\sin(\\theta/2)')} + ${kl(KG, 'mg\\cos\\theta')}`)}
+      <h4>${TM1.label('T', 'y')} (naar O)</h4>${v(`${kl(KV, 'F_v\\cos(\\theta/2)')} + ${kl(KN, 'N')} - ${kl(KG, 'mg\\sin\\theta')} = 0 \\;\\Rightarrow\\; ${kl(KN, 'N')} = ${kl(KG, 'mg\\sin\\theta')} - ${kl(KV, 'F_v\\cos(\\theta/2)')}`)}
+      <p>Met ${TM1.label('V')}: ${tx(`${kl(KV, 'F_v')} = k\\,r\\,\\big(2\\cos(\\theta/2) - 1\\big)`)}:</p>
       <div class="kader">${v(`\\begin{aligned}${AT.replace(' = ', ' &= ')} \\\\ &= ${kl(KG, '8.66\\ \\text{m/s}^2')} + ${kl(KV, '3.01\\ \\text{m/s}^2')} = 11.7\\ \\text{m/s}^2\\end{aligned}`)}${v(`\\begin{aligned}${NN.replace(' = ', ' &= ')} \\\\ &= ${kl(KG, '2.00\\ \\text{N}')} - ${kl(KV, '4.50\\ \\text{N}')} = -2.50\\ \\text{N}\\end{aligned}`)}
         <p class="noot" style="margin:2px 0 0">Getalwaarden bij <i>θ</i> = 30.0°.</p></div>
       <p class="noot"><i>N</i> is negatief: de geleiding duwt de massa niet naar O, maar naar buiten, met een kracht van 2.50 N.</p>

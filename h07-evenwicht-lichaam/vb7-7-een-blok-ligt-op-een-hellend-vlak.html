@@ -208,7 +208,7 @@ function drawScene() {
   // translatie licht op. In stap 3 en 4 de gevonden oplossing, anders een algemene richting.
   const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1;
   const gl = id => (stap === 2 && licht && licht.b === id ? puls : 0), gloed = q => GLOED + (0.35 + 0.5 * q) + ')';
-  const comp = stap >= 3 ? (() => { const f = F12v(); return [f.x, f.y, f.z].map(c => c / 80); })() : [0.45, -0.35, 1.1];
+  const comp = stap >= 4 ? (() => { const f = F12v(); return [f.x, f.y, f.z].map(c => c / 80); })() : [0.45, -0.35, 1.1];
   const ids = ['x', 'y', 'zneer'], es = [EX(), EY(), EZ()];
   let q = cw; es.forEach((e, i) => { const r = add(q, mul(e, comp[i])), gq = gl(ids[i]); if (gq) lijn3(ctx, P2, q, r, gloed(gq), 10); lijn3(ctx, P2, q, r, gq ? K12 : '#9aa1aa', gq ? 2.6 : 1.2, [3, 4]); q = r; });
   pijl3(ctx, P2, cw, q, K12, { w: 2.8, head: 12 }); const tq = P2(q); label(ctx, 'F', '12', tq.x + 6, tq.y - 2, K12, { vec: true, size: 14 });
@@ -239,7 +239,7 @@ function drawLoep() {
 
 // ---------- formules ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -257,7 +257,7 @@ function vldFormules() {
 
 // ---------- rechterkaart ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen en oplossen', 'Interpretatie'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie'];
 const ISO = `<div class="kader"><b>Statisch bepaald (isostatisch).</b> Het blok wordt als een punt beschouwd (alle krachten grijpen aan in het zwaartepunt): drie vrijheidsgraden in translatie. Het contact met het ruwe vlak verhindert, zolang het blok niet schuift, translatie volgens negatieve <i>z</i>, ∥ <i>x</i> en ∥ <i>y</i>: drie beperkingen.</div>`;
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
@@ -289,6 +289,7 @@ function stapInhoud() {
   $('rtitel').textContent = stap === 2 ? 'Verbinding: het blok op het ruwe vlak' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const t = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const LB = TM1.label;   // label van een vergelijking in de tekst, bv. LB('T', 'x'), LB('R', 'A,z')
   const G_ = kl(KG, '\\vec G'), F_ = kl(KF, '\\vec F'), F12 = kl(K12, '\\vec F_{12}');
   let h = '';
   if (stap === 1) h = `<p>Er wordt naar een <b>grenstoestand</b> gevraagd, waarbij er net een relatieve beweging gaat optreden tussen het blok en het vlak. Die grenstoestand heeft betrekking op de krachten tussen het blok en het vlak. Door het <b>blok</b> vrij te maken, worden de contactkrachten tussen het blok en het vlak (normaalkracht en wrijvingskracht) externe krachten op het blok, die in de evenwichtsvergelijkingen verschijnen.</p>
@@ -298,9 +299,12 @@ function stapInhoud() {
       <h4>Krachtenevenwicht</h4>${v(`${G_} + ${F_} + ${F12} = \\vec 0`)}
       <hr>
       <h4>Krachtenevenwicht in componenten</h4>
-      ${v(`${kl(KG, '\\begin{Bmatrix}-G\\sin\\alpha\\\\ 0\\\\ -G\\cos\\alpha\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}F\\cos\\alpha\\cos\\beta\\\\ F\\sin\\beta\\\\ -F\\sin\\alpha\\cos\\beta\\end{Bmatrix}')} + ${kl(K12, '\\begin{Bmatrix}F_{12x}\\\\ F_{12y}\\\\ F_{12z}\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}`)}
-      <h4>Oplossing</h4>
-      ${v(`${F12} = ${kl(K12, '\\begin{Bmatrix}G\\sin\\alpha - F\\cos\\alpha\\cos\\beta\\\\ -F\\sin\\beta\\\\ G\\cos\\alpha + F\\sin\\alpha\\cos\\beta\\end{Bmatrix}')}`)}`;
+      ${v(`${kl(KG, '\\begin{Bmatrix}-G\\sin\\alpha\\\\ 0\\\\ -G\\cos\\alpha\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}F\\cos\\alpha\\cos\\beta\\\\ F\\sin\\beta\\\\ -F\\sin\\alpha\\cos\\beta\\end{Bmatrix}')} + ${kl(K12, '\\begin{Bmatrix}F_{12x}\\\\ F_{12y}\\\\ F_{12z}\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${t(kl(K12, 'F_{12x}'))}, ${t(kl(K12, 'F_{12y}'))} en ${t(kl(K12, 'F_{12z}'))}.<br><b>Vergelijkingen</b> (drie): ${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('T', 'z')}; het momentenevenwicht is vanzelf voldaan.<br><b>Voorwaarden</b> (achteraf te controleren): ${t(`${kl(K12, 'F_{12z}')} \\ge 0`)} (contact) en ${t('\\lVert \\vec F_{12t} \\rVert \\le \\mu_s \\lVert \\vec F_{12n} \\rVert')} (het blok schuift niet).</p>
+      <p class="noot">De wrijving is hier geen vergelijking ${LB('W', 'r')}: zolang het blok niet schuift, zijn de tangentiële componenten gewone onbekenden, begrensd door de voorwaarde. Die voorwaarde bepaalt in stap 5 de gevraagde grenstoestand.</p>`;
+  else if (stap === 4) h = `<h4>${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('T', 'z')}</h4>
+      <div class="kader">${v(`${F12} = ${kl(K12, '\\begin{Bmatrix}G\\sin\\alpha - F\\cos\\alpha\\cos\\beta\\\\ -F\\sin\\beta\\\\ G\\cos\\alpha + F\\sin\\alpha\\cos\\beta\\end{Bmatrix}')}`)}</div>`;
   else {
     const f = F12v(), n = f.z, tt = Math.hypot(f.x, f.y), ok = blijftLiggen(Fw), r = bereik();
     h = `<p>Voor de beoordeling van de wrijving splitsen we de reactiekracht in een normale en een tangentiële component. Door de keuze van het assenstelsel is de normale component de <i>z</i>-component:</p>
@@ -325,7 +329,7 @@ function stapInhoud() {
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((tt, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${tt}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 4) { alfa = rad(A0); beta = rad(B0); mu = MU0; Fw = F0; } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 5) { alfa = rad(A0); beta = rad(B0); mu = MU0; Fw = F0; } render(); });
 }
 function render() { stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); proefTabel(); });

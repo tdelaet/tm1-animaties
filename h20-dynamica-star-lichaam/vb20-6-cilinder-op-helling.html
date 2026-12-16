@@ -243,7 +243,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -292,7 +292,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const N_ = kl(KN, '\\vec N'), W_ = kl(KW, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha'), a = kl(KA, 'a');
   const Nn = kl(KN, 'N'), Wn = kl(KW, 'W'), XY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}';
-  const L_ = (a, i) => `(<i>${a}${i ? `<sub>${i}</sub>` : ''}</i>)`;   // label van een vergelijking in de tekst, bv. (T_x)
+  const L_ = TM1.label;   // label van een vergelijking in de tekst, bv. L_('T', 'x'), L_('R', 'C,z')
   const KR = `${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}mg\\sin\\theta\\\\ -mg\\cos\\theta\\end{Bmatrix}')}`;
   const thr = TH0 * GRAD, a0 = 2 / 3 * g * Math.sin(thr);
   let h = '';
@@ -304,19 +304,19 @@ function stapInhoud() {
       ${v(`${KR} = m${kl(KA, '\\begin{Bmatrix}a\\\\ 0\\end{Bmatrix}')}${XY}`)}
       <p class="noot">De versnelling komt uit stap 2: C beweegt langs de helling (een rechte baan), dus enkel volgens <i>x</i>.</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`\\vec r_{P/C}\\times ${W_} = I_C\\,${AL_}`)}
-      ${v(`-r\\,${Wn} = -I_C\\,${al}\\quad (R_z)`)}
+      ${v(`-r\\,${Wn} = -I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="noot">Uit stap 2: ${tx(`${AL_} = -${al}\\,\\vec e_z`)}, met ${tx(`${al} > 0`)} in wijzerzin (de cilinder rolt naar beneden). De normaalkracht en het gewicht gaan door C en leveren geen moment rond C; ${tx(`\\vec r_{P/C} = -r\\,\\vec e_y`)}.</p>
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Kinematisch verband: rollen zonder slippen.</b></p>${v(`${a} = r\\,${al}\\quad (K)`)}
       <p><b>Traagheidsmoment</b> van een volle cilinder, een stapel dunne schijven (Tabel 20.1): ${tx('I_C = \\frac{1}{2}\\,m r^2')}.</p>
       <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad |${Wn}| \\le \\mu\\,${Nn}\\quad\\text{(niet slippen)}`)}
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (vier): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)} en ${tx(a)}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')} en ${L_('K')}.<br>De voorwaarde ${tx(`|${Wn}| \\le \\mu\\,${Nn}`)} hebben we nodig om de minimale <i>μ</i> te vinden; de voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
-  else if (stap === 4) h = `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'z')}:</p>
+      <p><b>Onbekenden</b> (vier): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)} en ${tx(a)}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'C,z')} en ${L_('K')}.<br>De voorwaarde ${tx(`|${Wn}| \\le \\mu\\,${Nn}`)} hebben we nodig om de minimale <i>μ</i> te vinden; de voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
+  else if (stap === 4) h = `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'C,z')}:</p>
       ${v(`${KR} = m${kl(KA, '\\begin{Bmatrix}r\\,\\alpha\\\\ 0\\end{Bmatrix}')}${XY}`)}
-      ${v(`-r\\,${Wn} = -\\frac{1}{2}\\,m r^2\\,${al}\\quad (R_z)`)}
-      <h4>${L_('R', 'z')}</h4>${v(`${Wn} = \\frac{1}{2}\\,m r\\,${al}`)}
-      <h4>${L_('T', 'x')}, met ${'W'} uit ${L_('R', 'z')}</h4>${v(`mg\\sin\\theta - \\frac{1}{2}\\,m r\\,${al} = m r\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{2}{3}\\,\\frac{g\\sin\\theta}{r}`)}
+      ${v(`-r\\,${Wn} = -\\frac{1}{2}\\,m r^2\\,${al}\\quad (R_{C,z})`)}
+      <h4>${L_('R', 'C,z')}</h4>${v(`${Wn} = \\frac{1}{2}\\,m r\\,${al}`)}
+      <h4>${L_('T', 'x')}, met ${'W'} uit ${L_('R', 'C,z')}</h4>${v(`mg\\sin\\theta - \\frac{1}{2}\\,m r\\,${al} = m r\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{2}{3}\\,\\frac{g\\sin\\theta}{r}`)}
       <h4>${L_('T', 'y')}</h4>${v(`${Nn} = mg\\cos\\theta`)}
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{2}{3}\\,\\frac{g\\sin\\theta}{r}\\,\\vec e_z = -${D(a0 / RC)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= r\\,${al} = \\frac{2}{3}\\,g\\sin\\theta = ${D(a0)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg\\cos\\theta = ${D(M * g * Math.cos(thr))}\\ \\mathrm{N} \\\\ ${Wn} &= \\frac{1}{3}\\,mg\\sin\\theta = ${D(M * g * Math.sin(thr) / 3)}\\ \\mathrm{N} \\end{aligned}`)}</div>
       <h4>Voorwaarde: niet slippen</h4>${v(`|${Wn}| \\le \\mu\\,${Nn} \\;\\Leftrightarrow\\; \\frac{1}{3}\\,mg\\sin\\theta \\le \\mu\\,mg\\cos\\theta`)}

@@ -147,7 +147,7 @@ TM1.catalogus = [
       { id: '20.12', titel: 'Remmende windturbine', status: 'klaar', opmerking: 'uit les groep B' },
       { id: '20.13', titel: 'Wasmachine', status: 'klaar', opmerking: 'uit les groep B' },
       { id: 'wc20', soort: 'wc', titel: 'Kast in een remmende pick-up', pad: 'h20-dynamica-star-lichaam/wc20-kast-in-remmende-pickup.html', status: 'klaar', opmerking: 'kinematica + dynamica, examenvraag januari 2022' },
-      { id: 'wc20b', soort: 'wc', titel: 'Stofzuiger in de kelder', pad: 'h20-dynamica-star-lichaam/wc20-stofzuiger.html', status: 'klaar', opmerking: 'translatie met wrijving en zuigkracht, examenvraag januari 2025' }]},
+      { id: 'wc20b', soort: 'wc', titel: 'Stofzuiger in kelder', pad: 'h20-dynamica-star-lichaam/wc20-stofzuiger.html', status: 'klaar', opmerking: 'translatie met wrijving en zuigkracht, examenvraag januari 2025' }]},
     { nr: 21, titel: 'Dynamica van star lichaam in vlakke beweging: Steiner', map: 'h21-steiner', items: [
       { id: '21.1', titel: 'Scharnierende staaf rond vaste as' }]}
   ]},

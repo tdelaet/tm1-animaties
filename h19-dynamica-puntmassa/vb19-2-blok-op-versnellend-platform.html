@@ -237,7 +237,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -293,9 +293,9 @@ function stapInhoud() {
       <p class="noot">De versnelling komt uit stap 2: het blok beweegt mee met het platform, enkel volgens <i>y</i>.</p>
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
       <h4>Boekhouding</h4>
-      <p>(<i>T<sub>x</sub></i>) is identiek nul (0 = 0).<br><b>Onbekenden</b> (één): ${tx(kl(KR, 'R'))}.<br><b>Vergelijkingen</b> (één): (<i>T<sub>y</sub></i>).<br>De voorwaarde ${tx(`${kl(KR, 'R')} \\ge 0`)} controleren we achteraf.</p>`;
+      <p>${TM1.label('T', 'x')} is identiek nul (0 = 0).<br><b>Onbekenden</b> (één): ${tx(kl(KR, 'R'))}.<br><b>Vergelijkingen</b> (één): ${TM1.label('T', 'y')}.<br>De voorwaarde ${tx(`${kl(KR, 'R')} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 4) h = `${v(COMP)}
-      <h4>(<i>T<sub>y</sub></i>)</h4>${v(`${kl(KR, 'R')} - mg = ma`)}
+      <h4>${TM1.label('T', 'y')}</h4>${v(`${kl(KR, 'R')} - mg = ma`)}
       <div class="kader">${v(`${kl(KR, 'R')} = m\\,(g + a)`)}</div>
       <p class="noot">Met de illustratiewaarde <i>a</i> = 0.500 <i>g</i> (naar boven) is <i>R</i> = 1.50 <i>mg</i>.</p>`;
   else h = `<div class="kader">${v(`${kl(KR, 'R')} = m\\,(g + a)`)}</div>

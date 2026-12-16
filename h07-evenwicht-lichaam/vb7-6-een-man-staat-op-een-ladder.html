@@ -185,12 +185,12 @@ function drawScene() {
     ctx.setLineDash([3, 4]); ctx.strokeStyle = g ? kleur : '#9aa1aa'; ctx.lineWidth = g ? 2.6 : 1.3; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); };
   // F12: vanuit 12 schuin naar linksboven (F12x < 0, F12y > 0), met de projecties op de assen als stippellijnen
   const o = oplossing(), sk = 1.1 * S / 830, a = P2(R12());
-  const fx = stap >= 3 ? o.F12x * sk : -0.45 * S, fy = stap >= 3 ? o.F12y * sk : 1.0 * S;
+  const fx = stap >= 4 ? o.F12x * sk : -0.45 * S, fy = stap >= 4 ? o.F12y * sk : 1.0 * S;
   const tip = { x: a.x + fx, y: a.y - fy }, px = { x: tip.x, y: a.y }, py = { x: a.x, y: tip.y };
   lijn(tip, px, 0, K12); lijn(tip, py, 0, K12); lijn(a, px, gl('12', 'x'), K12); lijn(a, py, gl('12', 'yneer'), K12);
   arrow(ctx, a.x, a.y, tip.x, tip.y, K12, { w: 2.8, head: 12 }); label(ctx, 'F', '12', tip.x - 30, tip.y + 2, K12, { vec: true, size: 14 });
   // F13: vanuit 13 horizontaal naar rechts
-  const b = P2(R13()), l13 = stap >= 3 ? Math.max(14, o.F13 * sk * 2.2) : 0.7 * S, g13 = gl('13', 'xin');
+  const b = P2(R13()), l13 = stap >= 4 ? Math.max(14, o.F13 * sk * 2.2) : 0.7 * S, g13 = gl('13', 'xin');
   if (g13) arrow(ctx, b.x, b.y, b.x + l13, b.y, gloed(g13), { w: 12, head: 22 });
   arrow(ctx, b.x, b.y, b.x + l13, b.y, K13, { w: g13 ? 3.6 : 2.8, head: g13 ? 14 : 12 }); label(ctx, 'F', '13', b.x + l13 + 6, b.y + 5, K13, { vec: true, size: 14 });
   punt(ctx, a, '12', 8, 16); punt(ctx, b, '13', -26, -6);
@@ -229,7 +229,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -243,7 +243,7 @@ function vldFormules() {
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen en oplossen', 'Interpretatie'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie'];
 const ISO = `<div class="kader"><b>Statisch bepaald (isostatisch).</b> De ruwe vloer verhindert in 12 translatie volgens negatieve <i>y</i> en (zolang de ladder niet schuift) translatie ∥ <i>x</i>; de gladde wand verhindert in 13 enkel translatie volgens negatieve <i>x</i>: drie beperkingen voor de drie vrijheidsgraden van de ladder in 2D. Geen enkele verbinding verhindert de rotatie, maar samen verhinderen ze elke beweging van de ladder.</div>`;
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
@@ -266,6 +266,7 @@ function stapInhoud() {
   $('rtitel').textContent = stap === 2 ? VERB[gekozen].naam : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const t = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const LB = TM1.label;   // label van een vergelijking in de tekst, bv. LB('T', 'x'), LB('R', 'A,z')
   const G_ = kl(KG, '\\vec G'), F_ = kl(KF, '\\vec F'), F12 = kl(K12, '\\vec F_{12}'), F13 = kl(K13, '\\vec F_{13}');
   let h_ = '';
   if (stap === 1) h_ = `<p>Strikt genomen zijn er vier lichamen: 1 = de ladder, 2 = de horizontale vloer, 3 = de verticale wand en 4 = de man. De krachtwerking van de man op de ladder is niet meer dan een verticale kracht: de man blijft buiten beschouwing en zijn gewicht is een uitwendige kracht ${t(F_)} op de ladder.</p>
@@ -280,18 +281,24 @@ function stapInhoud() {
       <p class="noot">Door de keuze van het punt 12 komt maar één onbekende reactiekracht in deze vergelijking voor: ${t(F13)}.</p>
       <hr>
       <h4>Krachtenevenwicht in componenten</h4>
-      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ -G\\\\ 0\\end{Bmatrix}')} + ${kl(K12, '\\begin{Bmatrix}F_{12x}\\\\ F_{12y}\\\\ 0\\end{Bmatrix}')} + ${kl(K13, '\\begin{Bmatrix}F_{13}\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}0\\\\ -F\\\\ 0\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}`)}
+      ${v(`${kl(KG, '\\begin{Bmatrix}0\\\\ -G\\\\ 0\\end{Bmatrix}')} + ${kl(K12, '\\begin{Bmatrix}F_{12x}\\\\ F_{12y}\\\\ 0\\end{Bmatrix}')} + ${kl(K13, '\\begin{Bmatrix}F_{13}\\\\ 0\\\\ 0\\end{Bmatrix}')} + ${kl(KF, '\\begin{Bmatrix}0\\\\ -F\\\\ 0\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\\\ (T_z)\\end{matrix}`)}
       <h4>Momentenevenwicht rond 12, uitgewerkt met determinanten</h4>
       ${v(`${det('-0.5L\\cos\\alpha & 0.5L\\sin\\alpha & 0', ['0', '-G', '0'], KG)} + ${det('-L\\cos\\alpha & L\\sin\\alpha & 0', ['F_{13}', '0', '0'], K13)}`)}
       ${v(`+ ${det('-H\\cot\\alpha & H & 0', ['0', '-F', '0'], KF)} = \\vec 0`)}
-      ${v(`\\Leftrightarrow\\; \\begin{Bmatrix}0\\\\ 0\\\\ 0.5GL\\cos\\alpha\\end{Bmatrix} + \\begin{Bmatrix}0\\\\ 0\\\\ -${kl(K13, 'F_{13}')}L\\sin\\alpha\\end{Bmatrix} + \\begin{Bmatrix}0\\\\ 0\\\\ FH\\cot\\alpha\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}`)}
-      <h4>Oplossing</h4>
+      ${v(`\\Leftrightarrow\\; \\begin{Bmatrix}0\\\\ 0\\\\ 0.5GL\\cos\\alpha\\end{Bmatrix} + \\begin{Bmatrix}0\\\\ 0\\\\ -${kl(K13, 'F_{13}')}L\\sin\\alpha\\end{Bmatrix} + \\begin{Bmatrix}0\\\\ 0\\\\ FH\\cot\\alpha\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ 0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(R_{12,x})\\\\ (R_{12,y})\\\\ (R_{12,z})\\end{matrix}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${t(kl(K12, 'F_{12x}'))}, ${t(kl(K12, 'F_{12y}'))} en ${t(kl(K13, 'F_{13}'))}.<br><b>Vergelijkingen</b> (drie): ${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('R', '12,z')}; ${LB('T', 'z')}, ${LB('R', '12,x')} en ${LB('R', '12,y')} zijn identiek 0 = 0 (het probleem is vlak).<br><b>Voorwaarden</b> (achteraf te controleren): ${t(`${kl(K12, 'F_{12y}')} \\ge 0`)} en ${t(`${kl(K13, 'F_{13}')} \\ge 0`)} (contact), en ${t(`|${kl(K12, 'F_{12x}')}| \\le \\mu_s\\,${kl(K12, 'F_{12y}')}`)} (de ladder schuift niet).</p>
+      <p class="noot">De wrijving is hier geen vergelijking ${LB('W', 'r')}: zolang de ladder niet schuift, is de wrijvingskracht ${t(kl(K12, 'F_{12x}'))} een gewone onbekende, begrensd door de voorwaarde. Drie onafhankelijke vergelijkingen voor drie onbekenden: dat klopt met de vaststelling in stap 2 dat de ladder statisch bepaald (isostatisch) is.</p>`;
+  } else if (stap === 4) {
+    h_ = `<h4>${LB('R', '12,z')}</h4>
       ${v(`${kl(K13, 'F_{13}')} = 0.5G\\cot\\alpha + F\\,\\frac{H\\cot\\alpha}{L\\sin\\alpha} = 0.5G\\cot\\alpha + F h\\cot\\alpha`)}
       <p class="noot">met ${t('h = H/(L\\sin\\alpha)')} de relatieve hoogte van de man op de ladder (<i>h</i> = 0 op de vloer, <i>h</i> = 1 helemaal bovenaan).</p>
+      <h4>${LB('T', 'x')} en ${LB('T', 'y')}</h4>
       ${v(`${kl(K12, 'F_{12x}')} = -${kl(K13, 'F_{13}')} = (-0.5G - Fh)\\cot\\alpha, \\qquad ${kl(K12, 'F_{12y}')} = G + F`)}
       <h4>Numeriek</h4>
       <p class="noot">Met de gegevens uit de opgave: <i>G</i> = 80 N, <i>F</i> = 750 N, <i>L</i> = 3 m, <i>α</i> = 60°.</p>
-      ${v(`${kl(K12, 'F_{12x}')} = -23.1\\ \\text{N} - 433\\ \\text{N}\\cdot h, \\qquad ${kl(K12, 'F_{12y}')} = 830\\ \\text{N}, \\qquad ${kl(K13, 'F_{13}')} = 23.1\\ \\text{N} + 433\\ \\text{N}\\cdot h`)}`;
+      <div class="kader">${v(`${kl(K12, 'F_{12x}')} = -23.1\\ \\text{N} - 433\\ \\text{N}\\cdot h, \\qquad ${kl(K12, 'F_{12y}')} = 830\\ \\text{N}, \\qquad ${kl(K13, 'F_{13}')} = 23.1\\ \\text{N} + 433\\ \\text{N}\\cdot h`)}</div>
+      <p class="noot">De voorwaarden ${t(`${kl(K12, 'F_{12y}')} \\ge 0`)} en ${t(`${kl(K13, 'F_{13}')} \\ge 0`)} zijn voldaan; de voorwaarde tegen schuiven volgt in stap 5.</p>`;
   } else {
     const o = oplossing(), max = mu * o.F12y, hmax = (mu * (G0 + F0) / (1 / Math.tan(alfa)) - 0.5 * G0) / F0, slip = Math.abs(o.F12x) > max + 1e-9;
     h_ = `<p>De verticale reactie is onafhankelijk van de plaats waar de man op de ladder staat, maar de horizontale reactie hangt wel af van zijn hoogte: hoe hoger hij klimt, hoe groter de horizontale reactie.</p>
@@ -312,7 +319,7 @@ function stapInhoud() {
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((tt, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${tt}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 4) { alfa = rad(A0); mu = MU0; h = 0.65; } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 5) { alfa = rad(A0); mu = MU0; h = 0.65; } render(); });
 }
 function render() { stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); proefTabel(); });

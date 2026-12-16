@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Werkcollege – Stofzuiger in de kelder</title>
+<title>Werkcollege – Stofzuiger in kelder</title>
 <link rel="stylesheet" href="../gedeeld/fonts/fonts.css">
 <link rel="stylesheet" href="../gedeeld/katex/katex.min.css">
 <script defer src="../gedeeld/katex/katex.min.js"></script>
@@ -50,7 +50,7 @@
 <div class="wrap">
   <a class="terug" href="../index.html#handboek">← Alle animaties</a>
   <header>
-    <h1>Werkcollege — Stofzuiger in de kelder</h1>
+    <h1>Werkcollege — Stofzuiger in kelder</h1>
   </header>
 
   <div class="instructie card">
@@ -97,7 +97,7 @@ const g = 10.0, MGR = 3.00, MST = 1.50, L = 4.00, AC = 0.667, IC = 6.00, MU = 0.
 const M = MGR + MST, GW = M * g, BC = L - AC;   // BC: afstand van C tot B
 let thS = TH0, stap = 1, gekozen = 'A', anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1;   // thS: hoek θ (schuifknop in stap 5)
 const graden = th => th * 180 / Math.PI;
-// oplossing: (T_y) N_A = F_z + G, (W_r) W_A = μ N_A, (R_z) F, (T_x) a_C
+// oplossing: (T_y) N_A = F_z + G, (W_r) W_A = μ N_A, (R_{C,z}) F, (T_x) a_C
 function opl(th = thS, mu = MU, fz = FZ) {
   const c = Math.cos(th), s = Math.sin(th), N = fz + GW, W = mu * N, F = AC * ((N - fz) * c - W * s) / (BC * s);
   return { N, W, F, a: (F - W) / M };
@@ -272,7 +272,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -327,7 +327,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const Fv = kl(KF, '\\vec F'), NAv = kl(KN, '\\vec N_A'), WAv = kl(KW, '\\vec W_A'), FZv = kl(KZ, '\\vec F_z'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha');
   const F = kl(KF, 'F'), NA = kl(KN, 'N_A'), WA = kl(KW, 'W_A'), Fz = kl(KZ, 'F_z'), Gs = kl(KG, 'G'), aC = kl(KA, 'a_C'), al = kl(KA, '\\alpha');
-  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)', Wr = '(<i>W<sub>r</sub></i>)';
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = TM1.label('T', 'x'), Ty = TM1.label('T', 'y'), Rz = TM1.label('R', 'C,z'), Wr = TM1.label('W', 'r');
   const o = opl(TH0), c0 = Math.cos(TH0), s0 = Math.sin(TH0);
   const mN = '\\ \\mathrm{N}', mNm = '\\ \\mathrm{N\\,m}', mm = '\\ \\mathrm{m}', ms2 = '\\ \\mathrm{m/s^2}', kg = '\\ \\mathrm{kg}';
   let h = '';
@@ -342,8 +342,8 @@ function stapInhoud() {
       ${v_(`${kl(KF, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N_A\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W_A\\\\ 0\\end{Bmatrix}')} + ${kl(KZ, '\\begin{Bmatrix}0\\\\ -F_z\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -G\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_C\\\\ 0\\end{Bmatrix}')}${TXY}`)}
       <p class="noot">De versnelling komt uit stap 2: ${tx(`${A_} = \\{${aC},\\ 0\\}`)} en ${tx(`${AL} = \\vec 0`)}.</p>
       <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het massacentrum C)</h4>${v_(`\\vec r_{A/C}\\times\\big(${NAv} + ${WAv} + ${FZv}\\big) + \\vec r_{B/C}\\times ${Fv} = I_C\\,${AL}`)}
-      ${v_(`-${F}\\,\\big(|AB| - |AC|\\big)\\sin\\theta - ${WA}\\,|AC|\\sin\\theta + \\big(${NA} - ${Fz}\\big)|AC|\\cos\\theta = I_C\\,${al} = 0\\quad (R_z)`)}
-      <p class="noot">Met ${tx('\\vec r_{A/C} = |AC|\\{\\cos\\theta,\\ -\\sin\\theta\\}')} en ${tx('\\vec r_{B/C} = \\big(|AB| - |AC|\\big)\\{-\\cos\\theta,\\ \\sin\\theta\\}')} (<i>x</i> wijst naar links). Het gewicht grijpt aan in C en levert geen moment rond C. De <i>z</i>-as wijst in het blad: een positief moment draait in wijzerzin.</p>
+      ${v_(`-${F}\\,\\big(|AB| - |AC|\\big)\\sin\\theta - ${WA}\\,|AC|\\sin\\theta + \\big(${NA} - ${Fz}\\big)|AC|\\cos\\theta = I_C\\,${al} = 0\\quad (R_{C,z})`)}
+      <p class="noot">Het gewicht grijpt aan in C en levert geen moment rond C. De <i>z</i>-as wijst in het blad: een positief moment draait in wijzerzin.</p>
       <h4>Bijkomende vergelijking</h4>
       <p><b>Wrijving</b> (de stofzuiger schuift over de vloer):</p>${v_(`|${WA}| = \\mu\\,${NA}\\quad (W_r)`)}
       <h4>Boekhouding</h4>

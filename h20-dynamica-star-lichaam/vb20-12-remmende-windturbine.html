@@ -361,7 +361,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -409,8 +409,8 @@ function stapInhoud() {
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const R_ = kl(KR, '\\vec R_L'), ML = kl(KR, '\\vec M_L'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha'), Mr = kl(KM, 'M_\\text{rem}');
-  const TXYZ = "\\quad \\begin{matrix}(T_{x'})\\\\ (T_{y'})\\\\ (T_{z'})\\end{matrix}", RXYZ = "\\quad \\begin{matrix}(R_{x'})\\\\ (R_{y'})\\\\ (R_{z'})\\end{matrix}";
-  const L_ = (a, i) => `(<i>${a}</i>${i ? `<sub><i>${i}</i>′</sub>` : ''})`;   // label van een vergelijking in de tekst, bv. (T_x′)
+  const TXYZ = "\\quad \\begin{matrix}(T_{x'})\\\\ (T_{y'})\\\\ (T_{z'})\\end{matrix}", RXYZ = "\\quad \\begin{matrix}(R_{C,x'})\\\\ (R_{C,y'})\\\\ (R_{C,z'})\\end{matrix}";
+  const L_ = (a, i) => TM1.label(a, i ? i + "'" : '');   // label van een vergelijking in de tekst, bv. (T_x') in het meedraaiende assenstelsel
   const RV = kl(KR, "\\begin{Bmatrix}R_{x'}\\\\ R_{y'}\\\\ R_{z'}\\end{Bmatrix}"), MV = kl(KR, "\\begin{Bmatrix}M_{x'}\\\\ M_{y'}\\\\ 0\\end{Bmatrix}");
   const MRV = kl(KM, '\\begin{Bmatrix}0\\\\ 0\\\\ -M_\\text{rem}\\end{Bmatrix}'), MR_ = kl(KM, '\\vec M_\\text{rem}');
   const GV = kl(KG, '3mg\\begin{Bmatrix}0\\\\ -\\cos 4^\\circ\\\\ \\sin 4^\\circ\\end{Bmatrix}');
@@ -434,10 +434,10 @@ function stapInhoud() {
       ${v("I_{O'z'}^\\text{wiek} = \\int_V \\rho\\, r_{\\perp O'}^2\\,\\mathrm dV = \\frac{m l^2}{3} \\qquad\\Rightarrow\\qquad I_{O'z'} = 3\\cdot\\frac{m l^2}{3} = m l^2")}
       <p><b>Voorwaarde uit de verbinding:</b> geen.</p>
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (zeven): ${tx(Rx)}, ${tx(Ry)}, ${tx(Rz)}, ${tx(Mx)}, ${tx(My)}, ${tx(Mr)} en ${tx(al)}.<br><b>Vergelijkingen</b> (zeven): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('T', 'z')}, ${L_('R', 'x')}, ${L_('R', 'y')}, ${L_('R', 'z')} en ${L_('K')}.</p>`;
+      <p><b>Onbekenden</b> (zeven): ${tx(Rx)}, ${tx(Ry)}, ${tx(Rz)}, ${tx(Mx)}, ${tx(My)}, ${tx(Mr)} en ${tx(al)}.<br><b>Vergelijkingen</b> (zeven): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('T', 'z')}, ${L_('R', 'C,x')}, ${L_('R', 'C,y')}, ${L_('R', 'C,z')} en ${L_('K')}.</p>`;
   else if (stap === 4) h = `<h4>${L_('K')}</h4>${v(`${al} = \\frac{\\omega_0}{\\Delta t} = \\frac{2\\pi n_0}{60\\,\\Delta t} \\qquad \\omega_0 = ${D(W0)}\\ \\mathrm{rad/s}`)}
-      <h4>${L_('R', 'z')}, met ${tx("I_{O'z'} = ml^2")}</h4>${v(`-${Mr} = -m l^2\\,${al} \\qquad\\Rightarrow\\qquad ${Mr} = m l^2\\,${al}`)}
-      <h4>${L_('R', 'x')} en ${L_('R', 'y')}</h4>${v(`${Mx} = ${My} = 0`)}
+      <h4>${L_('R', 'C,z')}, met ${tx("I_{O'z'} = ml^2")}</h4>${v(`-${Mr} = -m l^2\\,${al} \\qquad\\Rightarrow\\qquad ${Mr} = m l^2\\,${al}`)}
+      <h4>${L_('R', 'C,x')} en ${L_('R', 'C,y')}</h4>${v(`${Mx} = ${My} = 0`)}
       <h4>${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('T', 'z')}</h4>${v(`${Rx} = 0, \\qquad ${Ry} = 3mg\\cos 4^\\circ, \\qquad ${Rz} = -3mg\\sin 4^\\circ`)}
       <p class="noot">Met ${tx(`I_{O'z'} = ml^2 = ${E6(IZ)}\\ \\mathrm{kg\\,m^2}`)} en ${tx(`3mg = ${E6(GT)}\\ \\mathrm N`)}:</p>
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{\\omega_0}{\\Delta t}\\,\\vec e_{z'} = -${D(alv)}\\,\\vec e_{z'}\\ \\mathrm{rad/s^2} \\\\ ${Mr} &= m l^2\\,\\frac{\\omega_0}{\\Delta t} = ${E6(Mrem)}\\ \\mathrm{N\\,m} \\qquad (${MR_} = -${E6(Mrem)}\\,\\vec e_{z'}\\ \\mathrm{N\\,m}) \\\\ ${R_} &= \\begin{Bmatrix}0\\\\ 3mg\\cos 4^\\circ\\\\ -3mg\\sin 4^\\circ\\end{Bmatrix} = \\begin{Bmatrix}0\\\\ ${E6(GT * Math.cos(TILT))}\\\\ -${E3(GT * Math.sin(TILT))}\\end{Bmatrix}\\ \\mathrm N \\\\ ${ML} &= \\vec 0 \\end{aligned}`)}</div>

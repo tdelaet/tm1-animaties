@@ -191,12 +191,12 @@ function drawScene() {
   const lijn = (a, b, gq, kleur) => { ctx.save(); ctx.lineCap = 'round'; if (gq) { ctx.strokeStyle = gloed(gq); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
     ctx.setLineDash([3, 4]); ctx.strokeStyle = gq ? kleur : '#9aa1aa'; ctx.lineWidth = gq ? 2.6 : 1.3; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore(); };
   // R_A vanuit A schuin naar rechtsboven, met de projecties op de assen
-  const sk = 0.0075 * S, a = P2(p.A), fx = stap >= 3 ? o.RAx * sk : 0.3 * S, fy = stap >= 3 ? o.RAy * sk : 0.16 * S;
+  const sk = 0.0075 * S, a = P2(p.A), fx = stap >= 4 ? o.RAx * sk : 0.3 * S, fy = stap >= 4 ? o.RAy * sk : 0.16 * S;
   const tip = { x: a.x + fx, y: a.y - fy }, px = { x: tip.x, y: a.y }, py = { x: a.x, y: tip.y };
   lijn(tip, px, 0, KA); lijn(tip, py, 0, KA); lijn(a, px, gl('A', 'x'), KA); lijn(a, py, gl('A', 'y'), KA);
   arrow(ctx, a.x, a.y, tip.x, tip.y, KA, { w: 2.8, head: 12 }); label(ctx, 'R', 'A', tip.x + 6, tip.y + 4, KA, { vec: true, size: 14 });
   // R_B horizontaal in B (in stap 3 en 4 met de gevonden zin: naar links)
-  const b = P2(p.B), lb = stap >= 3 ? o.RB * sk : 0.3 * S, gB = gl('B', 'x');
+  const b = P2(p.B), lb = stap >= 4 ? o.RB * sk : 0.3 * S, gB = gl('B', 'x');
   if (gB) arrow(ctx, b.x, b.y, b.x + lb, b.y, gloed(gB), { w: 12, head: 22 });
   arrow(ctx, b.x, b.y, b.x + lb, b.y, KB, { w: gB ? 3.6 : 2.8, head: gB ? 14 : 12 }); label(ctx, 'R', 'B', b.x + lb + (lb < 0 ? -22 : 6), b.y - 6, KB, { vec: true, size: 14 });
   lbl(ctx, a, 'A', -16, 14); lbl(ctx, b, 'B', -16, -6);
@@ -240,7 +240,7 @@ function drawLoep() {
 
 // ---------- formules ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 const nf = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toString();
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
@@ -254,7 +254,7 @@ function vldFormules() {
 
 // ---------- rechterkaart ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen en oplossen', 'Interpretatie'];
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie'];
 const ISO = `<div class="kader"><b>Statisch bepaald (isostatisch).</b> Het vaste scharnier A verhindert translatie ∥ <i>x</i> en ∥ <i>y</i> (2 beperkingen), het verticaal glijdend scharnier B enkel translatie ∥ <i>x</i> (1 beperking): drie beperkingen voor de drie vrijheidsgraden van het lichaam in 2D, dus drie scalaire onbekenden.</div>`;
 function proefTabel() {
   if (stap !== 2) { $('proef').innerHTML = ''; return; }
@@ -276,6 +276,7 @@ function stapInhoud() {
   $('rtitel').textContent = stap === 2 ? VERB[gekozen].naam : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
   const v = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
   const t = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const LB = TM1.label;   // label van een vergelijking in de tekst, bv. LB('T', 'x'), LB('R', 'A,z')
   const o = oplossing(), p = punten(), Z = o.z.Z;
   const Gs = kl(KL, '\\vec G_s'), Gl = kl(KL, '\\vec G_l'), RA = kl(KA, '\\vec R_A'), RB = kl(KB, '\\vec R_B');
   let h = '';
@@ -298,10 +299,18 @@ function stapInhoud() {
       <h4>Momentenevenwicht rond A, uitgewerkt met determinanten</h4>
       ${v(`${det(`${nf(Z.x, 3)}\\,\\text{m} & ${nf(Z.y, 3)}\\,\\text{m} & 0`, ['0', `-${nf(o.Gs)}\\,\\text{N}`, '0'], KL)} + ${det(`${nf(p.E.x, 3)}\\,\\text{m} & ${nf(p.E.y, 3)}\\,\\text{m} & 0`, ['0', `-${nf(o.Gl)}\\,\\text{N}`, '0'], KL)}`)}
       ${v(`+ ${det(`0 & ${nf(hAB, 2)}\\,\\text{m} & 0`, ['R_B', '0', '0'], KB)} = \\vec 0`)}
-      ${v(`\\Leftrightarrow\\; (${nf(o.M)}\\ \\text{N\\,m} - ${nf(hAB, 2)}\\ \\text{m}\\;${kl(KB, 'R_B')})\\,\\vec e_z = \\vec 0 \\;\\Rightarrow\\; ${kl(KB, 'R_B')} = ${nf(o.RB)}\\ \\text{N}`)}
+      ${v(`\\Leftrightarrow\\; (${nf(o.M)}\\ \\text{N\\,m} - ${nf(hAB, 2)}\\ \\text{m}\\;${kl(KB, 'R_B')})\\,\\vec e_z = \\vec 0 \\quad (R_{A,z})`)}
       <h4>Krachtenevenwicht in componenten</h4>
-      ${v(`${kl(KL, `\\begin{Bmatrix}0\\\\ -${nf(o.Gs)}\\,\\text{N}\\end{Bmatrix}`)} + ${kl(KL, `\\begin{Bmatrix}0\\\\ -${nf(o.Gl)}\\,\\text{N}\\end{Bmatrix}`)} + ${kl(KB, `\\begin{Bmatrix}${nf(o.RB)}\\,\\text{N}\\\\ 0\\end{Bmatrix}`)} + ${kl(KA, '\\begin{Bmatrix}R_{Ax}\\\\ R_{Ay}\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\end{Bmatrix}`)}
-      ${v(`\\Rightarrow\\; ${RA} = ${kl(KA, `\\begin{Bmatrix}${nf(o.RAx)}\\ \\text{N}\\\\ ${nf(o.RAy)}\\ \\text{N}\\end{Bmatrix}`)}, \\qquad ${RB} = ${kl(KB, `\\begin{Bmatrix}${nf(o.RB)}\\ \\text{N}\\\\ 0\\end{Bmatrix}`)}`)}`;
+      ${v(`${kl(KL, `\\begin{Bmatrix}0\\\\ -${nf(o.Gs)}\\,\\text{N}\\end{Bmatrix}`)} + ${kl(KL, `\\begin{Bmatrix}0\\\\ -${nf(o.Gl)}\\,\\text{N}\\end{Bmatrix}`)} + ${kl(KB, '\\begin{Bmatrix}R_B\\\\ 0\\end{Bmatrix}')} + ${kl(KA, '\\begin{Bmatrix}R_{Ax}\\\\ R_{Ay}\\end{Bmatrix}')} = \\begin{Bmatrix}0\\\\ 0\\end{Bmatrix}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (drie): ${t(kl(KA, 'R_{Ax}'))}, ${t(kl(KA, 'R_{Ay}'))} en ${t(kl(KB, 'R_B'))}.<br><b>Vergelijkingen</b> (drie): ${LB('T', 'x')}, ${LB('T', 'y')} en ${LB('R', 'A,z')}; de <i>x</i>- en <i>y</i>-component van de momentenvergelijking zijn identiek 0 = 0 (het probleem is vlak).</p>
+      <p class="noot">Drie onafhankelijke vergelijkingen voor drie onbekenden: dat klopt met de vaststelling in stap 2 dat het lichaam statisch bepaald (isostatisch) is.</p>`;
+  } else if (stap === 4) {
+    h = `<h4>${LB('R', 'A,z')}</h4>
+      ${v(`${kl(KB, 'R_B')} = \\frac{${nf(o.M)}\\ \\text{N\\,m}}{${nf(hAB, 2)}\\ \\text{m}} = ${nf(o.RB)}\\ \\text{N}`)}
+      <h4>${LB('T', 'x')} en ${LB('T', 'y')}</h4>
+      ${v(`${kl(KA, 'R_{Ax}')} = -${kl(KB, 'R_B')} = ${nf(o.RAx)}\\ \\text{N}, \\qquad ${kl(KA, 'R_{Ay}')} = ${nf(o.Gs)}\\ \\text{N} + ${nf(o.Gl)}\\ \\text{N} = ${nf(o.RAy)}\\ \\text{N}`)}
+      <div class="kader">${v(`${RA} = ${kl(KA, `\\begin{Bmatrix}${nf(o.RAx)}\\ \\text{N}\\\\ ${nf(o.RAy)}\\ \\text{N}\\end{Bmatrix}`)}, \\qquad ${RB} = ${kl(KB, `\\begin{Bmatrix}${nf(o.RB)}\\ \\text{N}\\\\ 0\\end{Bmatrix}`)}`)}</div>`;
   } else {
     h = `<p>Hoewel er enkel <b>verticale</b> belastingen optreden, is de grootste reactiecomponent volgens de <b>horizontale</b> as. De gewichten geven een moment rond A dat enkel door het koppel van de horizontale krachten in A en B (met arm AB) gecompenseerd kan worden: ${t(`${kl(KB, 'R_B')} = M_\\text{gewichten}/\\overline{AB}`)}.</p>
       <div class="slider"><div class="lab"><span>Afstand <span class="i">AB</span> tussen de steunpunten</span><b>${nf(hAB, 2)} m</b></div><input type="range" id="hH" min="0.1" max="0.8" step="0.01" value="${hAB}"></div>
@@ -316,7 +325,7 @@ function stapInhoud() {
 }
 function stapKnoppen() {
   $('stappen').innerHTML = STAPPEN.map((tt, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${tt}</button>`).join('');
-  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 4) { hAB = H0; mL = ML0; } render(); });
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; if (stap !== 5) { hAB = H0; mL = ML0; } render(); });
 }
 function render() { stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); }
 window.addEventListener('load', () => { vldFormules(); stapInhoud(); proefTabel(); });

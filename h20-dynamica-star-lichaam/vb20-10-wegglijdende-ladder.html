@@ -311,7 +311,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -372,7 +372,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const N1v = kl(KN1, '\\vec N_1'), N2v = kl(KN2, '\\vec N_2'), Wv = kl(KW, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
   const N1 = kl(KN1, 'N_1'), N2 = kl(KN2, 'N_2'), Ws = kl(KW, 'W'), ax = kl(KA, 'a_{Cx}'), ay = kl(KA, 'a_{Cy}'), XY = '\\quad \\begin{matrix}(x)\\\\ (y)\\end{matrix}';
-  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)', Kx = '(<i>K<sub>x</sub></i>)', Ky = '(<i>K<sub>y</sub></i>)';
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = TM1.label('T', 'x'), Ty = TM1.label('T', 'y'), Rz = TM1.label('R', 'C,z'), Kx = TM1.label('K', 'x'), Ky = TM1.label('K', 'y');
   const o0 = opl(AL0), mus = '\\mu';
   const muForm = `\\frac{\\frac{L}{2}\\cos\\theta\\,${N1} - \\Big(I_C + m\\big(\\frac{L}{2}\\big)^2\\sin^2\\theta\\Big)${al}}{L\\sin\\theta\\,${N1}}`;
   const muForm5 = `\\frac{\\frac{L}{2}\\cos\\theta\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big) - \\Big(\\frac{L^2}{12} + \\big(\\frac{L}{2}\\big)^2\\sin^2\\theta\\Big)${al}}{L\\sin\\theta\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big)}`;
@@ -386,7 +386,7 @@ function stapInhoud() {
       ${v_(`${kl(KN1, '\\begin{Bmatrix}0\\\\ N_1\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KN2, '\\begin{Bmatrix}N_2\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}${TXY}`)}
       <p class="noot">Voor ${tx(A_)} gebruiken we de twee algemene componenten uit stap 2.</p>
       <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het massacentrum C)</h4>${v_(`\\vec r_{A/C}\\times\\big(${N1v} + ${Wv}\\big) + \\vec r_{B/C}\\times ${N2v} = I_C\\,${AL}`)}
-      ${v_(`\\frac{L}{2}\\cos\\theta\\,${N1} - \\frac{L}{2}\\sin\\theta\\,${Ws} - \\frac{L}{2}\\sin\\theta\\,${N2} = I_C\\,${al}\\quad (R_z)`)}
+      ${v_(`\\frac{L}{2}\\cos\\theta\\,${N1} - \\frac{L}{2}\\sin\\theta\\,${Ws} - \\frac{L}{2}\\sin\\theta\\,${N2} = I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="noot">Met ${tx('I_C = mL^2/12')}, ${tx('\\vec r_{A/C} = \\tfrac{L}{2}\\{\\cos\\theta,\\ -\\sin\\theta\\}')} en ${tx('\\vec r_{B/C} = \\tfrac{L}{2}\\{-\\cos\\theta,\\ \\sin\\theta\\}')}. Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = ${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} een draaiing tegen de wijzers in: zo draait de ladder als A van de muur weg glijdt.</p>
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Wrijving</b> (de ladder schuift):</p>${v_(`|${Ws}| = \\mu\\,${N1}\\quad (W_r)`)}
@@ -396,18 +396,18 @@ function stapInhoud() {
       <p>Het toenemen van de hoek <i>θ</i> komt overeen met een rotatie in wijzerzin, dus ${tx(`\\vec\\omega = \\omega\\,\\vec e_z`)} met ${tx('\\omega = -\\frac{d\\theta}{dt}')} en ${tx(`${AL} = ${al}\\,\\vec e_z`)} met ${tx(`${al} = -\\frac{d^2\\theta}{dt^2}`)}. Op het bestudeerde ogenblik is ${tx('\\frac{d\\theta}{dt} = 0')} (stilstand):</p>
       ${v_(`${ax} = \\frac{L}{2}\\sin\\theta\\;${al} \\quad (K_x), \\qquad ${ay} = -\\frac{L}{2}\\cos\\theta\\;${al}\\quad (K_y)`)}</div>
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (zes): ${tx(N1)}, ${tx(N2)}, ${tx(Ws)}, ${tx(mus)}, ${tx(ax)} en ${tx(ay)}; ${tx(al)} is gemeten.<br><b>Vergelijkingen</b> (zes): ${Tx}, ${Ty}, ${Rz}, (<i>W<sub>r</sub></i>), ${Kx} en ${Ky}.</p>
+      <p><b>Onbekenden</b> (zes): ${tx(N1)}, ${tx(N2)}, ${tx(Ws)}, ${tx(mus)}, ${tx(ax)} en ${tx(ay)}; ${tx(al)} is gemeten.<br><b>Vergelijkingen</b> (zes): ${Tx}, ${Ty}, ${Rz}, ${TM1.label('W', 'r')}, ${Kx} en ${Ky}.</p>
       <p><b>Voorwaarden:</b> ${tx(`${N1} \\ge 0`)} en ${tx(`${N2} \\ge 0`)} (vloer en muur duwen), ${tx('\\mu \\ge 0')}.</p>`;
   else if (stap === 4) h = `<h4>${Kx} en ${Ky}: de versnelling van C</h4>
       ${v_(`${ax} = \\frac{L}{2}\\sin\\theta\\;${al} = ${D(o0.ax)}\\ \\mathrm{m/s^2}, \\qquad ${ay} = -\\frac{L}{2}\\cos\\theta\\;${al} = ${D(o0.ay)}\\ \\mathrm{m/s^2}`)}
       <div class="kader">${v_(`${A_} = \\begin{Bmatrix}${D(o0.ax)}\\\\ ${D(o0.ay)}\\end{Bmatrix}\\ \\mathrm{m/s^2}`)}</div>
       <h4>${Ty}: de normaalkracht van de vloer</h4>
       ${v_(`${N1} = mg + m\\,${ay} = m\\Big(g - \\frac{L}{2}\\cos\\theta\\;${al}\\Big) = ${D(o0.N1)}\\ \\mathrm{N}`)}
-      <h4>${Tx}, met (<i>W<sub>r</sub></i>) ingevuld</h4>${v_(`${N2} = \\mu\\,${N1} + m\\,${ax}`)}
-      <h4>${Rz}, met (<i>W<sub>r</sub></i>) en ${Tx} ingevuld</h4>
+      <h4>${Tx}, met ${TM1.label('W', 'r')} ingevuld</h4>${v_(`${N2} = \\mu\\,${N1} + m\\,${ax}`)}
+      <h4>${Rz}, met ${TM1.label('W', 'r')} en ${Tx} ingevuld</h4>
       ${v_(`\\frac{L}{2}\\big(\\cos\\theta - \\mu\\sin\\theta\\big)${N1} - \\frac{L}{2}\\sin\\theta\\big(\\mu\\,${N1} + m\\,${ax}\\big) = I_C\\,${al}`)}
       <div class="kader">${v_(`\\mu = ${muForm} = ${D(o0.mu)}`)}</div>
-      <h4>Terug in (<i>W<sub>r</sub></i>) en ${Tx}</h4>${v_(`|${Ws}| = \\mu\\,${N1} = ${D(o0.W)}\\ \\mathrm{N}, \\qquad ${N2} = \\mu\\,${N1} + m\\,${ax} = ${D(o0.N2)}\\ \\mathrm{N}`)}
+      <h4>Terug in ${TM1.label('W', 'r')} en ${Tx}</h4>${v_(`|${Ws}| = \\mu\\,${N1} = ${D(o0.W)}\\ \\mathrm{N}, \\qquad ${N2} = \\mu\\,${N1} + m\\,${ax} = ${D(o0.N2)}\\ \\mathrm{N}`)}
       <div class="kader">${v_(`${N1} = ${D(o0.N1)}\\ \\mathrm{N}, \\qquad |${Ws}| = ${D(o0.W)}\\ \\mathrm{N}, \\qquad ${N2} = ${D(o0.N2)}\\ \\mathrm{N}`)}</div>
       <h4>Voorwaarden</h4>
       <p>${tx(`${N1} > 0`)} en ${tx(`${N2} > 0`)}: de ladder blijft tegen de vloer en de muur. ${tx('\\mu > 0')}: een fysisch mogelijke wrijvingscoëfficiënt.</p>`;

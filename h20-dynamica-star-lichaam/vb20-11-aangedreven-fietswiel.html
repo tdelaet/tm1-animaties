@@ -258,7 +258,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -340,7 +340,7 @@ function deel3(stap, { v, tx, L_, N_, W_, G_, A_, AL_, al, a, Nn, Wn, XY }) {
       ${v(`${KR3} = m${kl(KA, '\\begin{Bmatrix}a_C\\\\ 0\\end{Bmatrix}')}${XY}`)}
       <p class="noot">Het moment <i>M</i> komt niet voor in de translatievergelijking: een moment is geen kracht. De versnelling komt uit stap 2: C beweegt horizontaal, dus enkel volgens <i>x</i>. We tekenen <i>W</i> volgens +<i>x</i>; het teken van de oplossing toont of die zin klopt.</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`${M_} + \\vec r_{P/C}\\times ${W_} = I_C\\,${AL_}`)}
-      ${v(`-${Mn} + r\\,${Wn} = -I_C\\,${al}\\quad (R_z)`)}
+      ${v(`-${Mn} + r\\,${Wn} = -I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="noot">Uit stap 2: ${tx(`${AL_} = -${al}\\,\\vec e_z`)}, met ${tx(`${al} > 0`)} in wijzerzin. Het gewicht grijpt aan in C en de normaalkracht werkt langs de lijn PC: ze leveren geen moment rond C. Met ${tx('\\vec r_{P/C} = -r\\,\\vec e_y')} is ${tx(`\\vec r_{P/C}\\times ${W_} = r\\,${Wn}\\,\\vec e_z`)}.</p>
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Kinematisch verband: rollen zonder slippen.</b></p>${v(`${a} = r\\,${al}\\quad (K)`)}
@@ -348,13 +348,13 @@ function deel3(stap, { v, tx, L_, N_, W_, G_, A_, AL_, al, a, Nn, Wn, XY }) {
       <p><b>Traagheidsmoment</b> van een dunne ring (Tabel 20.1): ${tx('I_C = m r^2')}.</p>
       <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad |${Wn}| \\le \\mu\\,${Nn}\\quad\\text{(niet slippen)}`)}
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (vijf): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)}, ${tx(a)} en ${tx('\\mu_\\text{min}')}.<br><b>Vergelijkingen</b> (vijf): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')}, ${L_('K')} en ${L_('W', 'r')}.<br>De voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
-  if (stap === 4) return `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'z')}:</p>
+      <p><b>Onbekenden</b> (vijf): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)}, ${tx(a)} en ${tx('\\mu_\\text{min}')}.<br><b>Vergelijkingen</b> (vijf): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'C,z')}, ${L_('K')} en ${L_('W', 'r')}.<br>De voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
+  if (stap === 4) return `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'C,z')}:</p>
       ${v(`${KR3} = m${kl(KA, '\\begin{Bmatrix}r\\,\\alpha\\\\ 0\\end{Bmatrix}')}${XY}`)}
-      ${v(`-${Mn} + r\\,${Wn} = -m r^2\\,${al}\\quad (R_z)`)}
+      ${v(`-${Mn} + r\\,${Wn} = -m r^2\\,${al}\\quad (R_{C,z})`)}
       <h4>${L_('T', 'y')}</h4>${v(`${Nn} = mg`)}
       <h4>${L_('T', 'x')}</h4>${v(`${Wn} = m r\\,${al}`)}
-      <h4>${L_('R', 'z')}, met <i>W</i> uit ${L_('T', 'x')}</h4>${v(`-${Mn} + m r^2\\,${al} = -m r^2\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{${Mn}}{2 m r^2}`)}
+      <h4>${L_('R', 'C,z')}, met <i>W</i> uit ${L_('T', 'x')}</h4>${v(`-${Mn} + m r^2\\,${al} = -m r^2\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{${Mn}}{2 m r^2}`)}
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{M}{2 m r^2}\\,\\vec e_z = -${D(b.al)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= r\\,${al} = \\frac{M}{2mr} = ${D(b.a)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg = ${D(M * g)}\\ \\mathrm{N} \\\\ ${Wn} &= \\frac{M}{2r} = ${D(Wv)}\\ \\mathrm{N} \\end{aligned}`)}</div>
       <p><i>W</i> &gt; 0: de wrijving werkt inderdaad volgens +<i>x</i>, naar voren.</p>
       <h4>${L_('W', 'r')}</h4>${v(`\\mu_\\text{min} = \\frac{|${Wn}|}{${Nn}} = \\frac{M}{2rmg}`)}
@@ -393,14 +393,14 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const F_ = kl(KF, '\\vec F'), N_ = kl(KN, '\\vec N'), W_ = kl(KW, '\\vec W'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL_ = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha'), a = kl(KA, 'a_C');
   const Fn = kl(KF, 'F'), Nn = kl(KN, 'N'), Wn = kl(KW, 'W'), XY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}';
-  const L_ = (a, i) => `(<i>${a}${i ? `<sub>${i}</sub>` : ''}</i>)`;   // label van een vergelijking in de tekst, bv. (T_x)
+  const L_ = TM1.label;   // label van een vergelijking in de tekst, bv. L_('T', 'x'), L_('R', 'C,z')
   const KR_ = `${kl(KF, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')}`;
   const b1 = beweging(F0, Infinity), b2 = beweging(F0, MU0), mu1 = muMin(F0);
   const trans = `<h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v(`${F_} + ${N_} + ${W_} + ${G_} = m${A_}`)}
       ${v(`${KR_} = m${kl(KA, '\\begin{Bmatrix}a_C\\\\ 0\\end{Bmatrix}')}${XY}`)}
       <p class="noot">De versnelling komt uit stap 2: C beweegt horizontaal (een rechte baan), dus enkel volgens <i>x</i>.</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>${v(`\\vec r_{P/C}\\times ${W_} = I_C\\,${AL_}`)}
-      ${v(`-r\\,${Wn} = -I_C\\,${al}\\quad (R_z)`)}
+      ${v(`-r\\,${Wn} = -I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="noot">Uit stap 2: ${tx(`${AL_} = -${al}\\,\\vec e_z`)}, met ${tx(`${al} > 0`)} in wijzerzin (het wiel rolt naar rechts). De kracht <i>F</i> en het gewicht grijpen aan in C, de normaalkracht werkt langs de lijn PC: ze leveren geen moment rond C. Verder is ${tx(`\\vec r_{P/C} = -r\\,\\vec e_y`)}.</p>`;
   let h = '';
   if (stap === 1) h = `<p>We maken het <b>wiel</b> vrij van de weg, door het contact in het contactpunt P te verbreken. Zo worden de normaalkracht en de wrijvingskracht van de weg op het wiel externe krachten, die voorkomen in de bewegingsvergelijkingen. De duwkracht <i>F</i> op de as is een gegeven externe kracht.</p>
@@ -417,7 +417,7 @@ function stapInhoud() {
       <p><b>Traagheidsmoment</b> van een dunne ring (Tabel 20.1): ${tx('I_C = m r^2')}.</p>
       <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad |${Wn}| \\le \\mu\\,${Nn}\\quad\\text{(niet slippen)}`)}
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (vijf): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)}, ${tx(a)} en ${tx('\\mu_\\text{min}')}.<br><b>Vergelijkingen</b> (vijf): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')}, ${L_('K')} en ${L_('W', 'r')}.<br>De voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
+      <p><b>Onbekenden</b> (vijf): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)}, ${tx(a)} en ${tx('\\mu_\\text{min}')}.<br><b>Vergelijkingen</b> (vijf): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'C,z')}, ${L_('K')} en ${L_('W', 'r')}.<br>De voorwaarde ${tx(`${Nn} \\ge 0`)} controleren we achteraf.</p>`;
   else if (stap === 3) h = `${trans}
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Wrijving bij slippen</b>: het contactpunt P glijdt over de weg, de wrijving is dan <i>μN</i>, tegen de glijsnelheid van P in. We nemen aan dat P naar voren (volgens +<i>x</i>) glijdt, zodat <i>W</i> naar achteren werkt.</p>${v(`${Wn} = \\mu\\,${Nn}\\quad (W_r)`)}
@@ -425,23 +425,23 @@ function stapInhoud() {
       <p class="noot">Er is <b>geen</b> kinematisch verband tussen ${tx(a)} en ${tx(al)}: het wiel slipt, dus ${tx(`${a} \\ne r\\,${al}`)}.</p>
       <h4>Voorwaarden uit de verbinding</h4>${v(`${Nn} \\ge 0 \\qquad\\text{en}\\qquad \\text{P glijdt naar voren (de zin van } ${Wn}\\text{)}`)}
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (vier): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)} en ${tx(a)}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'z')} en ${L_('W', 'r')}.<br>De voorwaarden (${tx(`${Nn} \\ge 0`)} en de glijzin van P) controleren we achteraf.</p>`;
-  else if (stap === 4 && deel === 1) h = `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'z')}:</p>
+      <p><b>Onbekenden</b> (vier): ${tx(Nn)}, ${tx(Wn)}, ${tx(al)} en ${tx(a)}.<br><b>Vergelijkingen</b> (vier): ${L_('T', 'x')}, ${L_('T', 'y')}, ${L_('R', 'C,z')} en ${L_('W', 'r')}.<br>De voorwaarden (${tx(`${Nn} \\ge 0`)} en de glijzin van P) controleren we achteraf.</p>`;
+  else if (stap === 4 && deel === 1) h = `<p class="noot">Met ${L_('K')} en het traagheidsmoment ingevuld in ${L_('T', 'x')}, ${L_('T', 'y')} en ${L_('R', 'C,z')}:</p>
       ${v(`${KR_} = m${kl(KA, '\\begin{Bmatrix}r\\,\\alpha\\\\ 0\\end{Bmatrix}')}${XY}`)}
-      ${v(`-r\\,${Wn} = -m r^2\\,${al}\\quad (R_z)`)}
-      <h4>${L_('R', 'z')}</h4>${v(`${Wn} = m r\\,${al}`)}
-      <h4>${L_('T', 'x')}, met <i>W</i> uit ${L_('R', 'z')}</h4>${v(`${Fn} - m r\\,${al} = m r\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{${Fn}}{2 m r}`)}
+      ${v(`-r\\,${Wn} = -m r^2\\,${al}\\quad (R_{C,z})`)}
+      <h4>${L_('R', 'C,z')}</h4>${v(`${Wn} = m r\\,${al}`)}
+      <h4>${L_('T', 'x')}, met <i>W</i> uit ${L_('R', 'C,z')}</h4>${v(`${Fn} - m r\\,${al} = m r\\,${al} \\;\\Rightarrow\\; ${al} = \\frac{${Fn}}{2 m r}`)}
       <h4>${L_('T', 'y')}</h4>${v(`${Nn} = mg`)}
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{F}{2 m r}\\,\\vec e_z = -${D(b1.al)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= r\\,${al} = \\frac{F}{2m} = ${D(b1.a)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg = ${D(M * g)}\\ \\mathrm{N} \\\\ ${Wn} &= \\frac{F}{2} = ${D(F0 / 2)}\\ \\mathrm{N} \\end{aligned}`)}</div>
       <h4>${L_('W', 'r')}</h4>${v(`\\mu_\\text{min} = \\frac{${Wn}}{${Nn}} = \\frac{F}{2mg}`)}
       <div class="kader">${v(`\\mu \\ge \\mu_\\text{min} = \\frac{F}{2mg} = ${D(mu1)}`)}</div>
       <p class="noot">Voor elke grotere <i>μ</i> is ook |<i>W</i>| ≤ <i>μN</i> voldaan. De voorwaarde ${tx(`${Nn} \\ge 0`)} is voldaan: <i>N</i> = <i>mg</i> &gt; 0.</p>`;
-  else if (stap === 4) h = `<p class="noot">Met het traagheidsmoment ingevuld in ${L_('R', 'z')}:</p>
-      ${v(`-r\\,${Wn} = -m r^2\\,${al}\\quad (R_z)`)}
+  else if (stap === 4) h = `<p class="noot">Met het traagheidsmoment ingevuld in ${L_('R', 'C,z')}:</p>
+      ${v(`-r\\,${Wn} = -m r^2\\,${al}\\quad (R_{C,z})`)}
       <h4>${L_('T', 'y')}</h4>${v(`${Nn} = mg`)}
       <h4>${L_('W', 'r')}, met <i>N</i> uit ${L_('T', 'y')}</h4>${v(`${Wn} = \\mu\\,mg`)}
       <h4>${L_('T', 'x')}</h4>${v(`${Fn} - \\mu\\,mg = m\\,${a} \\;\\Rightarrow\\; ${a} = \\frac{${Fn}}{m} - \\mu g`)}
-      <h4>${L_('R', 'z')}</h4>${v(`${al} = \\frac{${Wn}}{m r} = \\frac{\\mu g}{r}`)}
+      <h4>${L_('R', 'C,z')}</h4>${v(`${al} = \\frac{${Wn}}{m r} = \\frac{\\mu g}{r}`)}
       <div class="kader">${v(`\\begin{aligned} ${AL_} &= -\\frac{\\mu g}{r}\\,\\vec e_z = -${D(b2.al)}\\,\\vec e_z\\ \\mathrm{rad/s^2} \\\\ ${a} &= \\frac{F}{m} - \\mu g = ${D(b2.a)}\\ \\mathrm{m/s^2} \\\\ ${Nn} &= mg = ${D(M * g)}\\ \\mathrm{N} \\\\ ${Wn} &= \\mu\\,mg = ${D(MU0 * M * g)}\\ \\mathrm{N} \\end{aligned}`)}</div>
       <h4>Voorwaarde: glijzin van P</h4>
       <p>P vertrekt uit rust. De versnelling van P langs de weg is ${tx(`${a} - r\\,${al}`)} (de bovenste rand van het wiel gaat sneller, de onderste trager dan C):</p>

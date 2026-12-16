@@ -458,7 +458,7 @@ function loep2(ctx, W, H) {   // doorsnede van de ijswand
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, t_) => `\\textcolor{${c}}{${t_}}`;
-function render1(el, t_) { try { katex.render(t_, el, { throwOnError: false }); } catch (e) { el.textContent = t_; } }
+function render1(el, t_) { try { katex.render(TM1.labels(t_), el, { throwOnError: false }); } catch (e) { el.textContent = t_; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -639,7 +639,7 @@ function inhoud1() {
       <p><b>Wrijving</b> (de bob glijdt):</p>${vv(`${kl(KW, 'W')} = \\mu\\,${kl(KN, 'N')}\\quad (W_r)`)}
       <h4>Voorwaarde uit de verbinding</h4>${vv(`${kl(KN, 'N')} \\ge 0`)}
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (drie): ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>W<sub>r</sub></i>).<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>
+      <p><b>Onbekenden</b> (drie): ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}.<br><b>Vergelijkingen</b> (drie): ${TM1.label('T', 'x')}, ${TM1.label('T', 'y')} en ${TM1.label('W', 'r')}.<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>
       <p class="deelkop" style="border-top:1px solid var(--line);padding-top:10px;margin-top:14px">(b) De lengte van de helling</p>
       <p><b>Kinematica langs de helling.</b> Als <i>a</i> uit deelvraag (a) constant is (na te gaan in stap 4), beweegt de bob eenparig versneld. De snelheid gaat van <i>v</i><sub>0</sub> (na de duwstart) naar <i>v</i><sub>1</sub> over een afstand <i>L</i>, op een tijdstip <i>t</i><sub>1</sub>:</p>
       ${vv(`x(t) = x_0 + v_0\\,t + ${AT_}\\,\\frac{t^2}{2}, \\qquad v(t) = v_0 + ${AT_}\\,t, \\qquad x(t_1) = L, \\quad v(t_1) = v_1`)}
@@ -647,8 +647,8 @@ function inhoud1() {
       <h4>Boekhouding</h4>
       <p>Met <i>a</i> uit deelvraag (a) en <i>x</i><sub>0</sub> = 0:<br><b>Onbekenden</b> (twee): <i>L</i> en <i>t</i><sub>1</sub>.<br><b>Vergelijkingen</b> (twee): <i>x</i>(<i>t</i><sub>1</sub>) = <i>L</i> en <i>v</i>(<i>t</i><sub>1</sub>) = <i>v</i><sub>1</sub>.</p>`;
   if (stap === 4) return `${vv(COMP)}
-      <h4>(<i>T<sub>y</sub></i>) en (<i>W<sub>r</sub></i>)</h4>${vv(`${kl(KN, 'N')} = mg\\cos\\alpha \\qquad\\Rightarrow\\qquad ${kl(KW, 'W')} = \\mu\\,mg\\cos\\alpha`)}
-      <h4>(<i>T<sub>x</sub></i>)</h4>${vv(`${kl(KG, 'mg\\sin\\alpha')} - ${kl(KW, '\\mu\\,mg\\cos\\alpha')} = m\\,${AT_} \\qquad\\Rightarrow\\qquad ${AT_} = g\\,(\\sin\\alpha - \\mu\\cos\\alpha)`)}
+      <h4>${TM1.label('T', 'y')} en ${TM1.label('W', 'r')}</h4>${vv(`${kl(KN, 'N')} = mg\\cos\\alpha \\qquad\\Rightarrow\\qquad ${kl(KW, 'W')} = \\mu\\,mg\\cos\\alpha`)}
+      <h4>${TM1.label('T', 'x')}</h4>${vv(`${kl(KG, 'mg\\sin\\alpha')} - ${kl(KW, '\\mu\\,mg\\cos\\alpha')} = m\\,${AT_} \\qquad\\Rightarrow\\qquad ${AT_} = g\\,(\\sin\\alpha - \\mu\\cos\\alpha)`)}
       <h4>(a) De versnelling</h4>
       ${vv(`${A_} = ${AT_}${kl(KA, '\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')} = ${kl(KA, 'g\\,(\\sin\\alpha - \\mu\\cos\\alpha)\\begin{Bmatrix}1\\\\ 0\\end{Bmatrix}')} = ${kl(KA, '\\begin{Bmatrix}1.43\\\\ 0\\end{Bmatrix}')}\\ \\text{m/s}^2`)}
       <h4>(b) De lengte van de helling</h4>
@@ -710,11 +710,11 @@ function inhoud2() {
       <h4>Bewegingsvergelijking in componenten</h4>${vv(COMP)}
       <p class="noot">In deze assen ligt de wrijving volledig langs <i>x</i>, en liggen de normaalkracht, het gewicht en de normaalversnelling in het <i>yz</i>-vlak.</p>
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (vier): <i>β</i>, ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}.<br><b>Vergelijkingen</b> (vier): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>), (<i>T<sub>z</sub></i>) en (<i>W<sub>r</sub></i>).<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>`;
+      <p><b>Onbekenden</b> (vier): <i>β</i>, ${tx(kl(KN, 'N'))}, ${tx(kl(KW, 'W'))} en ${tx(AT_)}.<br><b>Vergelijkingen</b> (vier): ${TM1.label('T', 'x')}, ${TM1.label('T', 'y')}, ${TM1.label('T', 'z')} en ${TM1.label('W', 'r')}.<br>De voorwaarde ${tx(`${kl(KN, 'N')} \\ge 0`)} controleren we achteraf.</p>`;
   if (stap === 4) return `${vv(COMP)}
-      <h4>(a) (<i>T<sub>y</sub></i>) en (<i>T<sub>z</sub></i>): de hoek β</h4>
+      <h4>(a) ${TM1.label('T', 'y')} en ${TM1.label('T', 'z')}: de hoek β</h4>
       ${vv(`\\tan\\beta = \\frac{v^2}{g\\,R}`)}
-      <h4>(b) (<i>T<sub>y</sub></i>)² + (<i>T<sub>z</sub></i>)², (<i>T<sub>x</sub></i>) en (<i>W<sub>r</sub></i>): de vertraging</h4>
+      <h4>(b) ${TM1.label('T', 'y')}² + ${TM1.label('T', 'z')}², ${TM1.label('T', 'x')} en ${TM1.label('W', 'r')}: de vertraging</h4>
       ${vv(`${kl(KN, 'N')} = m\\sqrt{g^2 + \\left(\\frac{v^2}{R}\\right)^2}`)}
       ${vv(`m\\,${AT_} = -\\mu\\,${kl(KN, 'N')} \\qquad\\Rightarrow\\qquad ${AT}`)}
       ${KADER}

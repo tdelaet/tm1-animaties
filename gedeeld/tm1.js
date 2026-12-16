@@ -695,13 +695,30 @@
     el.classList.toggle('eind', !kan || el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
   }
   const scrollWacht = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(es => es.forEach(e => markeerScroll(e.target))) : null;
+  /** Vergelijkingslabels zoals (T_x), (R_z), (W_r), (K), (V) in een TeX-string grijs maken.
+      Ook voor eigen katex.render-aanroepen: katex.render(TM1.labels(s), el, …). */
+  const LABELKLEUR = '#868e96';
+  function labels(s) {
+    const grijs = t => `\\textcolor{${LABELKLEUR}}{${t}}`;
+    return String(s)
+      // (T_x), (T_{x'}), (W_r), (K), (K_x), (V) en rotatie/momenten mét punt: (R_{C,z}), (R_{A,z}), (R_{C,z'})
+      .replace(/\(((?:T|W)_(?:[a-z]|\{[a-z]'\})|R_\{[A-Z0-9]+,[a-z]'?\}|K(?:_[a-z])?|V)\)/g, m => grijs(m))
+      .replace(/(\\quad\s*)\((\d+)\)/g, (m, q, n) => q + grijs(`(${n})`));               // genummerd: \quad (1)
+  }
+  /** Hetzelfde label in de lopende tekst (HTML), grijs via .lbl in tm1.css:
+      label('T', 'x') → (T_x), label('R', 'A,z') → (R_{A,z}), label('K') → (K), label('T', "x'") → (T_x′). */
+  function label(a, i = '') {
+    const sub = String(i).replace(/'/g, '′');
+    return `<span class="lbl">(<i>${a}${sub ? `<sub>${sub}</sub>` : ''}</i>)</span>`;
+  }
+
   function tex(root = document) {
     if (!global.katex) return;
     const macros = texMacros();
     root.querySelectorAll('.tex').forEach(el => {
       if (el.dataset.tex === undefined) el.dataset.tex = el.textContent;
       try {
-        global.katex.render(el.dataset.tex, el, { displayMode: !el.classList.contains('inline'), throwOnError: false, macros: { ...macros } });
+        global.katex.render(labels(el.dataset.tex), el, { displayMode: !el.classList.contains('inline'), throwOnError: false, macros: { ...macros } });
       } catch (e) { /* laat de TeX-code staan */ }
       if (!el.classList.contains('inline')) {
         markeerScroll(el);
@@ -893,7 +910,7 @@
   }
 
   global.TM1 = Object.assign(global.TM1 || {}, {
-    tex, werkblad, vastVak, vasteSchaal, driehoekLegende, breuk,
+    tex, labels, label, werkblad, vastVak, vasteSchaal, driehoekLegende, breuk,
     kleuren, fmt, deg, rad, setup, arrow, label, formule, tipLabel, niceStep, niceNum,
     frame, curve, dot, cursor, grafiekIn, versnelling, drie, balkTussen, dubbelPijl, boogPijl, vaKnoppen, vaPijlen, scrub, afgeleide, tweedeAfgeleide, lus, bijGrootte, schaalLegende, uitlezing
   });

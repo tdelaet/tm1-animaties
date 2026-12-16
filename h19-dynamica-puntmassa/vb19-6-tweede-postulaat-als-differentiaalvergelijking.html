@@ -282,7 +282,7 @@ function drawGrafiek() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -344,11 +344,11 @@ function stapInhoud() {
       <p><b>Veerwet</b>, met <i>x</i> de verlenging van de veer:</p>${v(`${kl(KV, 'F_{v,x}')} = -k\\,x\\quad (V)`)}
       <h4>Voorwaarde uit de verbinding</h4>${v(`${kl(KR, 'R')} \\ge 0`)}
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (drie): ${tx(kl(KV, 'F_{v,x}'))}, ${tx(kl(KR, 'R'))} en de positie <i>x</i>(<i>t</i>).<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>V</i>).<br>De voorwaarde ${tx(`${kl(KR, 'R')} \\ge 0`)} controleren we achteraf.</p>`;
-  else if (stap === 4) h = `<p class="noot">Met (<i>V</i>) ingevuld in (<i>T<sub>x</sub></i>):</p>${v(`${COMP}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
-      <p class="noot">Omdat de veerkracht van de positie <i>x</i> afhangt, is (<i>T<sub>x</sub></i>) een differentiaalvergelijking in <i>x</i>(<i>t</i>).</p>
-      <h4>(<i>T<sub>y</sub></i>)</h4>${v(`${kl(KR, 'R')} = mg`)}
-      <h4>(<i>T<sub>x</sub></i>)</h4>${v(`-k\\,x = m\\,\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2} \\;\\Leftrightarrow\\; \\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2} + \\frac{k}{m}\\,x = 0`)}
+      <p><b>Onbekenden</b> (drie): ${tx(kl(KV, 'F_{v,x}'))}, ${tx(kl(KR, 'R'))} en de positie <i>x</i>(<i>t</i>).<br><b>Vergelijkingen</b> (drie): ${TM1.label('T', 'x')}, ${TM1.label('T', 'y')} en ${TM1.label('V')}.<br>De voorwaarde ${tx(`${kl(KR, 'R')} \\ge 0`)} controleren we achteraf.</p>`;
+  else if (stap === 4) h = `<p class="noot">Met ${TM1.label('V')} ingevuld in ${TM1.label('T', 'x')}:</p>${v(`${COMP}\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}`)}
+      <p class="noot">Omdat de veerkracht van de positie <i>x</i> afhangt, is ${TM1.label('T', 'x')} een differentiaalvergelijking in <i>x</i>(<i>t</i>).</p>
+      <h4>${TM1.label('T', 'y')}</h4>${v(`${kl(KR, 'R')} = mg`)}
+      <h4>${TM1.label('T', 'x')}</h4>${v(`-k\\,x = m\\,\\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2} \\;\\Leftrightarrow\\; \\frac{\\mathrm{d}^2x}{\\mathrm{d}t^2} + \\frac{k}{m}\\,x = 0`)}
       <p>Een dergelijke uitdrukking wordt een differentiaalvergelijking genoemd. Een functie van de volgende vorm is een oplossing:</p>
       <div class="kader">${v(`x = A\\sin\\omega\\,(t - t_0) \\qquad \\text{met} \\qquad \\omega = \\sqrt{\\frac{k}{m}}`)}</div>
       <p>Controle (<span class="evaltag">oplossing invullen</span>): leid de functie twee keer af naar de tijd en vul in.</p>

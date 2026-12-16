@@ -130,9 +130,29 @@ grafieken, denkvragen).
   vergelijking die identiek nul is, vermelden). Stap 3 eindigt met de boekhouding: invullen (bv. "Met (*K*) en het
   traagheidsmoment ingevuld: …") hoort bij het begin van stap 4 (oplossen). Dit geldt voor de dynamica van een puntmassa en van een star lichaam.
   **Namen van de vergelijkingen** (overal, ook als kopje in stap 4): translatie (*T<sub>x</sub>*), (*T<sub>y</sub>*),
-  (*T<sub>z</sub>*); rotatie (*R<sub>x</sub>*), (*R<sub>y</sub>*), (*R<sub>z</sub>*); wrijving (*W<sub>r</sub>*);
+  (*T<sub>z</sub>*); rotatie altijd mét het punt waarrond het moment geschreven wordt, in de dynamica het
+  massacentrum: (*R<sub>C,x</sub>*), (*R<sub>C,y</sub>*), (*R<sub>C,z</sub>*); wrijving (*W<sub>r</sub>*);
   kinematisch verband (*K*) als er één is, of per coördinaat (*K<sub>x</sub>*), (*K<sub>y</sub>*); veerwet (*V*).
-  In KaTeX: `\quad (T_x)` of `\begin{matrix}(T_x)\\ (T_y)\end{matrix}`; in de tekst `(<i>T<sub>x</sub></i>)`.
+  **De labels staan altijd in het grijs**, en dat regelt `gedeeld/tm1.js`:
+  - in KaTeX schrijf je gewoon `\quad (T_x)`, `\begin{matrix}(T_x)\\ (T_y)\end{matrix}` of `\quad (R_{C,z})`;
+    `TM1.labels(s)` kleurt ze grijs. `TM1.tex` doet dat vanzelf; een eigen render-functie roept
+    `katex.render(TM1.labels(s), el, …)` aan. Ook genummerde vergelijkingen `\quad (1)` worden grijs;
+  - in de lopende tekst (HTML) gebruik je `TM1.label('T', 'x')`, `TM1.label('R', 'C,z')`, `TM1.label('V')`
+    (een accent `'` wordt ′). Dat geeft `<span class="lbl">(<i>T<sub>x</sub></i>)</span>`; de klasse `.lbl` in
+    `gedeeld/tm1.css` is grijs en blijft in kleine letters, ook in een kopje in hoofdletters.
+- **Statica (hoofdstuk 7, model `h07-evenwicht-lichaam/vb7-4-een-ingeklemde-balk.html`)**: dezelfde opbouw met
+  vijf stapknoppen volgens het plan van aanpak 7.5: vrij te maken lichaam, vrijmaken, opstellen van vergelijkingen,
+  oplossen, interpretatie.
+  **Stap 3** geeft de vectoriële evenwichtsvergelijkingen, dan de componenten met labels: krachtenevenwicht
+  (*T<sub>x</sub>*), (*T<sub>y</sub>*), (*T<sub>z</sub>*) en momentenevenwicht rond een gekozen punt A, met dat punt
+  in het label: (*R<sub>A,x</sub>*), (*R<sub>A,y</sub>*), (*R<sub>A,z</sub>*) (ook bv. (*R<sub>12,z</sub>*)). Nog niets
+  oplossen. Stap 3 eindigt met de **Boekhouding**: onbekenden tegenover onafhankelijke vergelijkingen, met de
+  componenten die identiek 0 = 0 zijn, de voorwaarden om achteraf te controleren (bv. kabelkracht ≥ 0, contact) en
+  de link met statisch bepaald (isostatisch) of onbepaald (hypostatisch) uit stap 2.
+  **Wrijving** is enkel een vergelijking (*W<sub>r</sub>*): *W* = *μN* als het voorbeeld op de rand van slippen zit;
+  anders is de wrijvingskracht een gewone onbekende en is |*W*| ≤ *μN* een voorwaarde.
+  **Stap 4** lost op met de labels als kopjes en eindigt met een kader met het resultaat. Het vrijlichaamsdiagram
+  toont de gevonden grootte en zin van de reactiekrachten pas vanaf stap 4.
 - **Denkvragen** onderaan: een paar vragen die studenten met de animatie zelf kunnen beantwoorden.
 
 ## Lokaal bekijken

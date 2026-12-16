@@ -236,7 +236,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -293,23 +293,23 @@ function stapInhoud() {
       <p class="noot">De versnelling komt uit stap 2: C ligt op de vaste as, dus ${tx(`${A_} = \\vec 0`)}.</p>
       <h4>Bewegingsvergelijking van rotatie (rond punt C)</h4>
       <p class="deelkop">(a) met de gewichten apart</p>${v(`\\vec r_{1/C}\\times ${kl(KG, '\\vec G_1')} + \\vec r_{2/C}\\times ${kl(KG, '\\vec G_2')} + ${M_} = I_C\\,${AL}`)}
-      ${v(`${m1}\\,g\\,${Ll1} - ${m2}\\,g\\,${Ll2} + ${Mz} = I_C\\,${al}\\quad (R_z)`)}
+      ${v(`${m1}\\,g\\,${Ll1} - ${m2}\\,g\\,${Ll2} + ${Mz} = I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="deelkop">(b) met het totale gewicht in C</p>${v(`\\vec r_{C/C}\\times ${kl(KG, '\\vec G')} + ${M_} = I_C\\,${AL}`)}
-      ${v(`${Mz} = I_C\\,${al}\\quad (R_z)`)}
+      ${v(`${Mz} = I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="noot">Uit stap 2: ${tx(`${AL} = ${al}\\,\\vec e_z`)}. De scharnierkracht grijpt aan in C en levert geen moment rond C; bij (b) grijpt ook het totale gewicht aan in C (${tx('\\vec r_{C/C} = \\vec 0')}).</p>
       <h4>Bijkomende vergelijkingen (uit Voorbeeld 20.7)</h4>
       ${v(`${Ll1} = \\frac{${m2}}{${m1} + ${m2}}\\,L, \\qquad ${Ll2} = \\frac{${m1}}{${m1} + ${m2}}\\,L, \\qquad I_C = \\frac{${m1}\\,${m2}}{${m1} + ${m2}}\\,L^2`)}
       <p><b>Voorwaarde uit de verbinding:</b> geen; een scharnier kan een kracht in elke richting uitoefenen.</p>
       <h4>Boekhouding</h4>
-      <p><b>Onbekenden</b> (drie): ${tx(Rx)}, ${tx(Ry)} en ${tx(al)}.<br><b>Vergelijkingen</b> (drie): (<i>T<sub>x</sub></i>), (<i>T<sub>y</sub></i>) en (<i>R<sub>z</sub></i>).</p>`;
-  else if (stap === 4) h = `<h4>(<i>T<sub>x</sub></i>) en (<i>T<sub>y</sub></i>)</h4>${v(`${Rx} = 0, \\qquad ${Ry} = (${m1} + ${m2})\\,g = ${D((M1 + M2) * g)}\\ \\mathrm{N}`)}
+      <p><b>Onbekenden</b> (drie): ${tx(Rx)}, ${tx(Ry)} en ${tx(al)}.<br><b>Vergelijkingen</b> (drie): ${TM1.label('T', 'x')}, ${TM1.label('T', 'y')} en ${TM1.label('R', 'C,z')}.</p>`;
+  else if (stap === 4) h = `<h4>${TM1.label('T', 'x')} en ${TM1.label('T', 'y')}</h4>${v(`${Rx} = 0, \\qquad ${Ry} = (${m1} + ${m2})\\,g = ${D((M1 + M2) * g)}\\ \\mathrm{N}`)}
       <p class="deelkop">(1) zonder koppel: <i>M</i> = 0</p>
-      <p>(<i>R<sub>z</sub></i>), (a) met de gewichten apart, en <i>L</i><sub>1</sub> en <i>L</i><sub>2</sub> uit Voorbeeld 20.7:</p>
+      <p>${TM1.label('R', 'C,z')}, (a) met de gewichten apart, en <i>L</i><sub>1</sub> en <i>L</i><sub>2</sub> uit Voorbeeld 20.7:</p>
       ${v(`${m1}\\,g\\,${Ll1} - ${m2}\\,g\\,${Ll2} = \\frac{${m1}\\,${m2}\\,g\\,L}{${m1} + ${m2}} - \\frac{${m2}\\,${m1}\\,g\\,L}{${m1} + ${m2}} = 0`)}
-      <p>(<i>R<sub>z</sub></i>), (b) met het totale gewicht in C: geen moment van het gewicht rond C.</p>
+      <p>${TM1.label('R', 'C,z')}, (b) met het totale gewicht in C: geen moment van het gewicht rond C.</p>
       <div class="kader">${v(`I_C\\,${al} = 0 \\quad\\Rightarrow\\quad ${al} = 0\\qquad \\text{(a en b)}`)}</div>
       <p class="deelkop">(2) met een koppel <i>M</i> = 5.00 N·m</p>
-      <p>(<i>R<sub>z</sub></i>), met <i>I<sub>C</sub></i> uit Voorbeeld 20.7:</p>
+      <p>${TM1.label('R', 'C,z')}, met <i>I<sub>C</sub></i> uit Voorbeeld 20.7:</p>
       <div class="kader">${v(`${AL} = \\frac{${Mz}}{I_C}\\,\\vec e_z = \\frac{(${m1} + ${m2})\\,${Mz}}{${m1}\\,${m2}\\,L^2}\\,\\vec e_z = ${D(MK0 / IC)}\\,\\vec e_z\\ \\mathrm{rad/s^2}`)}</div>`;
   else h = `<div class="kader">${v(`${al} = \\frac{${Mz}}{I_C} = \\frac{(${m1} + ${m2})\\,${Mz}}{${m1}\\,${m2}\\,L^2}`)}</div>
       <p>De momenten van de twee gewichten rond C heffen elkaar op: precies omdat C het massacentrum is. Het gewicht heeft dus geen invloed op de hoekversnelling; enkel het koppel doet de halter draaien. De scharnierkracht draagt het hele gewicht: <i>R<sub>y</sub></i> = (<i>m</i><sub>1</sub> + <i>m</i><sub>2</sub>)<i>g</i>.</p>

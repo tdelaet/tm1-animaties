@@ -336,7 +336,7 @@ function drawLoep() {
 
 // ---------- formules onder het vrijlichaamsdiagram ----------
 const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
-function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function render1(el, s) { try { katex.render(TM1.labels(s), el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
 function vldFormules() {
   const el = document.getElementById('vldf'); if (!window.katex) return;
   if (stap === 1) { el.innerHTML = ''; return; }
@@ -397,7 +397,7 @@ function stapInhoud() {
   const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
   const RA = kl(KR, '\\vec R_A'), F_ = kl(KW, '\\vec F'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha'), al = kl(KA, '\\alpha');
   const Rax = kl(KR, 'R_{Ax}'), Ray = kl(KR, 'R_{Ay}'), Fs = kl(KW, 'F'), ax = kl(KA, 'a_{Cx}'), ay = kl(KA, 'a_{Cy}');
-  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)', Kx = '(<i>K<sub>x</sub></i>)', Ky = '(<i>K<sub>y</sub></i>)';
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = TM1.label('T', 'x'), Ty = TM1.label('T', 'y'), Rz = TM1.label('R', 'C,z'), Kx = TM1.label('K', 'x'), Ky = TM1.label('K', 'y');
   const L = WAG.leeg, o0 = opl(AL0);
   let h = '';
   if (stap === 1) h = `<p>We maken de <b>wagon</b> vrij van het spoor, door het contact van de wielen met de rails in A en B te verbreken. Zo worden de krachten van de rails op de wagon externe krachten, die voorkomen in de bewegingsvergelijkingen.</p>
@@ -408,7 +408,7 @@ function stapInhoud() {
       <h4>Bewegingsvergelijking van translatie (zwaartepunt C)</h4>${v_(`${RA} + ${F_} + ${G_} = m${A_}`)}
       ${v_(`${kl(KR, '\\begin{Bmatrix}R_{Ax}\\\\ R_{Ay}\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -mg\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_{Cx}\\\\ a_{Cy}\\end{Bmatrix}')}${TXY}`)}
       <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het zwaartepunt C)</h4>${v_(`\\vec r_{A/C}\\times ${RA} + \\vec r_{P/C}\\times ${F_} = I_C\\,${AL}`)}
-      ${v_(`\\frac{b}{2}\\,${Ray} + h_C\\,${Rax} - (h_F - h_C)\\,${Fs} = -I_C\\,${al}\\quad (R_z)`)}
+      ${v_(`\\frac{b}{2}\\,${Ray} + h_C\\,${Rax} - (h_F - h_C)\\,${Fs} = -I_C\\,${al}\\quad (R_{C,z})`)}
       <p class="noot">Met ${tx('\\vec r_{A/C} = \\{b/2,\\ -h_C\\}')} en ${tx('\\vec r_{P/C} = \\{\\ldots,\\ h_F - h_C\\}')}. Het gewicht grijpt aan in C en levert geen moment rond C. Met ${tx(`${AL} = -${al}\\,\\vec e_z`)} is ${tx(`${al} > 0`)} kantelen in wijzerzin, rond A.</p>
       <h4>Bijkomende vergelijkingen</h4>
       <p><b>Kinematisch verband.</b> C beschrijft een cirkel rond A en de wagon vertrekt uit stilstand (<i>ω</i> = 0): ${tx(`${A_} = ${AL}\\times\\vec r_{C/A}`)}, met ${tx('\\vec r_{C/A} = \\{-b/2,\\ h_C\\}')}:</p>

@@ -166,3 +166,6 @@ details li{margin:0 0 8px}
 /* bedieningsbalk tussen situatie en vrijlichaamsdiagram (TM1.balkTussen): toon-knoppen op één rij */
 .doek > .bediening .toggles{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 !important}
 .doek > .bediening .toggles label{font-size:12.5px;white-space:nowrap}
+
+/* label van een vergelijking in de lopende tekst, bv. (T_x): grijs, zoals in de formules (TM1.labels) */
+.lbl{color:#868e96;text-transform:none;letter-spacing:0}
