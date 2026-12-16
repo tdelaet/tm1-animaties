@@ -34,32 +34,34 @@ const rad = d => d * Math.PI / 180;
 const rel = add(mul(H, en), mul(R, et2)), rP = add(rC, rel), om = mul(W, en), vP = cross(om, rel), aP = cross(om, vP);
 
 // ---------- SVG-bouwstenen ----------
-function Tekening() {
+function Tekening(k = 1) {   // k: vergrotingsfactor voor lijndiktes, pijlpunten en letters (geometrie blijft gelijk)
   const el = [], bb = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-  const f = x => +x.toFixed(1);
+  const f = x => +x.toFixed(1), ds = d => d && d.split(' ').map(x => f(x * k)).join(' ');
   const track = (x, y, m = 0) => { bb.x0 = Math.min(bb.x0, x - m); bb.y0 = Math.min(bb.y0, y - m); bb.x1 = Math.max(bb.x1, x + m); bb.y1 = Math.max(bb.y1, y + m); };
   const T = {
     el, bb, track,
-    lijn(a, b, kleur, w = 1.4, dash) { track(a.x, a.y); track(b.x, b.y); el.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke="${kleur}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); },
-    pad(pts, kleur, w = 1.4, dash, vul = 'none', sluit = false) { pts.forEach(p => track(p.x, p.y)); el.push(`<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f(p.x) + ' ' + f(p.y)).join('')}${sluit ? 'Z' : ''}" fill="${vul}" stroke="${kleur}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); },
+    lijn(a, b, kleur, w = 1.4, dash) { w *= k; dash = ds(dash); track(a.x, a.y); track(b.x, b.y); el.push(`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" stroke="${kleur}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); },
+    pad(pts, kleur, w = 1.4, dash, vul = 'none', sluit = false) { w *= k; dash = ds(dash); pts.forEach(p => track(p.x, p.y)); el.push(`<path d="${pts.map((p, i) => (i ? 'L' : 'M') + f(p.x) + ' ' + f(p.y)).join('')}${sluit ? 'Z' : ''}" fill="${vul}" stroke="${kleur}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`); },
     pijl(a, b, kleur, w = 2.2, hl = 12, dash) {
+      hl *= k;
       const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, hw = hl * 0.42;
       const c = { x: b.x - ux * hl * 0.85, y: b.y - uy * hl * 0.85 };
-      T.lijn(a, c, kleur, w, dash);
-      const k = { x: b.x - ux * hl, y: b.y - uy * hl };
-      el.push(`<path d="M${f(b.x)} ${f(b.y)}L${f(k.x - uy * hw)} ${f(k.y + ux * hw)}L${f(k.x + uy * hw)} ${f(k.y - ux * hw)}Z" fill="${kleur}"/>`); track(b.x, b.y, hw);
+      T.lijn(a, c, kleur, w, dash);   // lijn() vergroot w en dash zelf
+      const kp = { x: b.x - ux * hl, y: b.y - uy * hl };
+      el.push(`<path d="M${f(b.x)} ${f(b.y)}L${f(kp.x - uy * hw)} ${f(kp.y + ux * hw)}L${f(kp.x + uy * hw)} ${f(kp.y - ux * hw)}Z" fill="${kleur}"/>`); track(b.x, b.y, hw);
     },
-    punt(p, r = 4.5) { track(p.x, p.y, r); el.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${r}" fill="${KL.ink}" stroke="#fff" stroke-width="1.5"/>`); },
+    punt(p, r = 4.5) { r *= k; track(p.x, p.y, r); el.push(`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${r}" fill="${KL.ink}" stroke="#fff" stroke-width="${f(1.5 * k)}"/>`); },
     // label met cursieve letter, optioneel subscript en vectorpijltje erboven; (x, y) = basislijn, links
     lab(x, y, base, sub, kleur, { vec = true, size = 20, anker = 'start', rechtop = false } = {}) {
+      size *= k;
       const wb = base.length * size * 0.52, ws = sub ? sub.length * size * 0.36 : 0, wt = wb + ws;
       if (anker === 'middle') x -= wt / 2; else if (anker === 'end') x -= wt;
       track(x, y - size, 2); track(x + wt, y + size * 0.35, 2);
-      const halo = `stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"`;
+      const halo = `stroke="#fff" stroke-width="${f(4 * k)}" paint-order="stroke" stroke-linejoin="round"`;
       el.push(`<text x="${f(x)}" y="${f(y)}" font-family="${FONT}" font-size="${size}" fill="${kleur}" ${halo}><tspan font-style="${rechtop ? 'normal' : 'italic'}">${base}</tspan>${sub ? `<tspan dy="${f(size * 0.3)}" font-size="${f(size * 0.68)}" font-style="italic">${sub}</tspan>` : ''}</text>`);
       if (vec) {
         const ay = y - size * 0.86, x0 = x + 1, x1 = x + wb + 2;
-        el.push(`<path d="M${f(x0)} ${f(ay)}L${f(x1)} ${f(ay)}M${f(x1 - 4)} ${f(ay - 2.8)}L${f(x1)} ${f(ay)}L${f(x1 - 4)} ${f(ay + 2.8)}" fill="none" stroke="${kleur}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`);
+        el.push(`<path d="M${f(x0)} ${f(ay)}L${f(x1)} ${f(ay)}M${f(x1 - 4 * k)} ${f(ay - 2.8 * k)}L${f(x1)} ${f(ay)}L${f(x1 - 4 * k)} ${f(ay + 2.8 * k)}" fill="none" stroke="${kleur}" stroke-width="${f(1.3 * k)}" stroke-linecap="round" stroke-linejoin="round"/>`);
       }
     },
     svg(marge = 14) {
@@ -72,21 +74,23 @@ function Tekening() {
 
 // ---------- 3D-aanzicht ----------
 // toon: { omega, rel, baan, v, a }
+let nrFig = 0;   // unieke id voor de kleurverloop van de mantel (meerdere SVG's op één pagina)
 function figuur3D(toon) {
-  const T = Tekening(), S = 460;
-  const rCt = mul(0.5, rC), rPt = add(rCt, rel);   // schematisch: C dichter bij O getekend, zodat de cilinder groot in beeld komt
+  const gid = `mantel${++nrFig}`;
+  const k = toon.k || 1, T = Tekening(k), S = 460;   // k: grotere letters en dikkere lijnen (bv. voor een figuur op een halve paginabreedte)
+  const c0 = k > 1 ? 0.38 : 0.5, rCt = mul(c0, rC), rPt = add(rCt, rel);   // schematisch: C dichter bij O getekend, zodat de cilinder groot in beeld komt
   const yaw = rad(-122), pitch = rad(14), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   const P = p => { const x1 = p[0] * cy - p[1] * sy, y1 = p[0] * sy + p[1] * cy; return { x: x1 * S, y: -(p[2] * cp + y1 * sp) * S }; };
   const naarKijker = [-sy * cp, -cy * cp, sp];
   const O = [0, 0, 0], top = add(rCt, mul(LCIL, en));
   const rand = (m, s) => add(m, mul(R * Math.cos(s), et2), mul(-R * Math.sin(s), et1));
   // assen
-  for (const [as, n, dx, dy] of [[[0.85, 0, 0], 'x', -16, 14], [[0, 1.1, 0], 'y', 6, 18], [[0, 0, 1.05], 'z', 8, 4]]) {
-    T.pijl(P(O), P(as), KL.as, 1.4, 11); const q = P(as); T.lab(q.x + dx, q.y + dy, n, '', '#4f5862', { vec: false, size: 19 });
+  for (const [as, n, dx, dy] of [[[c0 + 0.35, 0, 0], 'x', -16, 14], [[0, c0 + 0.6, 0], 'y', 6, 18], [[0, 0, c0 + 0.55], 'z', 8, 4]]) {
+    T.pijl(P(O), P(as), KL.as, 1.4, 11); const q = P(as); T.lab(q.x + dx * k, q.y + dy * k, n, '', '#4f5862', { vec: false, size: 19 });
   }
-  { const q = P(O); T.lab(q.x - 22, q.y + 6, 'O', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
+  { const q = P(O); T.lab(q.x - 22 * k, q.y + 6 * k, 'O', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
   // hulplijnen: C boven het punt (1, 1, 0) van het xy-vlak
-  for (const [a, b] of [[[0.5, 0.5, 0], [0.5, 0.5, 0.5]], [[0.5, 0, 0], [0.5, 0.5, 0]], [[0, 0.5, 0], [0.5, 0.5, 0]]]) T.lijn(P(a), P(b), '#b9bec5', 1, '3 4');
+  for (const [a, b] of [[[c0, c0, 0], [c0, c0, c0]], [[c0, 0, 0], [c0, c0, 0]], [[0, c0, 0], [c0, c0, 0]]]) T.lijn(P(a), P(b), '#b9bec5', 1, '3 4');
   // mantel (doorschijnend): convexe omhullende van de twee eindcirkels
   {
     const pts = []; for (let i = 0; i < 90; i++) { const s = i / 90 * 2 * Math.PI; pts.push(P(rand(rCt, s)), P(rand(top, s))); }
@@ -97,8 +101,8 @@ function figuur3D(toon) {
     const omh = lo.slice(0, -1).concat(hi.slice(0, -1));
     const A = P(rCt), B = P(top), ax = B.x - A.x, ay = B.y - A.y, L = Math.hypot(ax, ay), nx = -ay / L, ny = ax / L, mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
     const uit = omh.map(p => (p.x - mx) * nx + (p.y - my) * ny), d0 = Math.min(...uit), d1 = Math.max(...uit);
-    T.el.push(`<defs><linearGradient id="mantel" gradientUnits="userSpaceOnUse" x1="${(mx + nx * d0).toFixed(1)}" y1="${(my + ny * d0).toFixed(1)}" x2="${(mx + nx * d1).toFixed(1)}" y2="${(my + ny * d1).toFixed(1)}"><stop offset="0" stop-color="rgb(70,100,140)" stop-opacity="0.30"/><stop offset="0.35" stop-color="rgb(150,180,215)" stop-opacity="0.18"/><stop offset="0.6" stop-color="rgb(120,150,190)" stop-opacity="0.22"/><stop offset="1" stop-color="rgb(60,85,125)" stop-opacity="0.34"/></linearGradient></defs>`);
-    T.pad(omh, 'none', 0, null, 'url(#mantel)', true);
+    T.el.push(`<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${(mx + nx * d0).toFixed(1)}" y1="${(my + ny * d0).toFixed(1)}" x2="${(mx + nx * d1).toFixed(1)}" y2="${(my + ny * d1).toFixed(1)}"><stop offset="0" stop-color="rgb(70,100,140)" stop-opacity="0.30"/><stop offset="0.35" stop-color="rgb(150,180,215)" stop-opacity="0.18"/><stop offset="0.6" stop-color="rgb(120,150,190)" stop-opacity="0.22"/><stop offset="1" stop-color="rgb(60,85,125)" stop-opacity="0.34"/></linearGradient></defs>`);
+    T.pad(omh, 'none', 0, null, `url(#${gid})`, true);
     const zv = dot(en, naarKijker) > 0 ? top : rCt;
     const ell = []; for (let i = 0; i <= 72; i++) ell.push(P(rand(zv, i / 72 * 2 * Math.PI)));
     T.pad(ell, 'none', 0, null, 'rgba(205,220,238,0.5)', true);
@@ -129,19 +133,19 @@ function figuur3D(toon) {
     T.lijn(P(add(B0, mul(0.07, et2))), P(add(B0, mul(0.155, et2))), '#8a9098', 0.9); T.lijn(P(add(rPt, mul(0.015, et2))), P(add(rPt, mul(0.155, et2))), '#8a9098', 0.9);
     T.pijl({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, a, '#5d6672', 1.1, 8); T.pijl({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, b, '#5d6672', 1.1, 8);
     T.lijn(P(B0), P(rPt), '#3d454f', 1.4);   // beschrijvende van het grondvlak tot P
-    T.lab((a.x + b.x) / 2 + 8, (a.y + b.y) / 2 + 12, 'h', '', '#5d6672', { vec: false, size: 19 });
+    T.lab((a.x + b.x) / 2 + 8 * k, (a.y + b.y) / 2 + 12 * k, 'h', '', '#5d6672', { vec: false, size: 19 });
   }
   // maat r op het bovenvlak
   {
     const a = P(top), b = P(add(top, mul(-R, et2)));
     T.pijl(a, b, '#5d6672', 1.1, 8);
-    T.lab((a.x + b.x) / 2 - 4, (a.y + b.y) / 2 - 8, 'r', '', '#5d6672', { vec: false, size: 19 });
+    T.lab((a.x + b.x) / 2 - 4 * k, (a.y + b.y) / 2 - 8 * k, 'r', '', '#5d6672', { vec: false, size: 19 });
   }
   // eenheidsvectoren in C
   const lE = 0.25, labE = { n: [-34, 4], t1: [-30, 6], t2: [-38, 12] };
   for (const [e, sub] of [[en, 'n'], [et1, 't1'], [et2, 't2']]) {
     const b = P(add(rCt, mul(lE, e))); T.pijl(P(rCt), b, KL.e, 1.8, 10);
-    T.lab(b.x + labE[sub][0], b.y + labE[sub][1], 'e', sub, KL.e, { size: 19 });
+    T.lab(b.x + labE[sub][0] * k, b.y + labE[sub][1] * k, 'e', sub, KL.e, { size: 19 });
   }
   // ω: vector op de as voorbij het bovenvlak, met een gebogen pijl voor de draaizin
   if (toon.omega) {
@@ -151,17 +155,17 @@ function figuur3D(toon) {
     for (let i = 0; i <= 40; i++) { const s = rad(-40) + i / 40 * rad(290); pts.push(P(add(c, mul(rho * Math.cos(s), et1), mul(rho * Math.sin(s), et2)))); }
     T.pad(pts.slice(0, -3), KL.M, 1.6);
     T.pijl(pts[pts.length - 5], pts[pts.length - 1], KL.M, 1.6, 10);
-    const q = P(b); T.lab(q.x + 10, q.y + 8, 'ω', '', KL.M, { size: 22 });
+    const q = P(b); T.lab(q.x + 10 * k, q.y + 8 * k, 'ω', '', KL.M, { size: 22 });
   }
   // r_P − r_C
   if (toon.rel) T.pijl(P(rCt), P(rPt), KL.r, 1.8, 10, '6 4');
   // v_P en a_P (vergroot getekend)
-  if (toon.v) { const b = P(add(rPt, mul(KV, vP))); T.pijl(P(rPt), b, KL.v, 3, 14); T.lab(b.x - 12, b.y - 12, 'v', 'P', KL.v, { size: 21 }); }
-  if (toon.a) { const b = P(add(rPt, mul(KA, aP))); T.pijl(P(rPt), b, KL.a, 3, 14); T.lab(b.x - 4, b.y - 10, 'a', 'P', KL.a, { size: 21 }); }
+  if (toon.v) { const b = P(add(rPt, mul(KV, vP))); T.pijl(P(rPt), b, KL.v, 3, 14); T.lab(b.x - 12 * k, b.y - 12 * k, 'v', 'P', KL.v, { size: 21 }); }
+  if (toon.a) { const b = P(add(rPt, mul(KA, aP))); T.pijl(P(rPt), b, KL.a, 3, 14); T.lab(b.x - 4 * k, b.y - 10 * k, 'a', 'P', KL.a, { size: 21 }); }
   // punten C en P
-  { const q = P(rCt); T.punt(q); T.lab(q.x - 22, q.y + 20, 'C', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
-  { const q = P(rPt); T.punt(q); T.lab(q.x + 10, q.y + 20, 'P', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
-  return T.svg(16);
+  { const q = P(rCt); T.punt(q); T.lab(q.x - 24 * k, q.y - 9 * k, 'C', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
+  { const q = P(rPt); T.punt(q); T.lab(q.x + 10 * k, q.y + 20 * k, 'P', '', KL.ink, { vec: false, size: 19, rechtop: true }); }
+  return T.svg(16 * k);
 }
 
 // ---------- doorsnede loodrecht op de as (kijkrichting −e_n: e_n wijst naar de kijker) ----------
@@ -203,6 +207,7 @@ function figuurDoorsnede(toon) {
 window.FIGUREN = [
   ['vb14-4-1-opgave-zonder-omega', figuur3D({}), '3D, opgave zonder ω'],
   ['vb14-4-2-opgave', figuur3D({ omega: true }), '3D, opgave met ω'],
+  ['vb14-4-2-opgave-groot', figuur3D({ omega: true, k: 1.9 }), '3D, opgave met ω — grote letters en dikke lijnen (voor een halve paginabreedte)'],
   ['vb14-4-3-snelheid', figuur3D({ omega: true, rel: true, baan: true, v: true }), '3D, met baan van P, r_P − r_C en v_P'],
   ['vb14-4-4-snelheid-en-versnelling', figuur3D({ omega: true, rel: true, baan: true, v: true, a: true }), '3D, met v_P en a_P'],
   ['vb14-4-5-doorsnede-opgave', figuurDoorsnede({ omega: true }), 'doorsnede, opgave'],

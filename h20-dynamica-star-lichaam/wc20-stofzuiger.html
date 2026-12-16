@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkcollege – Stofzuiger in de kelder</title>
+<link rel="stylesheet" href="../gedeeld/fonts/fonts.css">
+<link rel="stylesheet" href="../gedeeld/katex/katex.min.css">
+<script defer src="../gedeeld/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../gedeeld/tm1.css">
+<style>
+  .scene canvas{height:auto;aspect-ratio:98/125;max-height:900px;cursor:pointer;touch-action:pan-y}
+  .werkblad .scene .doek canvas{max-height:calc(var(--h) + 80px)}
+  #loep{max-height:220px;touch-action:pan-y}
+  @media (min-width:901px){ .werkblad{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+  .instructie{padding:10px 16px;margin:0 0 14px}
+  .instructie p{margin:0 0 8px;font-size:14px}
+  .stappen{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+  .stappen button{padding:5px 11px;font-size:13px}
+  .stappen button .nr{font-weight:700;margin-right:4px}
+  .proef{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  .proef td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .proef td:first-child{width:1%;white-space:nowrap}
+  .proef button{padding:3px 9px;font-size:12.5px}
+  .proef .uit{font-weight:600}
+  .proef .uit.vrij{color:#2f7d3a} .proef .uit.verh{color:#c0392b} .proef .uit.nog{color:var(--muted);font-weight:400}
+  .vldformules{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:2px 14px 6px;font-size:16px;min-height:52px}
+  .stap{font-size:13.5px}
+  .stap p{margin:4px 0 8px}
+  .stap ul{margin:4px 0 8px;padding-left:20px} .stap ul li{margin:2px 0}
+  .stap h4{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+  .stap .vgl{font-size:16px;margin:4px 0 4px 10px;overflow-x:auto;overflow-y:hidden}
+  .stap .noot{font-size:12.5px;color:var(--muted)}
+  .stap .kader{border:1.5px solid #1d5c96;background:rgba(29,92,150,0.08);border-radius:8px;padding:6px 10px;margin:8px 0}
+  .stap .slider{margin:6px 0}
+  /* evaluatiestrategieën: altijd met hun naam aangeduid, openklapbaar */
+  .stap .eval{border-left:3px solid #8b6fd6;padding:2px 0 2px 10px;margin:8px 0}
+  .stap .eval p{margin:3px 0}
+  .stap .eval ul.fa{margin:4px 0;padding-left:18px} .stap .eval ul.fa li{margin:3px 0}
+  .evaltag{display:inline-block;font:600 11.5px Inter,sans-serif;color:#5b3fb0;background:#efeafb;border-radius:4px;padding:1px 7px}
+  .stap .eval > :not(.evaltag){display:none}
+  .stap .eval.open > :not(.evaltag){display:block}
+  .stap .eval > .evaltag{cursor:pointer;user-select:none}
+  .stap .eval > .evaltag::before{content:'▸ ';font-size:10px}
+  .stap .eval.open > .evaltag::before{content:'▾ '}
+  .stap .eval > .evaltag:hover{background:#ded3f7}
+  .stap .eval > .evaltag:focus-visible{outline:2px solid #8b6fd6;outline-offset:1px}</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="terug" href="../index.html#handboek">← Alle animaties</a>
+  <header>
+    <h1>Werkcollege — Stofzuiger in de kelder</h1>
+  </header>
+
+  <div class="instructie card">
+    <p>Een stofzuiger, bestaande uit een staaf AB en een grondstuk op het uiteinde A, wordt gebruikt om de kelder van een nieuw gebouwd huis proper te maken. De combinatie van grondstuk en staaf wordt gemodelleerd als één star lichaam. Het grondstuk oefent een zuigkracht uit op de bodem van de kelder, loodrecht op de bodem en met een grootte <i>F<sub>z</sub></i>.</p>
+    <p>Het grondstuk heeft een massa van 3.00 kg en verwaarloosbare afmetingen, de staaf heeft een massa van 1.50 kg en is 4.00 m lang. Het massacentrum C van het star lichaam ligt op de staaf, op 0.667 m van het grondstuk; het traagheidsmoment rond het massacentrum bedraagt 6.00 kg m². Tussen het grondstuk en de keldervloer is er wrijving met wrijvingscoëfficiënt 0.400. De hoek <i>θ</i> tussen de staaf en de horizontale bedraagt 15.0°, de zuigkracht <i>F<sub>z</sub></i> = 15.0 N. Neem <i>g</i> = 10.0 m/s².</p>
+    <p><b>Gevraagd</b>: een dynamische analyse van de beweging van de stofzuiger. Bereken de grootte van een horizontale kracht <i>F</i> in het punt B die ervoor zorgt dat de stofzuiger een translatie uitvoert (<i>θ</i> is constant). Bepaal ook de versnelling van het massacentrum C, als vector in het gegeven assenstelsel, met een duidelijk vrijlichaamsdiagram en de relevante versnellingen.</p>
+    <div class="stappen modus" id="stappen"></div>
+  </div>
+
+  <div class="main">
+    <div class="card scene">
+      <canvas id="scene" aria-label="Een stofzuiger wordt met een horizontale kracht over de keldervloer geduwd; eronder het vrijlichaamsdiagram van de stofzuiger"></canvas>
+      <div class="vldformules" id="vldf"></div>
+    </div>
+    <div class="side">
+      <div class="card panel">
+        <h2>Bediening</h2>
+        <div class="btnrow" style="margin:0;align-items:center"><button class="primary" id="play">▶ Afspelen</button><button id="reset">↺ opnieuw</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:150px"><span class="i">t</span><input type="range" id="tijdsl" min="0" max="1000" step="1" value="0" style="flex:1"><b id="tijdval" style="font:500 12.5px 'JetBrains Mono',monospace;min-width:52px">0.00 s</b></label></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="graphs">
+    <div class="card graph" data-minhoogte="210">
+      <h3 id="rtitel"></h3>
+      <canvas id="loep"></canvas>
+      <table class="proef" id="proef"></table>
+      <div class="stap" id="stap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../gedeeld/tm1.js"></script>
+<script>
+(() => {
+const { setup, arrow, label } = TM1;
+const C = TM1.kleuren(), D = TM1.drie;
+// kleuren: gewicht (rood), normaalkracht (blauw), zuigkracht (lichtblauw), wrijving (donkergroen), duwkracht F (paars), versnellingen
+const KG = '#c92a2a', KN = '#1c4fa0', KZ = '#2b9bd3', KW = '#1f6b2e', KF = '#6741d9', KA = C.a;
+const GLOED = 'rgba(255,196,0,';
+// ---------- gegevens (SI) ----------
+const g = 10.0, MGR = 3.00, MST = 1.50, L = 4.00, AC = 0.667, IC = 6.00, MU = 0.400, FZ = 15.0, TH0 = 15 * Math.PI / 180;
+const M = MGR + MST, GW = M * g, BC = L - AC;   // BC: afstand van C tot B
+let thS = TH0, stap = 1, gekozen = 'A', anim = null, licht = null, proeven = {}, t = 0, playing = false, openEval = -1;   // thS: hoek θ (schuifknop in stap 5)
+const graden = th => th * 180 / Math.PI;
+// oplossing: (T_y) N_A = F_z + G, (W_r) W_A = μ N_A, (R_z) F, (T_x) a_C
+function opl(th = thS, mu = MU, fz = FZ) {
+  const c = Math.cos(th), s = Math.sin(th), N = fz + GW, W = mu * N, F = AC * ((N - fz) * c - W * s) / (BC * s);
+  return { N, W, F, a: (F - W) / M };
+}
+// hoek waarbij F = W_A (a_C = 0): tan θ0 = |AC| G / (μ (F_z + G) |AB|)
+const TH_NUL = Math.atan(AC * GW / (MU * (FZ + GW) * L));
+
+// ---------- beweging: translatie naar links (+x) over 2.00 m; bij a_C < 0 met een beginsnelheid zodat hij na 2.00 m stilvalt ----------
+const WEG = 2.0;
+function beweging() {
+  const a = opl().a;
+  if (a > 0.01) return { a, v0: 0, T: Math.sqrt(2 * WEG / a) };
+  if (a < -0.01) { const v0 = Math.sqrt(2 * WEG * -a); return { a, v0, T: v0 / -a }; }
+  return { a: 0, v0: 1, T: WEG };
+}
+const Tanim = () => Math.min(beweging().T, 8);
+function stand(tt) { const b = beweging(), u = Math.min(tt, Tanim()); return { d: b.v0 * u + b.a * u * u / 2, v: b.v0 + b.a * u, a: b.a }; }
+
+// ---------- tekenhulpen ----------
+function lijn(ctx, p, q, kleur, w = 1.4, dash = null) { ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = w; ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore(); }
+function stip(ctx, q, r = 3.5, kleur = C.ink) { ctx.save(); ctx.fillStyle = kleur; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+// assenstelsel zoals in de opgave: x naar links, y naar boven, z in het blad (⊗)
+function assen(ctx, x, y, Lp = 28) {
+  const k = '#4f5862';
+  arrow(ctx, x, y, x - Lp, y, k, { w: 1.3, head: 7 }); label(ctx, 'x', '', x - Lp - 12, y + 5, k, { vec: false, size: 13 });
+  arrow(ctx, x, y, x, y - Lp, k, { w: 1.3, head: 7 }); label(ctx, 'y', '', x + 5, y - Lp + 6, k, { vec: false, size: 13 });
+  ctx.save(); ctx.strokeStyle = k; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 3.5, y - 3.5); ctx.lineTo(x + 3.5, y + 3.5); ctx.moveTo(x + 3.5, y - 3.5); ctx.lineTo(x - 3.5, y + 3.5); ctx.stroke(); ctx.restore();
+  label(ctx, 'z', '', x + 8, y + 15, k, { vec: false, size: 13 });
+}
+// staaf van A naar B met het grondstuk (zwart bolletje) in A
+function stofzuiger(ctx, A, B, alfa = 1) {
+  ctx.save(); ctx.globalAlpha = alfa; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+  ctx.fillStyle = '#1c2430'; ctx.beginPath(); ctx.arc(A.x, A.y, 6, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+}
+// hoek θ tussen de staaf en een horizontale stippellijn, in een punt P op de staaf
+function hoekTheta(ctx, P, th, r, kleur = '#4f5862') {
+  lijn(ctx, P, { x: P.x + 1.7 * r, y: P.y }, '#9aa1aa', 1, [4, 3]);
+  ctx.save(); ctx.strokeStyle = kleur; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(P.x, P.y, r, -th, 0); ctx.stroke(); ctx.restore();
+  label(ctx, 'θ', '', P.x + r + 4, P.y - r * Math.sin(th / 2) + 2, kleur, { vec: false, size: 14 });
+}
+
+// ---------- verbinding: grondstuk op de ruwe keldervloer (A); proefbewegingen ----------
+const BEW = [
+  { id: 'yA', p: 'A', tekst: 'A: translatie loodrecht op de vloer (∥ <i>y</i>)', verh: true, kr: 'N_A', zin: '✕ naar beneden verhinderd · ✓ naar boven mogelijk', noot: 'naar boven mogelijk: <i>N<sub>A</sub></i> ≥ 0' },
+  { id: 'xA', p: 'A', tekst: 'A: translatie langs de vloer (∥ <i>x</i>)', verh: false, zin: '✓ mogelijk, maar de ruwe vloer remt', uit: `mogelijk, maar met wrijving: <span style="color:${KW}"><i>W<sub>A</sub></i></span> tegen de glijsnelheid van A in; de stofzuiger schuift, dus |<i>W<sub>A</sub></i>| = <i>μN<sub>A</sub></i>` },
+  { id: 'rA', p: 'A', tekst: 'A: rotatie rond A', verh: false, zin: '✓ mogelijk: de vloer levert geen moment in A', uit: 'mogelijk: geen reactiemoment in A' }
+];
+const KRACHT = { yA: 'NA', xA: 'WA' };   // welke kracht oplicht bij welke proef
+
+// ---------- figuur: situatie (boven) en vrijlichaamsdiagram (onder) ----------
+const sc = setup(document.getElementById('scene'));
+const TOON = TM1.vaKnoppen(['v', 'a'], () => drawScene(), { sub: 'C' });   // vinkjes: v_C en a_C
+let raak = [];
+function loepCirkel(ctx, id, q, r) {
+  const aan = id === gekozen;
+  ctx.save();
+  if (aan) { ctx.fillStyle = 'rgba(29,92,150,0.16)'; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.strokeStyle = C.accent; ctx.lineWidth = aan ? 3 : 1.6; ctx.setLineDash(aan ? [] : [6, 4]); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 2 * Math.PI); ctx.stroke();
+  const hx = q.x + r * Math.SQRT1_2, hy = q.y + r * Math.SQRT1_2; ctx.setLineDash([]); ctx.lineWidth = aan ? 5 : 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 0.32 * r, hy + 0.32 * r); ctx.stroke(); ctx.restore();
+  raak.push({ id, x: q.x, y: q.y, r });
+}
+// kelder: vloer (y = 0) tussen de linkermuur (s = 0) en de rechtermuur (s = SR), in doorsnede grijs zoals in de opgave
+const SA0 = 2.4, SR = SA0 + 3.3, HM = 0.4, DV = 0.25, DM = 0.5;   // SA0: beginplaats van A, HM: hoogte muren, DV: dikte vloer, DM: dikte muren
+function kelder(ctx, P) {
+  const pts = [[-DM, HM], [0, HM], [0, 0], [SR, 0], [SR, HM], [SR + DM, HM], [SR + DM, -DV], [-DM, -DV]].map(([s, y]) => P(s, y));
+  ctx.save(); ctx.fillStyle = '#d5d9de'; ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.4; ctx.beginPath();
+  pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  const q = P(0.9, -DV / 2); ctx.save(); ctx.font = '12px "Source Serif 4", serif'; ctx.fillStyle = '#3d454f'; ctx.textBaseline = 'middle'; ctx.fillText('keldervloer', q.x, q.y); ctx.restore();
+}
+function drawScene() {
+  const ctx = sc.ctx, W = sc.w, Hall = sc.h; ctx.clearRect(0, 0, W, Hall);
+  let H = (Hall - BALK) * SPLIT; const st = stand(t), th = thS, c = Math.cos(th), sn = Math.sin(th);
+  const titel = (s, y) => { ctx.save(); ctx.font = '600 11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.fillText(s.toUpperCase(), 12, y); ctx.restore(); };
+  // ----- boven: situatie -----
+  titel('Situatie', 18);
+  const S = Math.min((W - 40) / (SR + 2 * DM + 0.9), (H - 60) / (L * sn + DV + 0.55)), xm = (SR + 0.9) / 2 - 0.2;
+  const P = (s, y) => ({ x: W / 2 + (s - xm) * S, y: H - 12 - (DV + y) * S });
+  kelder(ctx, P);
+  const sA = SA0 - st.d, A = P(sA, 0), B = P(sA + L * c, L * sn), Cp = P(sA + AC * c, AC * sn);
+  stofzuiger(ctx, A, B);
+  hoekTheta(ctx, P(sA + 2.3 * c, 2.3 * sn), th, 30);
+  stip(ctx, Cp, 3.5, '#fff'); ctx.save(); ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(Cp.x, Cp.y, 3.5, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+  label(ctx, 'C', '', Cp.x - 6, Cp.y - 12, C.ink, { vec: false, size: 14 });
+  label(ctx, 'A', '', A.x - 8, A.y - 12, C.ink, { vec: false, size: 14 }); label(ctx, 'B', '', B.x - 6, B.y - 12, C.ink, { vec: false, size: 14 });
+  // duwkracht F in B (horizontaal, naar links = +x)
+  { const kF = Math.max(0.55 * S, 40); arrow(ctx, B.x + kF, B.y, B.x + 3, B.y, KF, { w: 2.6, head: 11 }); label(ctx, 'F', '', B.x + kF / 2, B.y - 8, KF, { size: 15 }); }
+  assen(ctx, P(SR + DM, 0).x - 22, P(0, -DV).y - 14, 24);
+  raak = [];
+  if (stap === 2) loepCirkel(ctx, 'A', A, 0.32 * S);
+  // snelheid en versnelling van C (naar links = +x)
+  { const kv = 0.45 * S, ka = 0.35 * S, aL = Math.sign(st.a) * Math.min(Math.abs(st.a), 3.5);
+    TM1.vaPijlen(ctx, Cp.x, Cp.y, { sub: 'C', v: { x: -st.v * kv, y: 0 }, a: { x: -aL * ka, y: 0 } }, TOON); }
+
+  H += BALK;   // het vrijlichaamsdiagram staat onder de bedieningsbalk
+  // ----- onder: vrijlichaamsdiagram van de stofzuiger -----
+  ctx.save(); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(0, H + 0.5); ctx.lineTo(W, H + 0.5); ctx.stroke(); ctx.restore();
+  if (stap === 1) { titel('Vrijlichaamsdiagram: kies eerst het vrij te maken lichaam', H + 18); return; }
+  titel('Vrijgemaakte stofzuiger', H + 18);
+  const k = 50, kF = 60, A2 = { x: 58, y: Hall - 30 - k };
+  const S2 = Math.min((W - A2.x - kF - 30) / (L * c), (A2.y - H - 56) / (L * sn));
+  const Q = (u) => ({ x: A2.x + u * c * S2, y: A2.y - u * sn * S2 });   // punt op de staaf op afstand u van A
+  const B2 = Q(L), C2 = Q(AC);
+  stofzuiger(ctx, A2, B2, 0.25);
+  ctx.save(); ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.arc(A2.x, A2.y, 12, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();   // snede: contact met de vloer verbroken
+  stip(ctx, A2, 3); stip(ctx, B2, 3); stip(ctx, C2, 4);
+  label(ctx, 'A', '', A2.x - 22, A2.y + 18, C.ink, { vec: false, size: 14 }); label(ctx, 'B', '', B2.x - 4, B2.y - 12, C.ink, { vec: false, size: 14 });
+  label(ctx, 'C', '', C2.x - 4, C2.y - 12, C.ink, { vec: false, size: 14 });
+  hoekTheta(ctx, Q(2.3), th, 30);
+  const puls = anim ? 0.5 + 0.5 * Math.sin(anim.t * 9) : 1, gl = id => (stap === 2 && licht && KRACHT[licht.b] === id ? puls : 0);
+  const kracht = (p, q, id, naam, sub, lx, ly, kleur) => {
+    if (gl(id)) arrow(ctx, p.x, p.y, q.x, q.y, GLOED + (0.35 + 0.5 * gl(id)) + ')', { w: 12, head: 22 });
+    arrow(ctx, p.x, p.y, q.x, q.y, kleur, { w: gl(id) ? 3.4 : 2.8, head: 12 }); label(ctx, naam, sub, lx, ly, kleur, { size: 15 });
+  };
+  kracht(A2, { x: A2.x, y: A2.y - k }, 'NA', 'N', 'A', A2.x - 34, A2.y - 0.65 * k, KN);
+  kracht(A2, { x: A2.x, y: A2.y + k }, 'FZ', 'F', 'z', A2.x - 32, A2.y + 0.8 * k, KZ);
+  kracht(A2, { x: A2.x + 0.8 * k, y: A2.y }, 'WA', 'W', 'A', A2.x + 0.8 * k - 10, A2.y + 22, KW);   // wrijving tegen de beweging (naar links) in
+  kracht(C2, { x: C2.x, y: C2.y + 1.1 * k }, 'G', 'G', '', C2.x + 8, C2.y + 1.1 * k, KG);
+  kracht({ x: B2.x + kF, y: B2.y }, B2, 'F', 'F', '', B2.x + kF / 2 - 4, B2.y - 10, KF);
+  // versnellingen: a_C langs +x (naar links), korter dan de afstand tot N_A; α = 0
+  const glA = stap === 2 ? Math.max(VB.gloed('grootte'), VB.gloed('richting')) : 0;
+  { const la = Math.min(0.7 * (C2.x - A2.x), 0.9 * k), b1 = { x: C2.x - la, y: C2.y };
+    if (glA) arrow(ctx, C2.x, C2.y, b1.x, b1.y, GLOED + (0.35 + 0.5 * glA) + ')', { w: 14, head: 22 });
+    TM1.dubbelPijl(ctx, C2.x, C2.y, b1.x, b1.y, KA, 2); label(ctx, 'a', 'C', b1.x + la / 2 - 10, C2.y - 12, KA, { size: 15 }); }
+  { const glR = stap === 2 ? VB.gloed('rotatie') : 0, p = { x: 14, y: H + 42 };
+    if (glR) { ctx.save(); ctx.fillStyle = GLOED + (0.2 + 0.4 * glR) + ')'; ctx.fillRect(p.x - 4, p.y - 16, 58, 22); ctx.restore(); }
+    TM1.formule(ctx, '$\\vec{\\alpha} = \\vec{0}$', p.x, p.y, { color: KA, size: 13 }); }
+  ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right';
+  ctx.fillText(`|AC| = ${D(AC)} m, |AB| = ${D(L)} m, θ = ${D(graden(th))}°`, W - 12, H + 18); ctx.restore();
+  TM1.formule(ctx, 'krachten niet op schaal', 12, Hall - 6, { align: 'left', color: C.muted, size: 11.5 });
+  assen(ctx, W - 30, Hall - 34, 24);
+}
+
+// ---------- loep op de verbinding in A (stap 2): kort, doorgesneden stukje staaf met het grondstuk op de vloer ----------
+const LP = setup(document.getElementById('loep'));
+function drawLoep() {
+  const ctx = LP.ctx, W = LP.w, H = LP.h; ctx.clearRect(0, 0, W, H);
+  if (stap !== 2) return;
+  const b = anim ? anim.b : null, u = anim ? Math.min(anim.t / anim.T, 1) : 0, sn = Math.sin(2 * Math.PI * u), tril = anim ? Math.sin(anim.t * 40) : 0;
+  const Lm = Math.min(W * 0.2, H * 0.42), Ls = 0.75 * Lm, Av = { x: W * 0.42, y: H * 0.72 }, e = { x: Math.cos(thS), y: -Math.sin(thS) };
+  let off = { x: 0, y: 0 }, rot = 0;
+  if (b) {
+    if (b.id === 'yA') off = { x: 0, y: sn > 0 ? -0.5 * Lm * sn : (tril * 2.5 - 1.5 * sn) };
+    else if (b.id === 'xA') off = { x: -0.6 * Lm * sn, y: 0 };
+    else if (b.id === 'rA') rot = -0.4 * sn;
+  }
+  // stukje keldervloer met arcering
+  ctx.save(); ctx.strokeStyle = '#3d454f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(W * 0.1, Av.y + 6); ctx.lineTo(W * 0.9, Av.y + 6); ctx.stroke();
+  ctx.strokeStyle = '#9aa1aa'; ctx.lineWidth = 1; for (let x = W * 0.1 + 6; x < W * 0.9; x += 9) { ctx.beginPath(); ctx.moveTo(x, Av.y + 6); ctx.lineTo(x - 7, Av.y + 13); ctx.stroke(); } ctx.restore();
+  // kort stukje staaf vanaf A, aan het andere uiteinde doorgesneden (zigzag), met het grondstuk in A
+  { const E = { x: e.x * Ls, y: e.y * Ls }, n = { x: -e.y, y: e.x };
+    ctx.save(); ctx.translate(Av.x + off.x, Av.y + off.y); ctx.rotate(rot);
+    ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 5; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(E.x, E.y); ctx.stroke();
+    ctx.fillStyle = '#1c2430'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i <= 6; i++) { const s = -10 + i * 20 / 6, a = (i % 2 ? 3.5 : -3.5); const q = { x: E.x + n.x * s + e.x * a, y: E.y + n.y * s + e.y * a }; i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }
+    ctx.stroke(); ctx.restore(); }
+  label(ctx, 'A', '', Av.x - 22, Av.y - 6, C.ink, { vec: false, size: 14 });
+  ctx.save(); ctx.font = '11px Inter, sans-serif'; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText('ruwe keldervloer', W * 0.9, H - 6); ctx.restore();
+  if (b) {
+    const kl = b.verh ? '#c0392b' : '#2f7d3a';
+    if (b.id === 'yA') { arrow(ctx, Av.x - 22, Av.y - 34, Av.x - 22, Av.y - 6, '#c0392b', { w: 2.2, dash: [5, 3], head: 10 }); arrow(ctx, Av.x - 40, Av.y - 6, Av.x - 40, Av.y - 38, '#2f7d3a', { w: 2.2, dash: [5, 3], head: 10 }); }
+    else if (b.id === 'xA') { for (const z of [-1, 1]) arrow(ctx, Av.x, Av.y + 22, Av.x + z * 36, Av.y + 22, kl, { w: 2.2, dash: [5, 3], head: 10 });
+      const zv = -Math.cos(2 * Math.PI * u) >= 0 ? 1 : -1;   // zin van de glijsnelheid (1 = naar rechts op het scherm)
+      arrow(ctx, Av.x + off.x, Av.y - 2, Av.x + off.x - zv * 28, Av.y - 2, KW, { w: 2.4, head: 9 }); label(ctx, 'W', 'A', Av.x + off.x - zv * 28 - (zv > 0 ? 24 : -4), Av.y - 10, KW, { size: 13 }); }
+    else if (b.id === 'rA') { const a = Math.atan2(e.y, e.x); for (const z of [-1, 1]) TM1.boogPijl(ctx, Av.x, Av.y, 1.15 * Ls, a, a + z * 0.5, kl, { w: 2.2 }); }
+    ctx.save(); ctx.font = '600 13px Inter, sans-serif'; ctx.fillStyle = kl; ctx.textAlign = 'center'; ctx.fillText(b.zin, W / 2, 16); ctx.restore();
+  }
+}
+
+// ---------- formules onder het vrijlichaamsdiagram ----------
+const kl = (c, s) => `\\textcolor{${c}}{${s}}`;
+function render1(el, s) { try { katex.render(s, el, { throwOnError: false }); } catch (e) { el.textContent = s; } }
+function vldFormules() {
+  const el = document.getElementById('vldf'); if (!window.katex) return;
+  if (stap === 1) { el.innerHTML = ''; return; }
+  const mk = (id, s) => (stap === 2 && licht && licht.b === id ? `\\colorbox{#ffe08a}{$${s}$}` : s);
+  const delen = [`${kl(KF, '\\vec F')} = ${kl(KF, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')}`,
+    `${kl(KN, '\\vec N_A')} = ${kl(KN, `\\begin{Bmatrix}0\\\\ ${mk('yA', 'N_A')}\\end{Bmatrix}`)}`,
+    `${kl(KW, '\\vec W_A')} = ${kl(KW, `\\begin{Bmatrix}${mk('xA', '-W_A')}\\\\ 0\\end{Bmatrix}`)}`,
+    `${kl(KZ, '\\vec F_z')} = ${kl(KZ, '\\begin{Bmatrix}0\\\\ -F_z\\end{Bmatrix}')}`,
+    `${kl(KG, '\\vec G')} = ${kl(KG, '\\begin{Bmatrix}0\\\\ -G\\end{Bmatrix}')}`,
+    `${kl(KA, '\\vec a_C')} = ${kl(KA, `\\begin{Bmatrix}${VB.mk('grootte', 'a_C')}\\\\ ${VB.mk('richting', '0')}\\end{Bmatrix}`)}`,
+    VB.mk('rotatie', `${kl(KA, '\\vec\\alpha')} = \\vec 0`)];
+  el.innerHTML = delen.map(() => '<span></span>').join(''); [...el.children].forEach((s, i) => render1(s, delen[i]));
+}
+
+// ---------- rechterkaart: inhoud per stap ----------
+const $ = id => document.getElementById(id);
+const STAPPEN = ['Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen', 'Interpretatie en controle'];
+const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: de stofzuiger voert een translatie uit', soort: 'recht', grootte: 'toe', hoek: Math.PI, kleur: KA, hoogte: 190,
+  intro: 'Gevraagd is een translatie (<i>θ</i> constant). We tekenen <i>a<sub>C</sub></i> in de +<i>x</i>-zin (naar links, de zin van <i>F</i>); het teken van <i>a<sub>C</sub></i> volgt uit de oplossing.',
+  lichaam: { naam: 'stofzuiger', punt: 'C', geenRotatie: true, aSub: true,
+    tekenRecht: (ctx, q, alfa) => { const c = Math.cos(TH0), s = Math.sin(TH0), A = { x: q.x - 8 * c, y: q.y + 8 * s }, B = { x: q.x + 34 * c, y: q.y - 34 * s };
+      ctx.save(); ctx.globalAlpha = alfa; ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+      ctx.fillStyle = '#1c2430'; ctx.beginPath(); ctx.arc(A.x, A.y, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = KA; ctx.beginPath(); ctx.arc(q.x, q.y, 2.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); },
+    rij: { uit: `blijft 0: <i>θ</i> is constant (translatie) → <span style="color:${KA}"><i>α</i> = 0</span>`, kop: 'de stofzuiger draait niet  →  $\\omega = 0$ en $\\alpha = 0$' } },
+  rijen: { grootte: { uit: `kan veranderen: <i>F</i> duwt en de vloer remt → <span style="color:${KA}"><i>a<sub>C</sub></i> langs de baan, grootte nog onbekend</span>`, kop: 'de grootte van $v_C$ kan veranderen  →  $a_C$ langs de baan' },
+           richting: { uit: `blijft horizontaal: A blijft op de vloer en <i>θ</i> is constant, dus C beweegt op een horizontale rechte → <span style="color:${KA}"><i>a<sub>n</sub></i> = 0</span>`, kop: 'de richting van $v_C$ blijft gelijk  →  $a_n = 0$' } },
+  bijKlik: () => { anim = null; licht = null; render(); }, tik: () => { drawScene(); vldFormules(); } });
+function proefTabel() {
+  if (stap !== 2) { $('proef').innerHTML = ''; return; }
+  $('proef').innerHTML = BEW.filter(b => b.p === gekozen).map(b => {
+    const uit = !proeven[b.id] ? '<span class="uit nog">nog niet geprobeerd</span>'
+      : b.verh ? `<span class="uit verh">✕ verhinderd</span> → <span style="color:${KN}"><span class="i">N</span><sub>A</sub></span>${b.noot ? ` <span class="noot">(${b.noot})</span>` : ''}`
+      : `<span class="uit vrij">✓</span> ${b.uit}`;
+    return `<tr><td><button data-b="${b.id}">▶ probeer</button></td><td>${b.tekst}</td><td>${uit}</td></tr>`;
+  }).join('');
+  $('proef').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const b = BEW.find(x => x.id === k.dataset.b); proeven[b.id] = true;
+    anim = { b, t: 0, T: 2.6 }; licht = { b: b.id }; VB.reset(); render();
+  });
+}
+function res5() {
+  const o = opl();
+  let s = `<i>θ</i> = ${D(graden(thS))}°: <i>F</i> = <b>${D(o.F)} N</b>, <i>W<sub>A</sub></i> = ${D(o.W)} N, <i>a<sub>C</sub></i> = <b>${D(o.a)} m/s²</b>.`;
+  if (o.a < -0.01) s += ' <i>a<sub>C</sub></i> &lt; 0: de stofzuiger vertraagt. Hij moet dus al naar links bewegen (in de animatie start hij met een beginsnelheid), anders wijst de wrijving niet naar −<i>x</i>.';
+  else if (o.a < 0.01) s += ' <i>F</i> = <i>W<sub>A</sub></i>: de stofzuiger beweegt aan constante snelheid (in de animatie start hij met een beginsnelheid).';
+  return s;
+}
+function stapInhoud() {
+  const el = $('stap'); $('loep').style.display = stap === 2 ? '' : 'none';
+  $('rtitel').textContent = stap === 2 ? 'Verbinding A: grondstuk op de ruwe keldervloer' : `Stap ${stap}: ${STAPPEN[stap - 1]}`;
+  const v_ = s => `<div class="vgl" data-tex="${s.replace(/"/g, '&quot;')}"></div>`;
+  const tx = s => `<span data-tex="${s.replace(/"/g, '&quot;')}"></span>`;
+  const Fv = kl(KF, '\\vec F'), NAv = kl(KN, '\\vec N_A'), WAv = kl(KW, '\\vec W_A'), FZv = kl(KZ, '\\vec F_z'), G_ = kl(KG, '\\vec G'), A_ = kl(KA, '\\vec a_C'), AL = kl(KA, '\\vec\\alpha');
+  const F = kl(KF, 'F'), NA = kl(KN, 'N_A'), WA = kl(KW, 'W_A'), Fz = kl(KZ, 'F_z'), Gs = kl(KG, 'G'), aC = kl(KA, 'a_C'), al = kl(KA, '\\alpha');
+  const TXY = '\\quad \\begin{matrix}(T_x)\\\\ (T_y)\\end{matrix}', Tx = '(<i>T<sub>x</sub></i>)', Ty = '(<i>T<sub>y</sub></i>)', Rz = '(<i>R<sub>z</sub></i>)', Wr = '(<i>W<sub>r</sub></i>)';
+  const o = opl(TH0), c0 = Math.cos(TH0), s0 = Math.sin(TH0);
+  const mN = '\\ \\mathrm{N}', mNm = '\\ \\mathrm{N\\,m}', mm = '\\ \\mathrm{m}', ms2 = '\\ \\mathrm{m/s^2}', kg = '\\ \\mathrm{kg}';
+  let h = '';
+  if (stap === 1) h = `<p>We maken de <b>stofzuiger</b> (staaf en grondstuk samen, één star lichaam) vrij van de keldervloer, door het contact in A te verbreken. Zo wordt de kracht van de vloer een externe kracht, die voorkomt in de bewegingsvergelijkingen.</p>
+      <ul><li>Massa: ${tx(`m = 3.00${kg} + 1.50${kg} = ${D(M)}${kg}`)}, gewicht ${tx(`${Gs} = mg = ${D(GW)}${mN}`)}.</li>
+        <li>Massacentrum C op de staaf, op ${tx(`|AC| = ${D(AC)}${mm}`)} van A; traagheidsmoment ${tx(`I_C = ${D(IC)}\\ \\mathrm{kg\\,m^2}`)}.</li>
+        <li>Andere externe krachten: de horizontale duwkracht ${tx(Fv)} in B (gevraagd) en de zuigkracht ${tx(FZv)} in A (gegeven: ${tx(`${Fz} = ${D(FZ)}${mN}`)}, loodrecht op de vloer).</li></ul>
+      <p class="noot">Het assenstelsel is dat van de opgave: <i>x</i> naar links, <i>y</i> naar boven, <i>z</i> in het blad (⊗). Ga daarna naar stap 2 om de stofzuiger vrij te maken.</p>`;
+  else if (stap === 2) h = `<p class="noot" style="margin-top:10px">De zuigkracht ${tx(FZv)} en de duwkracht ${tx(Fv)} zijn geen gevolg van een verhinderde beweging: hun richting ligt vast in de opgave (loodrecht op de vloer, horizontaal). Ze komen rechtstreeks in het vrijlichaamsdiagram, net als het gewicht.</p>`;
+  else if (stap === 3) h = `<p>De stofzuiger schuift over de vloer in de +<i>x</i>-zin (naar links). De wrijving is dus dynamisch en wijst tegen de glijsnelheid van A in (−<i>x</i>).</p>
+      <h4>Bewegingsvergelijking van translatie (massacentrum C)</h4>${v_(`${Fv} + ${NAv} + ${WAv} + ${FZv} + ${G_} = m${A_}`)}
+      ${v_(`${kl(KF, '\\begin{Bmatrix}F\\\\ 0\\end{Bmatrix}')} + ${kl(KN, '\\begin{Bmatrix}0\\\\ N_A\\end{Bmatrix}')} + ${kl(KW, '\\begin{Bmatrix}-W_A\\\\ 0\\end{Bmatrix}')} + ${kl(KZ, '\\begin{Bmatrix}0\\\\ -F_z\\end{Bmatrix}')} + ${kl(KG, '\\begin{Bmatrix}0\\\\ -G\\end{Bmatrix}')} = m${kl(KA, '\\begin{Bmatrix}a_C\\\\ 0\\end{Bmatrix}')}${TXY}`)}
+      <p class="noot">De versnelling komt uit stap 2: ${tx(`${A_} = \\{${aC},\\ 0\\}`)} en ${tx(`${AL} = \\vec 0`)}.</p>
+      <h4>Bewegingsvergelijking van rotatie (rond een as evenwijdig met z door het massacentrum C)</h4>${v_(`\\vec r_{A/C}\\times\\big(${NAv} + ${WAv} + ${FZv}\\big) + \\vec r_{B/C}\\times ${Fv} = I_C\\,${AL}`)}
+      ${v_(`-${F}\\,\\big(|AB| - |AC|\\big)\\sin\\theta - ${WA}\\,|AC|\\sin\\theta + \\big(${NA} - ${Fz}\\big)|AC|\\cos\\theta = I_C\\,${al} = 0\\quad (R_z)`)}
+      <p class="noot">Met ${tx('\\vec r_{A/C} = |AC|\\{\\cos\\theta,\\ -\\sin\\theta\\}')} en ${tx('\\vec r_{B/C} = \\big(|AB| - |AC|\\big)\\{-\\cos\\theta,\\ \\sin\\theta\\}')} (<i>x</i> wijst naar links). Het gewicht grijpt aan in C en levert geen moment rond C. De <i>z</i>-as wijst in het blad: een positief moment draait in wijzerzin.</p>
+      <h4>Bijkomende vergelijking</h4>
+      <p><b>Wrijving</b> (de stofzuiger schuift over de vloer):</p>${v_(`|${WA}| = \\mu\\,${NA}\\quad (W_r)`)}
+      <h4>Boekhouding</h4>
+      <p><b>Onbekenden</b> (vier): ${tx(F)}, ${tx(NA)}, ${tx(WA)} en ${tx(aC)}.<br><b>Vergelijkingen</b> (vier): ${Tx}, ${Ty}, ${Rz} en ${Wr}.</p>
+      <p><b>Voorwaarden:</b> ${tx(`${NA} \\ge 0`)} (de vloer duwt) en de stofzuiger schuift in de +<i>x</i>-zin (anders wijst ${tx(WAv)} niet naar −<i>x</i>).</p>`;
+  else if (stap === 4) h = `<h4>${Ty}: de normaalkracht van de vloer</h4>
+      ${v_(`${NA} = ${Fz} + ${Gs} = ${D(FZ)}${mN} + ${D(GW)}${mN} = ${D(o.N)}${mN}`)}
+      <h4>${Wr}: de wrijvingskracht</h4>
+      ${v_(`${WA} = \\mu\\,${NA} = ${D(MU)} \\cdot ${D(o.N)}${mN} = ${D(o.W)}${mN}`)}
+      <h4>${Rz}, met ${Ty} en ${Wr} ingevuld: de duwkracht</h4>
+      ${v_(`${F} = \\frac{\\big(${NA} - ${Fz}\\big)|AC|\\cos\\theta - ${WA}\\,|AC|\\sin\\theta}{\\big(|AB| - |AC|\\big)\\sin\\theta}`)}
+      ${v_(`${F} = \\frac{${D(o.N - FZ)}${mN} \\cdot ${D(AC)}${mm}\\cdot\\cos ${D(15)}^\\circ - ${D(o.W)}${mN} \\cdot ${D(AC)}${mm}\\cdot\\sin ${D(15)}^\\circ}{\\big(${D(L)}${mm} - ${D(AC)}${mm}\\big)\\sin ${D(15)}^\\circ} = \\frac{${D((o.N - FZ) * AC * c0)}${mNm} - ${D(o.W * AC * s0)}${mNm}}{${D(BC * s0)}${mm}} = ${D(o.F)}${mN}`)}
+      <h4>${Tx}: de versnelling van C</h4>
+      ${v_(`${aC} = \\frac{${F} - ${WA}}{m} = \\frac{${D(o.F)}${mN} - ${D(o.W)}${mN}}{${D(M)}${kg}} = ${D(o.a)}${ms2}`)}
+      <div class="kader">${v_(`${F} = ${D(o.F)}${mN}, \\qquad ${A_} = \\begin{Bmatrix}${D(o.a)}\\\\ 0\\end{Bmatrix}${ms2}, \\qquad ${AL} = \\vec 0\\ \\mathrm{rad/s^2}`)}</div>
+      <h4>Voorwaarden</h4>
+      <p>${tx(`${NA} = ${D(o.N)}${mN} > 0`)}: het grondstuk blijft op de vloer. ${tx(`${aC} > 0`)}: vanuit rust gaat de stofzuiger naar links (+<i>x</i>) schuiven, zodat de wrijving inderdaad naar −<i>x</i> wijst.</p>`;
+  else h = `<p>Met ${tx(`${NA} = ${Fz} + ${Gs}`)} en ${tx(`${WA} = \\mu\\big(${Fz} + ${Gs}\\big)`)} ingevuld:</p>
+      <div class="kader">${v_(`${F} = \\frac{|AC|\\Big(${Gs}\\cos\\theta - \\mu\\big(${Fz} + ${Gs}\\big)\\sin\\theta\\Big)}{\\big(|AB| - |AC|\\big)\\sin\\theta}, \\qquad ${aC} = \\frac{${F} - \\mu\\big(${Fz} + ${Gs}\\big)}{m}`)}</div>
+      <p style="margin-top:10px"><b>Duwkracht <i>F</i> en wrijvingskracht <i>W<sub>A</sub></i> in functie van de hoek <i>θ</i></b> (het bolletje is de gekozen <i>θ</i>; het verschil <i>F</i> − <i>W<sub>A</sub></i> = <i>m a<sub>C</sub></i>)</p>
+      <canvas class="gint" id="gint"></canvas>
+      <div class="slider"><div class="lab"><span>Hoek <span class="i">θ</span> <button id="treset" title="terug naar ${D(15)}°" style="padding:1px 8px;font-size:12px;margin-left:6px">↺ ${D(15)}°</button></span><b id="tval">${D(graden(thS))}°</b></div><input type="range" id="tsl" min="8" max="40" step="0.1" value="${graden(thS)}"></div>
+      <p id="res5">${res5()}</p>
+      <p>We evalueren de oplossing uit stap 4 met verschillende evaluatiestrategieën. Klik op een strategie om ze open te klappen.</p>
+      <div class="eval"><span class="evaltag">eenheden controleren</span>
+        <p>In de formule voor <i>F</i>: (m · N) / m = N. In de formule voor <i>a<sub>C</sub></i>: N / kg = (kg · m/s²) / kg = m/s².</p></div>
+      <div class="eval"><span class="evaltag">teken controleren</span>
+        <ul class="fa"><li><i>F</i> = ${D(o.F)} N &gt; 0: de duwkracht wijst naar links (+<i>x</i>), zoals in de opgave.</li>
+          <li><i>a<sub>C</sub></i> = ${D(o.a)} m/s² &gt; 0: de stofzuiger versnelt naar links, in de zin van <i>F</i>. Dat klopt met de wrijving, die naar −<i>x</i> wijst.</li>
+          <li><i>N<sub>A</sub></i> = ${D(o.N)} N &gt; 0: de vloer duwt op het grondstuk.</li></ul></div>
+      <div class="eval"><span class="evaltag">grootteorde controleren</span>
+        <ul class="fa"><li><i>N<sub>A</sub></i> = ${D(o.N)} N is groter dan het gewicht ${D(GW)} N: de zuigkracht trekt het grondstuk extra tegen de vloer.</li>
+          <li><i>F</i> = ${D(o.F)} N komt overeen met het gewicht van ongeveer ${D(o.F / g)} kg: een redelijke duwkracht voor een stofzuiger.</li>
+          <li><i>a<sub>C</sub></i> = ${D(o.a)} m/s² is ongeveer ${D(o.a / g)} <i>g</i>: rustig versnellen.</li></ul></div>
+      <div class="eval"><span class="evaltag">oplossing invullen</span>
+        <p>In ${Rz}: ${tx(`-${D(o.F)}${mN}\\cdot ${D(BC)}${mm}\\cdot\\sin ${D(15)}^\\circ - ${D(o.W)}${mN}\\cdot ${D(AC)}${mm}\\cdot\\sin ${D(15)}^\\circ + ${D(o.N - FZ)}${mN}\\cdot ${D(AC)}${mm}\\cdot\\cos ${D(15)}^\\circ = -${D(o.F * BC * s0)}${mNm} - ${D(o.W * AC * s0)}${mNm} + ${D((o.N - FZ) * AC * c0)}${mNm} = 0${mNm}`)} ✓</p></div>
+      <div class="eval"><span class="evaltag">functionele afhankelijkheden</span>
+        <p>Verander de hoek <i>θ</i> met de schuifknop onder de grafiek.</p>
+        <ul class="fa"><li><b><i>θ</i> groter</b>: <i>F</i> kleiner. De arm van <i>F</i> rond C, (|<i>AB</i>| − |<i>AC</i>|) sin <i>θ</i>, wordt groter en de arm van <i>N<sub>A</sub></i> − <i>F<sub>z</sub></i>, |<i>AC</i>| cos <i>θ</i>, kleiner. <i>W<sub>A</sub></i> hangt niet af van <i>θ</i>, dus <i>a<sub>C</sub></i> wordt kleiner. Vanaf <i>θ</i> = ${D(graden(TH_NUL))}° is <i>F</i> &lt; <i>W<sub>A</sub></i> en vertraagt de stofzuiger.</li>
+          <li><b><i>μ</i> groter</b>: <i>W<sub>A</sub></i> groter. Het moment van <i>W<sub>A</sub></i> rond C draait in dezelfde zin als dat van <i>F</i>, dus de nodige <i>F</i> wordt kleiner (bij <i>μ</i> = 0.500 is <i>F</i> = ${D(opl(TH0, 0.5).F)} N). <i>a<sub>C</sub></i> daalt dubbel: meer wrijving en minder duwkracht.</li>
+          <li><b><i>F<sub>z</sub></i> groter</b>: <i>N<sub>A</sub></i> en <i>W<sub>A</sub></i> groter, <i>F</i> kleiner (bij <i>F<sub>z</sub></i> = 20.0 N is <i>F</i> = ${D(opl(TH0, MU, 20).F)} N), en <i>a<sub>C</sub></i> kleiner.</li>
+          <li><b><i>m</i> groter</b> (met C en het traagheidsmoment op dezelfde plaats): <i>G</i> groter, dus <i>F</i> groter. <i>I<sub>C</sub></i> speelt geen rol, want <i>α</i> = 0.</li></ul></div>
+      <div class="eval"><span class="evaltag">bijzondere gevallen</span>
+        <ul class="fa"><li><b><i>μ</i> → 0</b> (gladde vloer): <i>W<sub>A</sub></i> = 0, <i>F</i> = |<i>AC</i>| <i>G</i> / ((|<i>AB</i>| − |<i>AC</i>|) tan <i>θ</i>) = ${D(opl(TH0, 0).F)} N en <i>a<sub>C</sub></i> = <i>F</i>/<i>m</i> = ${D(opl(TH0, 0).a)} m/s².</li>
+          <li><b><i>θ</i> → 0</b> (staaf bijna horizontaal): <i>F</i> → ∞. Een horizontale kracht in B heeft dan geen arm meer rond C en kan het moment van de vloerkrachten niet compenseren.</li>
+          <li><b><i>θ</i> = ${D(graden(TH_NUL))}°</b> (tan <i>θ</i> = |<i>AC</i>| <i>G</i> / (<i>μ</i>(<i>F<sub>z</sub></i> + <i>G</i>)|<i>AB</i>|)): <i>F</i> = <i>W<sub>A</sub></i> = ${D(o.W)} N en <i>a<sub>C</sub></i> = 0: de stofzuiger beweegt aan constante snelheid.</li>
+          <li><b><i>F<sub>z</sub></i> → 0</b> (zuiging uit): <i>N<sub>A</sub></i> = <i>G</i> = ${D(GW)} N, <i>F</i> = ${D(opl(TH0, MU, 0).F)} N en <i>a<sub>C</sub></i> = ${D(opl(TH0, MU, 0).a)} m/s².</li></ul></div>`;
+  el.innerHTML = h;
+  if (window.katex) el.querySelectorAll('[data-tex]').forEach(e => render1(e, e.dataset.tex));
+  const blokken = [...el.querySelectorAll('.eval')];
+  const toon = () => blokken.forEach((b, j) => { b.classList.toggle('open', j === openEval); b.querySelector(':scope > .evaltag')?.setAttribute('aria-expanded', String(j === openEval)); });
+  blokken.forEach((b, i) => {
+    const tag = b.querySelector(':scope > .evaltag'); if (!tag) return;
+    tag.setAttribute('role', 'button'); tag.tabIndex = 0;
+    const wissel = () => { openEval = openEval === i ? -1 : i; toon(); };
+    tag.onclick = wissel; tag.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wissel(); } };
+  });
+  toon();
+  // schuifknop onder de grafiek: ook de animatie en het VLD volgen
+  const s = $('tsl'); if (s) s.oninput = e => { thS = +e.target.value * Math.PI / 180; t = 0; zetTijd(); $('tval').textContent = `${D(graden(thS))}°`; $('res5').innerHTML = res5(); drawScene(); tekenInt(); };
+  if ($('treset')) $('treset').onclick = () => { s.value = 15; s.oninput({ target: s }); };
+  tekenInt();
+}
+// grafiek in de interpretatie: F en W_A in functie van θ
+function tekenInt() {
+  if (stap !== 5) return;
+  const r = th => opl(th * Math.PI / 180);
+  TM1.grafiekIn($('gint'), [8, 40], [0, 70], '$\\theta$ [°]', 'kracht [N]', [
+    { f: x => r(x).F, kleur: KF, naam: 'duwkracht F' }, { f: x => r(x).W, kleur: KW, naam: 'wrijving' }], graden(thS));
+}
+function stapKnoppen() {
+  $('stappen').innerHTML = STAPPEN.map((s, i) => `<button data-s="${i + 1}" class="${stap === i + 1 ? 'actief' : ''}"><span class="nr">${i + 1}.</span>${s}</button>`).join('');
+  $('stappen').querySelectorAll('button').forEach(b => b.onclick = () => { stap = +b.dataset.s; anim = null; licht = null; VB.reset(); openEval = -1; if (stap !== 5 && thS !== TH0) { thS = TH0; t = 0; zetTijd(); } render(); });
+}
+let BALK = 0;   // hoogte van de bedieningsbalk tussen de situatie en het vrijlichaamsdiagram
+const SPLIT = 0.42;   // deel van het doek (zonder balk) voor de situatie
+// bij de overgang naar stap 2 (vrijmaken): de animatie stopt in de bestudeerde stand (tijdens het duwen)
+let vorigeStap = 0;
+function naarBestudeerdeStand() { if (playing) playBtn.click(); t = 0.5 * Tanim(); zetTijd(); }
+function render() { if (stap === 2 && vorigeStap !== 2) naarBestudeerdeStand(); vorigeStap = stap; BALK = TM1.balkTussen(sc, SPLIT); stapKnoppen(); stapInhoud(); proefTabel(); drawScene(); drawLoep(); vldFormules(); VB.toon(stap === 2); }
+window.addEventListener('load', () => { vldFormules(); stapInhoud(); });
+const playBtn = $('play');
+playBtn.onclick = () => { playing = !playing; if (playing && t >= Tanim()) t = 0; playBtn.textContent = playing ? '⏸ Pauze' : '▶ Afspelen'; };
+$('reset').onclick = () => { t = 0; drawScene(); zetTijd(); };
+const tijdsl = $('tijdsl'), zetTijd = () => { tijdsl.value = Math.round(Math.min(t, Tanim()) / Tanim() * 1000); $('tijdval').textContent = `${D(Math.min(t, Tanim()))} s`; };
+tijdsl.oninput = e => { if (playing) playBtn.click(); t = +e.target.value / 1000 * Tanim(); $('tijdval').textContent = `${D(t)} s`; drawScene(); };
+sc.c.addEventListener('click', e => {
+  if (!raak.length) return; const r = sc.c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const q = raak.find(q => Math.hypot(q.x - x, q.y - y) < q.r * 1.3);
+  if (q && q.id !== gekozen) { gekozen = q.id; anim = null; licht = null; VB.reset(); render(); }
+});
+
+TM1.bijGrootte([sc, LP], render);
+TM1.lus(dt => {
+  if (playing) { t += dt; if (t > Tanim()) { t = Tanim(); playBtn.click(); } zetTijd(); }
+  if (anim) { anim.t += dt; if (anim.t >= anim.T) anim = null; drawLoep(); }
+  drawScene();
+}, () => playing || !!anim);
+})();
+</script>
+</body>
+</html>

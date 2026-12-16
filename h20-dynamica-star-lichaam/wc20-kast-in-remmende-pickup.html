@@ -387,7 +387,7 @@ function vldFormules() {
 
 // ---------- rechterkaart: inhoud per stap ----------
 const $ = id => document.getElementById(id);
-const STAPPEN = ['Beweging pick-up', 'Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen (vraag 2)', 'Kantelen dreigt (vraag 3)', 'Interpretatie en controle'];
+const STAPPEN = ['Beweging pick-up (vraag 1)', 'Vrij te maken lichaam', 'Vrijmaken', 'Opstellen van vergelijkingen', 'Oplossen (vraag 2)', 'Kantelen dreigt (vraag 3)', 'Interpretatie en controle'];
 // ---------- blok "versnelling" (stap 3): de kast beweegt mee met de remmende pick-up (aanname: schuift niet, kantelt niet) ----------
 const VB = TM1.versnelling({ na: $('proef'), titel: 'Versnelling: de kast beweegt mee met de remmende pick-up', soort: 'recht', grootte: 'af', hoek: TH, kleur: KA, hoogte: 190,
   intro: 'Aanname (te controleren in stap 5 en 6): de kast schuift niet en kantelt niet.',
